@@ -55,6 +55,22 @@ class DomainMappingTest {
     }
 
     @Test
+    void 조각원문은_800자를_넘어도_잘리지않고_저장된다() {
+        // given: MySQL에서 tinytext(255바이트)로 생성됐던 결함의 회귀 방지
+        String longText = "가".repeat(5000);
+        Document document = new Document("긴 문서", FileType.TXT, null, List.of());
+        document.addChunk(1, null, 1, longText);
+
+        // when
+        Long id = documentRepository.save(document).getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        // then
+        assertThat(documentRepository.findById(id).orElseThrow().getChunks().get(0).getText()).isEqualTo(longText);
+    }
+
+    @Test
     void 요약_키워드JSON이_객체목록으로_왕복된다() {
         // given
         Document document = documentRepository.save(new Document("출장 규정", FileType.PDF, null, List.of()));

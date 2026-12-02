@@ -7,7 +7,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -34,8 +33,8 @@ public class Chunk {
 
     private Integer paragraph;
 
-    @Lob
-    @Column(nullable = false)
+    // @Lob만 쓰면 MySQL에서 tinytext(255바이트)로 생성되어 ERD의 LONGTEXT를 명시한다
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String text;
 
     protected Chunk() {
