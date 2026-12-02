@@ -47,5 +47,5 @@
 - 스키마는 JPA 엔티티 기준(`ddl-auto`는 개발 `update`, 제출 전 `validate` 검토).
 
 ## 5. Git·파일
-- 커밋 메시지 형식: `[F-0x] 요약` 또는 `[DOC]`, `[TEST]`, `[FIX D-xx]` (git 사용 시).
-- `node_modules/`, `build/`, `dist/`, `.env`, `application-local.yml`은 제외.
+- 브랜치·커밋 규칙은 `docs/management/GIT_CONVENTION.md`를 따른다(Conventional Commits `type(scope): description`).
+- 제외 대상은 GIT_CONVENTION 8절.

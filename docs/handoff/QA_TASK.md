@@ -35,6 +35,60 @@
   - 평가용 문서는 CODE-008 샘플 문서를 쓴다. 샘플이 아직 없으면 QA가 평가용 가상 문서 초안을 `tests/qa/eval/docs/`에 직접 작성한다(실제 기관 자료·저작권 문서 금지)
 - 측정 실행(T-Q05)은 모델이 확정(D-50)되고 기능 구현이 끝난 뒤에 한다. 측정 전에는 결과를 쓰지 않는다.
 
+## [QA-001 회신] DOC-001~014 처리 내역 (MAIN, 2026-12-02) — QA는 반영 여부를 확인하고 DEFECTS 상태를 갱신한다
+| DOC | 처리 | 반영 위치 |
+|---|---|---|
+| 001 | 수정안 채택: 양쪽 모든 공백·줄바꿈 제거 후 비교 | DECISIONS D-35, CLAUDE.md 6절, CODE_TASK CODE-002a |
+| 002 | Question:Answer 1:1, 상태별 answer.text 저장값 정의 | D-36, puml(`Question *-- "1" Answer`), 04 문서. **03 docx ERD 그림·DB 표는 아직 미반영 → T-M18(03 v0.3)** |
+| 003 | Category–Document를 단순 연관으로 변경, Document◇—Tag 근거를 관계별로 다시 씀 | puml, 04 문서 1절 |
+| 004 | `SummaryService --> AiProvider` 연관으로 통일 | puml |
+| 005 | MockAiProvider는 Adapter가 아닌 Target의 테스트 대역으로 분리해 기재 | 05 문서 3절 |
+| 006 | OCP 효과 범위 정정(FileType·허용 확장자는 한 곳 수정) | 04 문서 3.2, 05 문서 1절 |
+| 007 | 오류 코드 4종, 파싱·디코딩 실패를 "내용 검사"로 정의 | D-75 |
+| 008 | 분류 삭제·이름 변경은 MVP 범위 외 → 관련 TC "해당 없음" | D-76 |
+| 009 | QA 가정 채택(1부터, 제목 포함, 공백 줄은 빈 줄, PDF 페이지도 1부터) | D-77 |
+| 010 | PromptBuilder 인젝션 대응 규칙 | D-78, CLAUDE.md 6절. 03 docx 9절 문장 추가는 T-M18 |
+| 011 | `documind.ai.mock-scenario`로 TEST_PLAN 6절 시나리오 지원 | D-79, CODE_TASK |
+| 012 | SCORING.md 2절 정의 채택, 근거 표시율 목표 100% | D-79a. 02 docx NFR-01 문장은 T-M18. **평가셋 기대 답변·Q17 포함 여부·채점 기준은 사용자 검토 대기** |
+| 013 | 20MB 이하 허용, 질문 1,000자, page size 20/최대 100 | D-75, D-79b |
+| 014 | 02·03 docx v0.2 반영 완료(question.document_id, 패턴 3종, 시퀀스 그림). v0.3에서 DOC-002·010·012 문장 반영 예정 | deliverables/02·03 v0.2 |
+
+## [QA-004] CODE-002 골격 독립 검증 — 착수 가능 (파일 읽기·빌드는 가능, 커밋은 브랜치 구성 후)
+- 대상: `backend/`, `frontend/`, CODE_REPORT [CODE-002]
+- 점검 항목
+  1. `./gradlew build`(H2)와 `npm run build`를 직접 실행한다.
+  2. 패키지 구조가 D-11과 일치하는지 확인한다.
+  3. 의존성 목록이 D-74 범위 안인지 확인한다(승인되지 않은 라이브러리 여부).
+  4. 비밀정보 하드코딩 여부를 확인한다. application-local.yml은 열지 않는다.
+  5. 엔티티와 ERD가 일치하는지 확인한다(DOC-002 1:1 반영 여부 포함).
+  6. CODING_CONVENTION 위반 여부를 확인한다.
+- 산출물: QA_REPORT [QA-004]. 코드 결함은 DEFECTS에 `DEF-xxx`로 등록한다.
+
+## [QA-004 회신] (MAIN, 2026-12-02)
+- DOC-005: CLAUDE.md 5절을 고쳤다(MockAiProvider는 테스트 대역). 03 docx 10절 문구는 T-M18(v0.3)에서 고친다.
+- DOC-011: D-79에 partial-forged, summary-unknown-keyword를 추가했다. 프롬프트 기록(F03-03)은 JUnit으로만 판정한다.
+- DEF-001: CODE에 전달했다. chore/project-init의 첫 커밋에 F-1과 회귀 테스트를 반드시 포함하라고 지시했다.
+- DEF-002: D-89에 따라 MySQL `SHOW CREATE TABLE`로 수동 확인한다. 이 내용을 TC로 추가한다.
+- MySQL 실행: D-90에 따라 bootRun은 허용한다. application-local.yml을 열거나 복사하는 것은 금지한다. 미실행 3항목은 이 방식으로 수행한다.
+- cascade 관찰: D-91에 기록했다(삭제 기능을 구현할 때 반영).
+
+## [QA-005] F-01 문서 업로드 검증 (CODE-003) — 착수 가능
+- 대상: CODE_REPORT [CODE-003], 현재 작업 트리(공유 폴더). 아직 커밋되지 않았으므로 **작업 트리 기준**으로 판정하고, REPORT에 그 사실을 적는다.
+- 점검 항목
+  1. `./gradlew build`(테스트 38개) 직접 실행
+  2. TC-F01 정상·예외 전체. `tests/qa/samples/invalid/` 8종 포함. 기대 HTTP는 D-75a(400/413/400/400)
+  3. D-77 위치 표기: TXT 문단 1부터, PDF 페이지 1부터, 빈 페이지는 건너뛰되 번호 유지
+  4. Factory Method 구조가 05 문서·puml과 일치하는지(설계-구현 일치)
+  5. **NFR-02 성능 실측**: `tests/qa/samples/make_oversize.py` 등으로 5MB 이하 텍스트 기반 문서를 만들어 추출·저장 시간을 측정한다. TEST_PLAN 측정 절차를 따르고 반복 횟수·환경을 기록한다.
+  6. DEF-002 MySQL 확인(D-89): `SHOW CREATE TABLE chunk`, `summary`, `answer`의 text 컬럼이 LONGTEXT인지
+  7. 화면 S-02 업로드와 S-03 상세: 실제 렌더링 스크린샷 + 오류 메시지 표시
+- 실행: bootRun(MySQL) 허용(D-90). 테스트로 만든 데이터는 문서 ID를 REPORT에 기록한다.
+- 산출물: QA_REPORT [QA-005], TEST_CASES 실제 결과·판정 기입, 결함은 DEF-xxx
+
+## [Git] 브랜치 규칙 도입 — `docs/management/GIT_CONVENTION.md` 필독
+- QA 브랜치는 `test/test-cases`이고, 작업 폴더는 `C:\Users\dydql\Desktop\새 폴더\DocuMind-AI-qa`(예정)다.
+- 구성이 끝났다는 MAIN의 통지 전까지 커밋·push·브랜치 전환은 금지다.
+
 ## 이후 예정 (CODE 진행에 맞춰 MAIN이 지시 추가)
 - [QA-004] CODE-002 골격 검증(빌드, 패키지 구조, 의존성 목록, 비밀정보 하드코딩 여부)
 - [QA-005~] 기능별 검증, 결함 재검증, 설계-구현 일치 리뷰, 코딩 규칙 준수 리뷰
