@@ -167,3 +167,199 @@
 
 - MAIN이 **A-1·A-2·A-3·E-1**(CODE-002 차단 항목)에 회신하고, 사용자가 착수를 승인하고(`PROJECT_STATUS`), DB 계정 환경변수를 설정하면 CODE-002를 시작함.
 - 나머지 의문점은 회신이 없으면, CODE_TASK의 "제안 상태 항목 처리 원칙"에 따라 **위 CODE 제안을 기본값으로 구현하되 설정이나 상수로 분리함**. 해당 기능 구현 전에 MAIN에 다시 확인함.
+
+---
+
+## [CODE-002] 개발 골격 구성 — 완료 (T-C01)
+
+- 작성일: 2026-12-02
+- 관련 ID: D-02, D-10~D-12, D-21, D-22, D-30, D-43, D-51~D-53, D-70~D-74, NFR-03, NFR-04
+- 착수 근거: PROJECT_STATUS 2절 "CODE-002 착수 승인: 승인", CODE_TASK CODE-002(갱신본)
+- 결과: **완료 기준 모두 충족.** 백엔드 `./gradlew build`(테스트 포함, H2) 성공, 프론트 `npm run build` 성공. 추가로 MySQL 연결과 테이블 생성도 확인함.
+
+### 1. 확정한 버전과 명령어 (CLAUDE.md 9절 반영용)
+
+| 항목 | 값 |
+|---|---|
+| Spring Boot | **3.5.16** (3.x 최신 패치). start.spring.io는 현재 4.x만 제공해서, Wrapper만 내려받고 `build.gradle`은 직접 작성함 |
+| Gradle Wrapper | 8.14.8 (`./gradlew wrapper --gradle-version 8.14.8`로 다시 생성). 실행 JVM은 기본 JDK 17, 컴파일과 테스트는 toolchain이 JDK 21(`C:\Program Files\Java\jdk-21`)을 자동 감지함 |
+| PDFBox | 3.0.7 |
+| Frontend | react 19.3.1, react-router-dom 7.18.7, vite 8.4.1, @vitejs/plugin-react 6.3.1 |
+| **Backend 빌드·테스트** | `cd backend` → `./gradlew build` (Windows CMD는 `gradlew.bat build`). 테스트는 Gradle 설정으로 항상 `test` 프로필(H2)에서 돌아서 DB 계정이 없어도 통과함 |
+| **Backend 실행** | `cd backend` → `./gradlew bootRun` → http://localhost:8080 . DB 계정은 `backend/application-local.yml`(사용자 작성)에서 먼저 읽고, 없으면 환경변수 `DB_USERNAME`/`DB_PASSWORD`를 씀 |
+| **Frontend 실행** | `cd frontend` → `npm install` → `npm run dev` → http://localhost:5173 (`/api`는 8080으로 proxy) |
+| Frontend 빌드 | `npm run build` → `frontend/dist/` |
+
+### 2. 구현 내용
+
+- **패키지**(D-11): `com.documind.{controller, service, domain, repository, ai, extraction, search, dto, config, exception}`. 아직 클래스가 없는 패키지 4개는 역할 설명용 `package-info.java`만 둠.
+- **설정**: `application.yml`
+  - `spring.config.import: optional:file:./application-local.yml`(D-73), DB 접속은 `${DB_USERNAME}`/`${DB_PASSWORD}`, `ddl-auto: update`, `open-in-view: false`
+  - multipart 20MB, `server.tomcat.max-swallow-size: -1` (C-5: 한도를 넘는 업로드에도 JSON 오류로 응답하기 위함)
+  - `documind.*`: upload.max-file-size=20MB, chunk.max-length=800, search.top-k=5, summary.max-input-length=6000, ai.provider=mock, ai.model(비어 있음, D-50), ai.base-url, ai.timeout=60s. 값은 `DocuMindProperties`(record + `@Validated`)로 바인딩함
+  - 테스트용 `application-test.yml`: H2 MySQL 모드, `create-drop`
+  - `application-local.yml.example`: `documind` / `CHANGE_ME` 자리표시자 (MAIN 요청에 따라 root/1234에서 바꿈)
+- **공통 예외**: `DocuMindException` + `ErrorCode`(15종, CODE-001 E-3 제안 + `INTERNAL_ERROR`) + `GlobalExceptionHandler`(`@RestControllerAdvice`) → `{code, message}`. 업로드 크기 초과, 검증 실패, 잘못된 JSON 같은 Spring 예외도 같은 형식으로 응답함.
+- **AI**(D-12):
+  - `AiProvider`(`generate(prompt)`, `modelName()`), `AiProviderException`
+  - `MockAiProvider`: `documind.ai.provider=mock`이거나 설정이 없을 때 등록됨. Q&A는 첫 번째 후보 Chunk의 앞 30자를 quote로, 요약은 본문 앞 100자와 빈도 상위 5개 단어를 돌려줌. 결과에는 `[Mock]` 접두사, `modelName()="mock"`
+  - `PromptMarkers`: `[TASK=QNA]`/`[TASK=SUMMARY]`, `[CHUNK id=N]…[/CHUNK]`, `[TEXT]…[/TEXT]` (A-1·A-2 제안을 기본값으로 적용)
+- **도메인**(E-1 제안을 기본값으로 적용): 엔티티 **8개**(Category, Tag, Document, Chunk, Summary, Question, Answer, AnswerEvidence) + `document_tag` 조인 테이블(`@ManyToMany`) = **테이블 9개**. `question.document_id`(NULL 허용, D-32) 추가함. `FileType`, `AnswerStatus`(4종) enum, `KeywordItem` record(D-42).
+  - 관계는 04 다이어그램을 따름. 구성(Composition): Document→Chunk, Question→Answer→AnswerEvidence(cascade + orphanRemoval). 집합(Aggregation): Category·Tag는 cascade하지 않음.
+  - `summary.keywords_json`은 `@JdbcTypeCode(SqlTypes.JSON) List<KeywordItem>`으로 매핑함 (D-3 제안)
+- **Repository**: Category, Tag, Document, Chunk, Summary, Question (E-2)
+- **Frontend**: Vite + React(JS) + react-router-dom. `src/{pages, components, api}`.
+  - 라우트 6개(E-8): `/`, `/documents/new`, `/documents/:id`, `/qna`, `/history`, `/catalog` + 404 페이지. 지금은 빈 화면이며 "CODE-00x에서 구현 예정"이라고 표시함
+  - `api/client.js`: fetch 래퍼 1개. 백엔드의 `{code, message}`를 `ApiError`로 바꾸고, 네트워크 오류는 따로 안내함
+  - Vite proxy `/api` → 8080 (E-4)
+
+### 3. 자체 발견 결함과 수정 (QA 확인 요청)
+
+| # | 결함 | 발견 경위 | 수정 |
+|---|---|---|---|
+| F-1 | `@Lob String`이 **MySQL에서 `tinytext`(최대 255바이트)**로 생성됨 → 800자 청크, 요약, 답변 본문이 저장되지 않음. H2에서는 `clob`이라 테스트를 통과해서 드러나지 않았음 | MySQL로 앱을 기동한 DDL 로그 | `chunk.text`, `summary.text`, `answer.text`에 `columnDefinition = "LONGTEXT"`를 명시함 (ERD와 같음). 회귀 테스트(5,000자 저장)를 추가함. 이미 만들어진 MySQL 테이블은 `update`로 바뀌지 않아서 **1회 `ddl-auto=create`로 다시 만듦** (2분 전 이 작업으로 막 생성된 빈 테이블 9개만 대상) |
+| F-2 | `@Enumerated(STRING)`이 DB의 `enum(...)` 타입으로 생성됨 (ERD는 VARCHAR) | H2 DDL 로그 | `@JdbcTypeCode(SqlTypes.VARCHAR)`를 붙여 `file_type varchar(10)`, `status varchar(30)`으로 맞춤 |
+
+### 4. 실제 빌드·테스트 결과
+
+- `./gradlew build`: **BUILD SUCCESSFUL**. 테스트 **10개 전부 통과** (실패 0, 건너뜀 0)
+  - `DocuMindApplicationTests` 1개: 컨텍스트 로드, 기본 설정에서 MockAiProvider가 주입되는지
+  - `MockAiProviderTest` 4개: Q&A 인용 30자, Chunk가 없으면 answerable=false, 요약 키워드, 표식이 없으면 예외
+  - `DomainMappingTest` 5개: 문서·조각·분류·태그 저장, 5,000자 조각 저장, 키워드 JSON 저장 후 조회, 질문→답변→근거 cascade, NULL 허용 컬럼
+- `npm run build`: **성공** (JS 260.58 kB, gzip 82.87 kB)
+- **MySQL 연결 확인**: `./gradlew bootRun`. 접속 정보는 사용자가 작성한 `application-local.yml`에서 읽음. CODE는 이 파일을 열거나 수정하지 않았고, 실행 로그에서 "password"를 검색해 0건임을 확인함.
+  - MySQL 8.0.41에 접속 성공, `Started DocuMindApplication in 6.057 seconds`
+  - **`documind` DB에 생성된 테이블 9개**: `answer`, `answer_evidence`, `category`, `chunk`, `document`, `document_tag`, `question`, `summary`, `tag`
+  - 주요 컬럼 타입: `chunk.text`·`summary.text`·`answer.text` LONGTEXT, `question.text`·`answer_evidence.quote` TEXT, `summary.keywords_json` JSON, `document.file_type` varchar(10), `answer.status` varchar(30)
+  - FK 9개, UNIQUE 5개(category.name, tag.name, chunk(document_id, sequence), summary.document_id, answer.question_id)
+  - 다시 기동해 보니 스키마 변경 SQL이 0건이었음 (`update` 상태에서 안정적)
+  - `GET /api/nothing` → `404 {"code":"NOT_FOUND","message":"요청한 경로를 찾을 수 없습니다."}`. 공통 오류 형식이 동작함
+
+### 5. 설계와 달라진 점 / 04 다이어그램 갱신 요청 (T-M11)
+
+- 엔티티 8개 + 조인 테이블 (CODE_TASK의 "엔티티 9개" 대신. E-1 제안)
+- `Summary.keywordsJson : String` → `keywords : List<KeywordItem>` (D-3)
+- 다이어그램에 없던 클래스를 추가함: `ai.PromptMarkers`(A-1·A-2), `ai.AiProviderException`(04 LSP 절에는 언급됨), `domain.KeywordItem`, `config.DocuMindProperties`, `exception.*`, `dto.ErrorResponse`, Repository 3개(Category, Tag, Summary)
+
+### 6. 미해결 / 주의 사항
+
+- Spring Boot 3.5의 공식 OSS 지원 기간이 끝났는지는 확인하지 못함. CLAUDE.md가 "3.x"로 확정했으므로 그대로 따름. 4.x로 바꿀지는 MAIN이 판단할 사항.
+- `application-local.yml.example`이 한때 `root`/`1234`로 바뀌어 있었음 (CODE가 바꾼 것이 아님). 지금은 자리표시자로 되돌림. 실제 비밀번호가 example에 들어갔던 것이라면 비밀번호를 바꾸는 것이 안전함. `application-local.yml`이 저장소와 제출 ZIP에서 빠지는지는 T-M15에서 확인 바람.
+- **운영 주의**: 백그라운드에서 `./gradlew bootRun`을 실행한 뒤 Gradle만 종료하면 java 프로세스가 남아 8080 포트를 계속 잡고 있음. 실제로 겪었고 해당 PID를 종료함. QA가 앱을 실행할 때도 같은 문제가 생길 수 있음.
+
+### 7. QA 확인 사항
+
+- `./gradlew build`가 DB 계정 없이 통과하는지 (NFR-04, CLAUDE.md 6절)
+- 공통 오류 응답 형식 `{code, message}`
+- MySQL 스키마가 03 ERD와 일치하는지 (4절의 컬럼 타입과 제약)
+- 프론트 라우트 6개로 화면이 이동되는지 (빈 화면)
+
+### 8. [CODE-002 검토 결과] 회신 — ddl-auto
+
+- `ddl-auto=create`는 F-1 수정 후 **한 번만** 썼음. 그것도 `application.yml`을 고치지 않고 실행 인자(`--spring.jpa.hibernate.ddl-auto=create`)로만 줌.
+- `application.yml`은 처음부터 지금까지 `ddl-auto: update`이며, 확인한 시점은 2026-12-02 CODE-003 완료 시점임 (14번째 줄). 이후 기동은 모두 `update`로 했고, 스키마 변경 SQL은 0건이었음.
+- 앞으로 `create`는 쓰지 않음.
+
+---
+
+## [CODE-003] F-01 문서 업로드·추출·분할·저장 — 완료 (T-C02)
+
+- 작성일: 2026-12-02
+- 관련 ID: F-01-01, F-01-02, F-01-03, NFR-02, NFR-03, D-13, D-20~D-23, **D-75, D-77**(DECISIONS v3), 05 설명서 1·3절
+- 결과: `./gradlew build` 성공. 테스트 **38개 전부 통과** (실패 0). `npm run build` 성공. MySQL 위에서 브라우저로 업로드와 상세 조회를 실측 확인함.
+
+### 1. 구현 내용
+
+**백엔드 — 추출 계층 (`extraction`, Factory Method + Adapter)**
+
+| 05 설명서 역할 | 클래스 |
+|---|---|
+| Product | `TextExtractor` (interface) |
+| ConcreteProduct (+ PDFBox Adapter) | `PdfTextExtractor`: PDFBox `Loader`와 `PDFTextStripper`를 페이지 단위로 감쌈. `TxtTextExtractor`: UTF-8 엄격 디코딩, BOM 제거, 빈 줄 기준 문단 |
+| Creator | `TextExtractorCreator` (abstract). `createExtractor()`가 팩토리 메서드이고, 공통 흐름 `extract()`가 빈 텍스트를 거부함 |
+| ConcreteCreator | `PdfExtractorCreator`, `TxtExtractorCreator` (`@Component`) |
+| 보조 | `ExtractorCreatorRegistry`: Creator 빈 목록 → `EnumMap`. 같은 형식이 두 번 등록되면 기동 실패 |
+
+- 값 객체: `ExtractedText`, `TextSegment`(page 또는 paragraph), `ChunkDraft`
+- `TextChunker`: 단위별로 최대 800자(설정값)씩 나눔. 오버랩 없음. 앞쪽 절반이 지난 뒤 **문장 끝 → 공백 → 강제** 순으로 자를 위치를 찾음 (CODE-001 C-1). 서로게이트 쌍은 쪼개지 않음. 순번은 문서 전체에서 1부터 이어짐.
+
+**백엔드 — 서비스와 API**
+
+- `DocumentService.upload()`: 형식·빈 파일·크기 검증 → 분류·태그 조회 → 추출 → 분할 → 한 트랜잭션에서 저장. 추출, 분할·저장, 합계 시간(ms)을 INFO 로그로 남김 (NFR-02 측정용).
+- `DocumentService.getDetail()`: 문서 상세와 조각을 순번대로 돌려줌.
+- 제목: 입력값을 trim해서 씀. 비어 있으면 확장자를 뺀 파일명. 255자를 넘으면 자름.
+- API:
+  - `POST /api/documents` (multipart: `file` 필수, `title`·`categoryId`·`tagIds` 선택) → **201** + `Location`
+  - `GET /api/documents/{id}`
+- DTO: `DocumentUploadCommand`, `DocumentResponse`, `DocumentDetailResponse`, `ChunkResponse`, `NamedItemResponse`
+
+**D-75 적용 — 업로드 오류 코드 4종**
+
+| 코드 | HTTP | 발생 조건 |
+|---|---|---|
+| `UNSUPPORTED_FILE_TYPE` | 400 | 확장자가 pdf·txt가 아님 (대소문자 무시) |
+| `FILE_TOO_LARGE` | 413 | 20MB **초과**. 정확히 20MB는 허용. 서비스 검사 + multipart 한도 |
+| `EMPTY_DOCUMENT` | 400 | 0바이트, 공백만 있음, 텍스트가 없는 PDF(스캔) |
+| `UNREADABLE_FILE` | 400 | PDFBox 파싱 실패(손상·위장 PDF·암호), UTF-8이 아닌 TXT |
+
+- CODE-002에 있던 `INVALID_FILE_CONTENT`, `INVALID_ENCODING`, `EMPTY_FILE`, `TEXT_NOT_EXTRACTED`는 **삭제**함.
+- PDF 시그니처 검사도 D-75에 따라 넣지 않음 (파싱 성공 여부로 판단).
+- 이 밖에 쓰는 코드: 업로드 시 `CATEGORY_NOT_FOUND`·`TAG_NOT_FOUND` 404(문서는 저장되지 않음), 상세 조회 `DOCUMENT_NOT_FOUND` 404, `file` 파트 누락 `INVALID_REQUEST` 400.
+- `EMPTY_DOCUMENT`와 `UNREADABLE_FILE`의 HTTP 상태는 D-75에 정해져 있지 않아 400으로 정함.
+
+**D-77 적용 — 번호 규칙**
+
+- TXT 문단 번호는 1부터. 제목 덩어리도 문단으로 셈. 공백·탭·전각 공백만 있는 줄은 빈 줄로 봄. CRLF도 처리함.
+- PDF 페이지 번호는 1부터. 글자가 없는 페이지는 건너뛰되 **원래 페이지 번호를 유지**함 (예: 1쪽, 3쪽).
+
+**프론트**
+
+- `DocumentUploadPage`: 파일(`.pdf,.txt`)과 제목 입력. 서버 검증과 같은 기준(형식·0바이트·20MB)을 먼저 확인해 큰 파일 전송을 막음. 업로드 중에는 버튼을 비활성화함. 실패하면 `{message}(code)`를 보여 주고, 성공하면 상세 화면으로 이동함.
+- `DocumentDetailPage`: 형식, 등록일, 분류, 태그와 원문 조각 목록을 보여 줌. 위치는 "N쪽 · 조각 #k" 또는 "N번째 문단 · 조각 #k"로 표시함. "이 문서에 질문하기"는 `/qna?documentId=` 링크임 (Q&A 화면은 CODE-005).
+- 공통: `ErrorMessage` 컴포넌트, `utils/format.js`(날짜, 위치, 파일 크기), `api/documents.js`
+
+**기타**
+
+- `build.gradle`의 `bootRun`에 `-Dstdout.encoding=UTF-8`를 추가함. Windows 기본 CP949로 저장된 로그 파일에서 한글이 깨지는 것을 실측해서 고침.
+
+### 2. 테스트 (CODE_TASK 필수 단위 테스트 포함)
+
+| 테스트 클래스 | 개수 | 내용 |
+|---|---|---|
+| `TextChunkerTest` | 6 | **경계값**(정확히 800 = 1조각, 801 = 2조각), 문장 끝에서 자름, 공백에서 자름(단어 보존, 이어 붙이면 원문과 같음), 순번 연속과 빈 단위 건너뜀, 서로게이트 쌍 |
+| `ExtractorCreatorRegistryTest` | 4 | **미지원 형식 → UNSUPPORTED_FILE_TYPE**, 정상 매핑, 중복 등록 거부, 확장자 판별(대문자, 이중 확장자, 확장자 없음, 끝이 점) |
+| `TxtTextExtractorTest` | 4 | D-77 문단 규칙(제목, 공백·탭 줄, CRLF), BOM, **CP949 → UNREADABLE_FILE**, **공백만 → EMPTY_DOCUMENT** |
+| `PdfTextExtractorTest` | 4 | 페이지 번호 유지(빈 페이지 건너뜀), **텍스트 없는 PDF → EMPTY_DOCUMENT**, 위장 PDF·손상 PDF → UNREADABLE_FILE. PDF는 테스트에서 PDFBox로 직접 생성함 (`TestPdfs`, 외부 문서 사용 안 함) |
+| `DocumentControllerTest` | 8 | TXT 정상 등록 201(분류·태그 포함), PDF 등록 후 상세 조회(페이지 위치), 오류 코드 4종 중 3종 + 404 2종 + `file` 누락 400. 실패하면 문서가 저장되지 않는지도 확인 |
+| `DocumentServiceSizeLimitTest` | 2 | **FILE_TOO_LARGE 경계**: 한도와 같은 크기는 허용, 1바이트 초과는 거부 (한도를 1KB로 낮춰 같은 비교식을 검증함) |
+| (기존) CODE-002 | 10 | 변경 없음, 통과 |
+
+- 처음 실행에서는 11개가 실패했음. `TextChunker`에 생성자가 2개라 Spring이 주입할 생성자를 고르지 못했기 때문임. 주입 생성자에 `@Autowired`를 붙여 해결함 (생성자 주입 규칙 범위 안). 이후 38/38 통과.
+
+### 3. 실측 확인 (MySQL + 브라우저)
+
+- 환경: `bootRun`(MySQL `documind`, ddl `update`), `vite`(5173), headless Chrome
+- 브라우저에서 가상 문서 `연차지침.txt`(직접 작성, 415바이트, 문단 4개)를 업로드함 → 상세 화면으로 이동. 제목 "연차지침", 조각 4개, "1~4번째 문단 · 조각 #1~4"가 표시됨.
+- 브라우저에서 CP949 TXT를 업로드함 → 화면에 "파일을 읽을 수 없습니다… (UNREADABLE_FILE)"가 표시됨.
+- curl로 `.hwp` 업로드 → `400 UNSUPPORTED_FILE_TYPE`
+- 업로드 시간 로그: `id=1 TXT 415B chunks=4 추출=11ms 분할·저장=77ms 합계=88ms`, `id=2 … 합계=4ms`. 첫 요청은 워밍업 포함임. **NFR-02의 5MB 측정은 미실행** (샘플 문서는 CODE-008에서 만듦).
+- **MySQL `documind`에 남은 데이터**: 문서 id=1, id=2 (같은 가상 문서). id=1은 Git Bash curl이 Windows에서 한글 파일명을 CP949로 보내는 바람에 **제목이 깨져 저장됨**. 브라우저 업로드(id=2)는 정상이므로 서버 결함은 아님. 삭제 API가 없고 CODE는 DB 계정을 쓰지 않으므로 그대로 둠. 정리가 필요하면 사용자나 MAIN이 SQL로 지우면 됨: `DELETE FROM chunk WHERE document_id=1; DELETE FROM document WHERE id=1;`
+- 실행한 서버(java, vite, chrome)는 모두 종료했고, 8080·5173·9222 포트가 비어 있음을 확인함.
+
+### 4. 설계 변경 제안 / 확인 요청
+
+- **P-1**: D-75는 `EMPTY_DOCUMENT`와 `UNREADABLE_FILE`의 HTTP 상태를 정하지 않음 → 400으로 구현함. QA TC 기대값과 맞는지 확인 바람.
+- **P-2**: 다이어그램(T-M11) 반영 요청: `extraction.ChunkDraft`, `dto.DocumentUploadCommand`, `TextChunker`의 `@Autowired` 생성자. `ExtractorCreatorRegistry`는 05 설명서대로 `creatorFor(FileType)`.
+
+### 5. QA 확인 사항 (QA-004 이후)
+
+- 오류 코드 4종별 기대 응답, 특히 FILE_TOO_LARGE 20MB 경계 (실제 20MB 파일 업로드는 미실행)
+- 스캔 PDF(이미지만 있는 실제 PDF) → EMPTY_DOCUMENT (테스트는 텍스트 레이어가 없는 생성 PDF로만 확인함)
+- 한글 PDF 추출 품질 (테스트 PDF는 Helvetica 영문만 씀. 한글 폰트를 임베드한 PDF는 미검증)
+- D-77 문단 번호가 QA의 TC 가정과 맞는지
+
+### 6. 실행한 명령어
+
+- `./gradlew build` (3회: 최초 실패 11건 → 수정 → 38/38 통과 → 설정 변경 후 재확인)
+- `npm run build` (2회)
+- `./gradlew bootRun`, `npx vite --port 5173`, headless Chrome(DevTools MCP)으로 업로드와 상세 확인, `curl -F`로 업로드 확인
