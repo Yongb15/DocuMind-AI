@@ -1,0 +1,55 @@
+@startuml erd
+' 03 시스템설계서 그림 2 (v0.3). 원본 v0.1 그림과 같은 엔티티·필드, 변경: Question.document_id 추가, Question:Answer = 1:1
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam classBackgroundColor #EFF4FA
+skinparam classBorderColor #4A6382
+skinparam arrowColor #4A6382
+skinparam defaultFontName "Malgun Gothic"
+
+class Category {
+  PK id; name UNIQUE
+}
+class Tag {
+  PK id; name UNIQUE
+}
+class Document {
+  PK id; FK category_id NULL 허용
+  title; file_type; created_at
+}
+class Summary {
+  PK id; FK document_id UNIQUE
+  text; keywords_json; model
+}
+class Chunk {
+  PK id; FK document_id
+  sequence; page; paragraph; text
+}
+class DocumentTag {
+  PK/FK document_id
+  PK/FK tag_id
+}
+class Question {
+  PK id; FK document_id NULL 허용 - 질문 범위
+  text; created_at
+}
+class Answer {
+  PK id; FK question_id UNIQUE
+  text; status; model
+}
+class AnswerEvidence {
+  PK id; FK answer_id
+  FK chunk_id; quote
+}
+
+Category "0..1" -- "0..*" Document
+Document "1" -- "0..1" Summary
+Document "1" -- "1..*" Chunk
+Document "1" -- "0..*" DocumentTag
+Tag "1" -- "0..*" DocumentTag
+Document "0..1" -- "0..*" Question : 범위
+Question "1" -- "1" Answer
+Answer "1" -- "0..*" AnswerEvidence
+Chunk "1" -- "0..*" AnswerEvidence
+@enduml

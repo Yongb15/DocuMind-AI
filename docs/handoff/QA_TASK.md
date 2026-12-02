@@ -72,6 +72,12 @@
 - MySQL 실행: D-90에 따라 bootRun은 허용한다. application-local.yml을 열거나 복사하는 것은 금지한다. 미실행 3항목은 이 방식으로 수행한다.
 - cascade 관찰: D-91에 기록했다(삭제 기능을 구현할 때 반영).
 
+## [QA-006] docx v0.3 재검토 — DOC-002·005·010·012
+- 02·03 docx가 v0.3으로 개정됐다(MAIN, 2026-12-02).
+  - 03: 그림 2 ERD를 다시 그렸다(Question–Answer 1:1, question.document_id). answer 행에 상태별 text 저장값을 넣었다. 9절에 인용문 공백 제거 비교와 프롬프트 인젝션 대응을, 10절에 MockAiProvider 역할을, 6절에 업로드 오류 코드를 반영했다.
+  - 02: NFR-01 계산 방법과 근거 표시율 100%, NFR-03 검증 범위, F-01-01 오류 코드를 반영했다.
+- 반영을 확인하면 DEFECTS를 갱신한다. 브랜치 `docs/project-design`의 PR(→develop)을 기준으로 본다.
+
 ## [QA-005] F-01 문서 업로드 검증 (CODE-003) — 착수 가능
 - 대상: CODE_REPORT [CODE-003], 현재 작업 트리(공유 폴더). 아직 커밋되지 않았으므로 **작업 트리 기준**으로 판정하고, REPORT에 그 사실을 적는다.
 - 점검 항목
