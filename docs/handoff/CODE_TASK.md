@@ -73,6 +73,40 @@
   2. CODE-003은 `feature/f01-document-upload`에서 진행한다.
   3. 지금 진행 중인 CODE-003 변경은 커밋 시점에 MAIN이 분리 방법을 안내한다.
 
+## [CODE-003 검토 결과] (MAIN, 2026-12-02)
+- 1차 완료로 처리한다. 빌드 성공(테스트 38/38), 오류 코드 4종, 문단·페이지 1부터. 최종 완료는 QA-005 검증 통과 후다.
+- P-1 승인: EMPTY_DOCUMENT·UNREADABLE_FILE은 400, FILE_TOO_LARGE는 413(D-75a).
+- MySQL 테스트 데이터(id=1, 2)는 지금은 그대로 둔다. 시연 전 정리 방법은 마무리 단계에서 정한다.
+- 5MB 성능 측정(NFR-02)은 QA가 수행한다(QA-005).
+
+## [CODE-004] F-04 분류·태그 관리 및 검색 — 지금 착수
+- 브랜치: `feature/f04-document-search`. 브랜치를 구성하기 전까지는 파일 작업만 하고 커밋은 보류한다.
+- 결정 사항: D-76(분류 삭제·이름 변경 없음), D-92(API 세부), D-79b(page size)
+- **Backend**
+  1. `GET/POST /api/categories`, `GET/POST /api/tags`
+     - 이름은 1~50자로, trim한 값으로 저장한다.
+     - 중복이면 409(`CATEGORY_DUPLICATE`/`TAG_DUPLICATE`). 대소문자는 구분하지 않는다.
+  2. `PATCH /api/documents/{id}/metadata` `{categoryId: number|null, tagIds: number[]}`
+     - 분류를 지정하거나 해제하고, 태그는 전체 교체한다.
+     - 대상이 없으면 404(D-92).
+  3. `GET /api/documents?keyword=&categoryId=&tagId=&page=&size=`
+     - 조건은 AND로 결합한다.
+     - keyword는 제목 또는 `summary.keywords_json`과 부분 일치한다. 요약이 없는 문서는 제목만 대상이다.
+     - 최신 업로드순, `size`는 기본 20, 최대 100이다.
+     - 응답에 분류명·태그 목록·요약 여부를 포함한다.
+  4. 검색 구현은 JPA Specification 또는 JPQL로 한다. QueryDSL 같은 새 라이브러리는 금지다.
+- **Frontend**
+  - S-06 분류·태그 관리: 등록과 목록
+  - S-01 문서 목록: 검색어·분류·태그 필터, 페이지 이동
+  - S-03 문서 상세: 분류 변경, 태그 편집
+- **필수 단위 테스트**
+  - 조건 조합 검색(단독·AND·결과 없음)
+  - 중복 이름 409
+  - 없는 ID 404
+  - 태그 전체 교체(기존 태그 제거 확인)
+  - page size 상한
+- **완료 기준**: `./gradlew build`와 `npm run build`가 성공하고, REPORT에 실제 실행 결과를 적는다.
+
 ## [CODE-003 이후] 기능 구현 순서 (CODE-002 완료 후 MAIN이 상세 지시 갱신)
 | 순서 | ID | 기능 | 핵심 요구 | 필수 단위 테스트 |
 |---|---|---|---|---|

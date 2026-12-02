@@ -72,6 +72,19 @@
 - MySQL 실행: D-90에 따라 bootRun은 허용한다. application-local.yml을 열거나 복사하는 것은 금지한다. 미실행 3항목은 이 방식으로 수행한다.
 - cascade 관찰: D-91에 기록했다(삭제 기능을 구현할 때 반영).
 
+## [QA-005] F-01 문서 업로드 검증 (CODE-003) — 착수 가능
+- 대상: CODE_REPORT [CODE-003], 현재 작업 트리(공유 폴더). 아직 커밋되지 않았으므로 **작업 트리 기준**으로 판정하고, REPORT에 그 사실을 적는다.
+- 점검 항목
+  1. `./gradlew build`(테스트 38개) 직접 실행
+  2. TC-F01 정상·예외 전체. `tests/qa/samples/invalid/` 8종 포함. 기대 HTTP는 D-75a(400/413/400/400)
+  3. D-77 위치 표기: TXT 문단 1부터, PDF 페이지 1부터, 빈 페이지는 건너뛰되 번호 유지
+  4. Factory Method 구조가 05 문서·puml과 일치하는지(설계-구현 일치)
+  5. **NFR-02 성능 실측**: `tests/qa/samples/make_oversize.py` 등으로 5MB 이하 텍스트 기반 문서를 만들어 추출·저장 시간을 측정한다. TEST_PLAN 측정 절차를 따르고 반복 횟수·환경을 기록한다.
+  6. DEF-002 MySQL 확인(D-89): `SHOW CREATE TABLE chunk`, `summary`, `answer`의 text 컬럼이 LONGTEXT인지
+  7. 화면 S-02 업로드와 S-03 상세: 실제 렌더링 스크린샷 + 오류 메시지 표시
+- 실행: bootRun(MySQL) 허용(D-90). 테스트로 만든 데이터는 문서 ID를 REPORT에 기록한다.
+- 산출물: QA_REPORT [QA-005], TEST_CASES 실제 결과·판정 기입, 결함은 DEF-xxx
+
 ## [Git] 브랜치 규칙 도입 — `docs/management/GIT_CONVENTION.md` 필독
 - QA 브랜치는 `test/test-cases`이고, 작업 폴더는 `C:\Users\dydql\Desktop\새 폴더\DocuMind-AI-qa`(예정)다.
 - 구성이 끝났다는 MAIN의 통지 전까지 커밋·push·브랜치 전환은 금지다.
