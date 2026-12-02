@@ -1,0 +1,74 @@
+# CLAUDE.md — DocuMind AI 공통 규칙
+
+> 관리 주체: MAIN. CODE·QA 세션은 이 파일을 수정하지 않는다. 변경이 필요하면 각자의 REPORT에 제안으로 남긴다.
+
+## 1. 프로젝트 개요
+- 과목: 융합 SW 모델설계 / 기말고사 대체 개인 PBL
+- 선택 과제: **10번 공공·연구·교육기관용 문서 요약 및 Q&A 지식베이스**
+- 프로젝트명: DocuMind AI
+- 제출 기한: **2026-12-08(화) 15:00** (e-class, `학번_이름_융합SW_기말대체과제.zip`)
+- 필수 기능: F-01 ~ F-05 (아래 4절). 확장 기능(임베딩 RAG, 벡터 DB, 문서 비교 요약, 퀴즈 생성)은 **범위 제외**.
+
+## 2. 세션 역할과 파일 소유권
+| 세션 | 역할 | 쓰기 가능한 위치 |
+|---|---|---|
+| MAIN | 관리·요구분석·설계·문서화·작업 지시 | `CLAUDE.md`, `README.md`(초안), `docs/management/`, `docs/design/`, `docs/deliverables/`, `docs/handoff/CODE_TASK.md`, `docs/handoff/QA_TASK.md`, `docs/ai-log/MAIN_LOG.md` |
+| CODE | 구현·결함 수정 | `backend/`, `frontend/`, `samples/`, `docs/handoff/CODE_REPORT.md`, `docs/ai-log/CODE_LOG.md`, README.md의 "실행 방법" 절 |
+| QA | 독립 리뷰·테스트·품질 검증 | `tests/qa/`, `docs/qa/`, `docs/handoff/QA_REPORT.md`, `docs/handoff/DEFECTS.md`, `docs/ai-log/QA_LOG.md` |
+
+- 작업은 **공유 파일 기준**으로 전달한다. 세션 간 메시지는 보조 수단이며, 지시·결과는 반드시 handoff 파일에 남긴다.
+- 다른 세션 소유 파일은 수정하지 않는다. QA는 소스코드를 수정하지 않는다(결함은 DEFECTS.md로).
+- 설계 변경이 필요하면 CODE/QA는 REPORT에 "설계 변경 제안"으로 남기고, MAIN이 `docs/management/DECISIONS.md`에 반영한 뒤 진행한다.
+
+## 3. 기술 스택 (확정)
+- Frontend: React + Vite (JavaScript)
+- Backend: Java 21, Spring Boot 3.x, Gradle(Wrapper), Spring Data JPA
+- DB: MySQL 8.0
+- PDF: Apache PDFBox
+- AI 실행: Ollama(로컬 HTTP) — 모델은 LG EXAONE 후보, **세부 모델 미확정**
+- 검색: 키워드 기반
+- 테스트: JUnit 5 (+ Spring Boot Test)
+- 다이어그램: PlantUML (`docs/design/diagrams/*.puml`)
+
+## 4. 필수 기능 ID (주제 안내서 ID 유지)
+| ID | 기능 |
+|---|---|
+| F-01 | PDF·TXT 문서 업로드 및 텍스트 추출·분할 저장 |
+| F-02 | 문서별 AI 요약 및 핵심 키워드 생성 |
+| F-03 | 문서 기반 Q&A 및 근거 문서·위치 표시 |
+| F-04 | 문서 분류·태그 관리 및 검색 |
+| F-05 | 질의 이력 저장 및 조회 |
+
+## 5. 아키텍처 규칙
+- 설계 기준: `docs/deliverables/01~03 *.docx`(기준선) + `docs/management/DECISIONS.md`(최신 결정). 둘이 다르면 DECISIONS가 우선한다.
+- 3계층: `controller` → `service` → `repository`. 계층 건너뛰기 금지, Controller는 Entity를 직접 반환하지 않고 DTO를 반환한다.
+- 백엔드 패키지: `controller`, `service`, `domain`, `repository`, `ai`, `extraction`, `search` (+ `dto`, `config`, `exception`).
+- 문서 처리는 파이프-필터: 업로드 검증 → 추출 → 분할 → 트랜잭션 저장. 요약은 별도 요청.
+- 패턴은 `docs/design/05_디자인패턴_적용설명서.md`에 정의된 위치에만 적용한다.
+  - Factory Method: `TextExtractorCreator` → 파일 형식별 `TextExtractor` 생성
+  - Strategy: `SearchStrategy` ← `KeywordSearchStrategy`
+  - Adapter: `AiProvider` ← `OllamaAdapter` / `MockAiProvider`, PDFBox ← `PdfTextExtractor`
+- 오버엔지니어링 금지: 문서에 없는 추상화·패턴·라이브러리를 임의로 추가하지 않는다.
+
+## 6. AI 기능 규칙 (검증 장치)
+- 답변은 **검색된 Chunk(상위 5개)만** 프롬프트에 넣어 생성한다.
+- 검색 점수가 0이면 AI를 호출하지 않고 `NO_EVIDENCE`("문서에서 찾을 수 없습니다.")로 처리한다.
+- AI 응답의 근거(chunkId·quote)는 서버에서 검증한다: chunkId가 검색 결과에 포함되는지, quote가 해당 Chunk 원문에 실제로 존재하는지. 하나라도 어긋나면 `INVALID_EVIDENCE`.
+- 답변 상태는 `VERIFIED` / `NO_EVIDENCE` / `INVALID_EVIDENCE` / `AI_ERROR` 4종만 쓴다. VERIFIED가 아니면 답변 본문 대신 안내 문구를 보여 준다.
+- 화면의 모든 AI 결과에는 "AI 생성" 표시와 검증 상태를 함께 보여 준다. Mock 결과는 "테스트용(Mock) 결과"로 표시한다.
+- 테스트는 `MockAiProvider`로 실행 가능해야 한다(모델 미설치 환경에서도 빌드·테스트 통과).
+
+## 7. 코딩 규칙 (요약 — 상세는 `docs/design/CODING_CONVENTION.md`)
+- Java: 클래스 PascalCase, 메서드·변수 camelCase, 상수 UPPER_SNAKE_CASE, 패키지 소문자. 들여쓰기 4칸(스페이스), 중괄호는 같은 줄(K&R), 한 줄 120자 이내, 제어문은 한 줄이어도 중괄호 사용.
+- JS/React: 컴포넌트 PascalCase 파일명(`.jsx`), 함수·변수 camelCase, 들여쓰기 2칸, 세미콜론 사용, 큰따옴표.
+- 주석은 한국어로, "왜"를 설명할 때만 쓴다.
+
+## 8. 기록·정직성 규칙
+- 실행하지 않은 테스트의 결과, 측정하지 않은 성능 수치를 작성하지 않는다. 미실행은 "미실행"으로 쓴다.
+- 사용자가 직접 수행하지 않은 검토·수정은 "완료"로 처리하지 않는다("사용자 검토 대기").
+- 각 세션은 AI 활용 내역을 `docs/ai-log/{MAIN,CODE,QA}_LOG.md`에 기록한다. 항목: 일시 / 작업 단계 / 사용 도구 / 프롬프트 요지 / AI 응답 요지 / 채택·수정·폐기와 이유 / 검증 방법과 결과.
+- 실제 개인정보·기관 자료·저작권 문서를 샘플로 쓰지 않는다. 샘플 문서는 직접 작성한 가상 문서만 사용한다.
+
+## 9. 명령어 (CODE가 스캐폴딩 후 채움)
+- Backend 빌드/테스트: `미정`
+- Frontend 실행: `미정`

@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: documind
+  config:
+    # DB 계정은 backend/application-local.yml(저장소 제외, 사용자 작성)에서 먼저 읽고, 없으면 환경변수를 쓴다 (D-73)
+    import: "optional:file:./application-local.yml"
+  datasource:
+    url: jdbc:mysql://localhost:3306/documind?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: ${documind.upload.max-file-size}
+      max-request-size: 21MB
+
+server:
+  port: 8080
+  tomcat:
+    # 한도를 넘는 업로드도 연결을 끊지 않고 끝까지 받아 FILE_TOO_LARGE JSON 오류로 응답하기 위함
+    max-swallow-size: -1
+
+documind:
+  upload:
+    max-file-size: 20MB
+  chunk:
+    max-length: 800
+  search:
+    top-k: 5
+  summary:
+    max-input-length: 6000
+  ai:
+    # mock | ollama. 모델 확정(D-50) 전까지 mock을 기본값으로 쓴다
+    provider: ${DOCUMIND_AI_PROVIDER:mock}
+    model: ${DOCUMIND_AI_MODEL:}
+    base-url: ${DOCUMIND_AI_BASE_URL:http://localhost:11434}
+    timeout: 60s

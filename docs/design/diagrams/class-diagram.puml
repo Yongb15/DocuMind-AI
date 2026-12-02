@@ -1,0 +1,221 @@
+@startuml class-diagram
+title DocuMind AI - 클래스 다이어그램 (초안 v0.1, 2026-12-02)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+left to right direction
+
+' 범례: --|> 상속 / ..|> 실체화 / *-- 구성 / o-- 집합 / --> 연관 / ..> 의존
+
+package controller {
+  class DocumentController
+  class QuestionController
+  class CatalogController
+}
+
+package service {
+  class DocumentService {
+    +upload(file, command) : DocumentResponse
+    +search(condition) : List<DocumentSummaryResponse>
+    +updateMetadata(id, categoryId, tagIds)
+  }
+  class SummaryService {
+    +generate(documentId) : SummaryResponse
+  }
+  class QnaService {
+    -searchStrategy : SearchStrategy
+    -aiProvider : AiProvider
+    +ask(question, documentId) : AnswerResponse
+    +history(documentId, page) : Page<QuestionHistoryResponse>
+  }
+  class PromptBuilder {
+    +buildQna(question, chunks) : String
+    +buildSummary(text) : String
+  }
+  class EvidenceVerifier {
+    +verify(aiJson, candidates) : VerificationResult
+  }
+  class VerificationResult {
+    status : AnswerStatus
+    answerText : String
+    evidences : List<EvidenceDraft>
+  }
+  class CatalogService
+}
+
+package extraction {
+  interface TextExtractor {
+    +extract(in : InputStream) : ExtractedText
+  }
+  class PdfTextExtractor
+  class TxtTextExtractor
+  abstract class TextExtractorCreator {
+    +{abstract} supports() : FileType
+    #{abstract} createExtractor() : TextExtractor
+    +extract(in : InputStream) : ExtractedText
+  }
+  class PdfExtractorCreator
+  class TxtExtractorCreator
+  class ExtractorCreatorRegistry {
+    -creators : Map<FileType, TextExtractorCreator>
+    +creatorFor(type : FileType) : TextExtractorCreator
+  }
+  class ExtractedText {
+    segments : List<TextSegment>
+  }
+  class TextSegment {
+    page : Integer
+    paragraph : Integer
+    text : String
+  }
+  class TextChunker {
+    -maxLength : int = 800
+    +split(text : ExtractedText) : List<ChunkDraft>
+  }
+}
+
+package search {
+  interface SearchStrategy {
+    +search(query, documentId, topK) : List<ScoredChunk>
+  }
+  class KeywordSearchStrategy
+  class ScoredChunk {
+    chunk : Chunk
+    score : int
+  }
+}
+
+package ai {
+  interface AiProvider {
+    +generate(prompt : String) : String
+    +modelName() : String
+  }
+  class OllamaAdapter {
+    -restClient : RestClient
+  }
+  class MockAiProvider
+}
+
+package domain {
+  class Category {
+    id : Long
+    name : String
+  }
+  class Document {
+    id : Long
+    title : String
+    fileType : FileType
+    createdAt : LocalDateTime
+  }
+  class Chunk {
+    id : Long
+    sequence : int
+    page : Integer
+    paragraph : Integer
+    text : String
+  }
+  class Summary {
+    id : Long
+    text : String
+    keywordsJson : String
+    model : String
+  }
+  class Tag {
+    id : Long
+    name : String
+  }
+  class Question {
+    id : Long
+    text : String
+    createdAt : LocalDateTime
+  }
+  class Answer {
+    id : Long
+    text : String
+    status : AnswerStatus
+    model : String
+  }
+  class AnswerEvidence {
+    id : Long
+    quote : String
+  }
+  enum FileType {
+    PDF
+    TXT
+  }
+  enum AnswerStatus {
+    VERIFIED
+    NO_EVIDENCE
+    INVALID_EVIDENCE
+    AI_ERROR
+  }
+}
+
+package repository {
+  interface DocumentRepository
+  interface ChunkRepository
+  interface QuestionRepository
+}
+
+package "org.apache.pdfbox" <<external>> {
+  class PDDocument
+  class PDFTextStripper
+}
+
+' --- 계층 의존 ---
+DocumentController ..> DocumentService
+DocumentController ..> SummaryService
+QuestionController ..> QnaService
+CatalogController ..> CatalogService
+DocumentService ..> DocumentRepository
+QnaService ..> QuestionRepository
+KeywordSearchStrategy ..> ChunkRepository
+
+' --- 상속 ---
+PdfExtractorCreator --|> TextExtractorCreator
+TxtExtractorCreator --|> TextExtractorCreator
+
+' --- 실체화 ---
+PdfTextExtractor ..|> TextExtractor
+TxtTextExtractor ..|> TextExtractor
+KeywordSearchStrategy ..|> SearchStrategy
+OllamaAdapter ..|> AiProvider
+MockAiProvider ..|> AiProvider
+
+' --- 의존 (생성·사용) ---
+TextExtractorCreator ..> TextExtractor : <<create>>
+PdfExtractorCreator ..> PdfTextExtractor : <<create>>
+TxtExtractorCreator ..> TxtTextExtractor : <<create>>
+PdfTextExtractor ..> PDDocument
+PdfTextExtractor ..> PDFTextStripper
+TextExtractor ..> ExtractedText
+TextChunker ..> ExtractedText
+QnaService ..> PromptBuilder
+QnaService ..> EvidenceVerifier
+EvidenceVerifier ..> VerificationResult
+SummaryService ..> PromptBuilder
+SummaryService ..> AiProvider
+
+' --- 연관 ---
+DocumentService --> ExtractorCreatorRegistry
+DocumentService --> TextChunker
+ExtractorCreatorRegistry --> "1..*" TextExtractorCreator
+QnaService --> "1" SearchStrategy
+QnaService --> "1" AiProvider
+Question --> "0..1" Document : 질문 범위
+AnswerEvidence --> "1" Chunk : 근거
+ScoredChunk --> Chunk
+Document --> FileType
+Answer --> AnswerStatus
+
+' --- 구성 (전체가 부분의 생명주기 소유) ---
+Document "1" *-- "1..*" Chunk
+Document "1" *-- "0..1" Summary
+Question "1" *-- "0..1" Answer
+Answer "1" *-- "0..*" AnswerEvidence
+ExtractedText "1" *-- "1..*" TextSegment
+
+' --- 집합 (부분이 독립적으로 존재) ---
+Category "0..1" o-- "0..*" Document
+Document "0..*" o-- "0..*" Tag
+@enduml

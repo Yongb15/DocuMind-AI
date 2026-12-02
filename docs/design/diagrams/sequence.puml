@@ -1,0 +1,66 @@
+@startuml seq-upload
+title 프로세스 관점 ① 문서 등록 (F-01, 파이프-필터)
+actor "문서 관리자" as U
+participant DocumentController as C
+participant DocumentService as S
+participant ExtractorCreatorRegistry as R
+participant "TextExtractorCreator\n(Pdf/Txt)" as F
+participant "TextExtractor\n(PdfTextExtractor)" as E
+participant TextChunker as K
+database MySQL as DB
+U -> C : POST /api/documents (file, title, categoryId)
+C -> S : upload(file, command)
+S -> S : 확장자·크기·빈 파일 검증
+S -> R : creatorFor(fileType)
+R --> S : creator
+S -> F : extract(inputStream)
+F -> F : createExtractor()  <<Factory Method>>
+F -> E : extract(in)
+E --> F : ExtractedText(page/paragraph 단위)
+alt 추출된 텍스트 없음
+  F --> S : EmptyTextException
+  S --> C : 예외
+  C --> U : 400 오류 안내
+else 정상
+  F --> S : ExtractedText
+  S -> K : split(text)  (최대 800자)
+  K --> S : List<ChunkDraft>
+  S -> DB : save(document) + saveAll(chunks)  [트랜잭션]
+  S --> C : DocumentResponse
+  C --> U : 201 Created
+end
+@enduml
+
+@startuml seq-qna
+title 프로세스 관점 ② 근거 기반 질의응답 (F-03, F-05)
+actor "문서 이용자" as U
+participant QuestionController as C
+participant QnaService as S
+participant "SearchStrategy\n(KeywordSearchStrategy)" as SS
+participant PromptBuilder as P
+participant "AiProvider\n(OllamaAdapter)" as AI
+participant EvidenceVerifier as V
+database MySQL as DB
+U -> C : POST /api/questions {question, documentId?}
+C -> S : ask(question, documentId)
+S -> SS : search(question, documentId, 5)
+SS --> S : List<ScoredChunk>
+alt 점수 0 (근거 없음)
+  S -> DB : save(Question, Answer=NO_EVIDENCE)
+  S --> C : "문서에서 찾을 수 없습니다."
+else 후보 있음
+  S -> P : buildQna(question, chunks)
+  P --> S : prompt
+  S -> AI : generate(prompt)
+  alt 호출 실패·시간 초과
+    S -> DB : save(Answer=AI_ERROR)
+  else 응답 수신
+    AI --> S : JSON {answerable, answer, evidence[]}
+    S -> V : verify(json, chunks)
+    V --> S : VerificationResult\n(VERIFIED / NO_EVIDENCE / INVALID_EVIDENCE)
+    S -> DB : save(Question, Answer, AnswerEvidence[])
+  end
+  S --> C : AnswerResponse
+end
+C --> U : 답변·근거(문서명, 페이지/문단, 인용문)·검증 상태·"AI 생성"
+@enduml

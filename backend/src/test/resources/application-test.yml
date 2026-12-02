@@ -1,0 +1,11 @@
+# 테스트 전용: MySQL 계정 없이 빌드·테스트가 통과하도록 H2 메모리 DB를 쓴다 (D-71)
+# 프로필 전용 설정은 application-local.yml(import)보다 우선하므로 로컬 계정이 있어도 테스트는 H2를 쓴다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:documind;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop

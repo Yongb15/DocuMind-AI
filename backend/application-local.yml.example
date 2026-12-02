@@ -1,0 +1,7 @@
+# 사용법: 이 파일을 같은 폴더(backend/)에 application-local.yml 로 복사한 뒤 값을 채운다.
+# application-local.yml 은 .gitignore 대상이며 저장소에 올리지 않는다.
+# root 계정은 쓰지 않는다. documind 계정을 만들어 documind DB 권한만 준다 (D-73).
+spring:
+  datasource:
+    username: documind
+    password: CHANGE_ME

@@ -1,0 +1,22 @@
+# 비밀정보 — 절대 커밋 금지
+**/application-local.yml
+.env
+*.env
+
+# 교수자 배포 자료(저작권) — 공개 저장소에 올리지 않음
+references/
+
+# 빌드·의존성
+node_modules/
+dist/
+build/
+out/
+.gradle/
+
+# IDE·OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
