@@ -131,7 +131,21 @@ git log -5 --oneline
 | 미커밋 변경 | MAIN 문서 6개(CLAUDE.md, DECISIONS, 04, 05, class-diagram.puml/png), CODE 코드 4개(domain Answer·Chunk·Summary, DomainMappingTest) |
 | 규칙 위반 사항 | 초기 커밋 acfa037이 main에 직접 들어감(규칙 도입 전). 해당 커밋을 develop의 시작점으로 사용하고 이력은 수정하지 않는다 |
 
+## 10-1. 예외: 스택 브랜치 (2026-12-02 MAIN 결정)
+브랜치 구성 전에 진행된 CODE-002·003·004 작업은 서로 의존한다. 그래서 다음 순서의 스택 브랜치를 예외로 허용한다.
+- 순서: `chore/project-init` → `feature/f01-document-upload` → `feature/f04-document-search`
+- 각 PR의 base는 develop이다. 본문에 선행 PR을 적는다.
+- MAIN은 앞 PR부터 차례로 병합한다.
+- 이후 작업 브랜치는 원칙대로 최신 develop에서 만든다.
+
 ## 11. 브랜치·worktree 구성 계획 (사용자 승인 후 MAIN 실행)
+**진행 현황(2026-12-02)**
+- ✅ 2. develop 생성·push
+- ✅ 3-1·3-2. docs/project-design 커밋 924179e, 894414a, 8646c52 push. PR #1(→develop) 생성
+- ⏸ PR #1 병합: MAIN의 자기 PR 병합이 자동 권한 검사에서 차단됨. 사용자 병합 또는 권한 허용을 기다리는 중
+- 3-3 이후는 PR #1 병합 후 진행한다. QA의 미커밋 파일(DEFECTS, TEST_CASES, QA_REPORT, tests/qa/evidence 등)은 QA가 QA worktree로 복사해 커밋한다. 복사가 같은지 확인한 뒤 공유 폴더의 해당 파일을 QA가 직접 되돌린다.
+
+**원 계획**
 기존 커밋과 미커밋 변경을 모두 보존한다. 어떤 브랜치도 삭제하거나 다시 만들지 않는다.
 
 1. **사전 조치**: CODE·QA에 커밋·push·브랜치 전환 보류를 통지한다. ✅ 2026-12-02 통지 완료
