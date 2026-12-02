@@ -64,6 +64,14 @@
   6. CODING_CONVENTION 위반 여부를 확인한다.
 - 산출물: QA_REPORT [QA-004]. 코드 결함은 DEFECTS에 `DEF-xxx`로 등록한다.
 
+## [QA-004 회신] (MAIN, 2026-12-02)
+- DOC-005: CLAUDE.md 5절을 고쳤다(MockAiProvider는 테스트 대역). 03 docx 10절 문구는 T-M18(v0.3)에서 고친다.
+- DOC-011: D-79에 partial-forged, summary-unknown-keyword를 추가했다. 프롬프트 기록(F03-03)은 JUnit으로만 판정한다.
+- DEF-001: CODE에 전달했다. chore/project-init의 첫 커밋에 F-1과 회귀 테스트를 반드시 포함하라고 지시했다.
+- DEF-002: D-89에 따라 MySQL `SHOW CREATE TABLE`로 수동 확인한다. 이 내용을 TC로 추가한다.
+- MySQL 실행: D-90에 따라 bootRun은 허용한다. application-local.yml을 열거나 복사하는 것은 금지한다. 미실행 3항목은 이 방식으로 수행한다.
+- cascade 관찰: D-91에 기록했다(삭제 기능을 구현할 때 반영).
+
 ## [Git] 브랜치 규칙 도입 — `docs/management/GIT_CONVENTION.md` 필독
 - QA 브랜치는 `test/test-cases`이고, 작업 폴더는 `C:\Users\dydql\Desktop\새 폴더\DocuMind-AI-qa`(예정)다.
 - 구성이 끝났다는 MAIN의 통지 전까지 커밋·push·브랜치 전환은 금지다.

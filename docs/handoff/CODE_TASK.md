@@ -60,6 +60,11 @@
 | D-79 | `documind.ai.mock-scenario`(기본 normal): normal / not-answerable / forged-chunk-id / quote-not-in-source / empty-evidence / broken-json / exception / timeout. QA `docs/qa/TEST_PLAN.md` 6절 참조. PromptMarkers 방식과 병행해도 됨 | CODE-005 |
 | D-79b | 질문 최대 1,000자(초과 시 400), 이력 page size 기본 20·최대 100 | CODE-005·006 |
 
+## [QA-004 결과 반영] (MAIN, 2026-12-02)
+- **DEF-001 (Medium)**: F-1 수정(text 컬럼 3개를 LONGTEXT로)과 그 회귀 테스트가 커밋 acfa037에 없고 작업 트리에만 있다. `chore/project-init`의 첫 커밋에 **반드시 포함**한다.
+- DEF-002: H2 회귀 테스트로는 MySQL tinytext 결함을 잡지 못한다. QA가 MySQL에서 수동으로 확인하는 것으로 결정했다(D-89). 테스트를 보강할 필요는 없다.
+- D-79에 Mock 시나리오 2종을 추가했다: `partial-forged`, `summary-unknown-keyword`. 또 `MockAiProvider`에서 마지막으로 받은 프롬프트를 조회할 수 있게 한다(JUnit 전용). 모두 CODE-005·007에서 구현한다.
+
 ## [Git] 브랜치 규칙 도입 (2026-12-02) — `docs/management/GIT_CONVENTION.md` 필독
 - CODE 브랜치는 `chore/project-init`(골격), 이후 `feature/f01-document-upload` 등이다.
 - **브랜치·worktree 구성(GIT_CONVENTION 11절)이 끝나고 MAIN이 통지할 때까지 커밋·push·브랜치 전환(switch, checkout, stash, reset, clean)은 금지한다.** 파일 작업(구현·빌드·테스트)은 계속해도 된다.

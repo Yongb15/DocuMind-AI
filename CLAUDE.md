@@ -47,7 +47,8 @@
 - 패턴은 `docs/design/05_디자인패턴_적용설명서.md`에 정의된 위치에만 적용한다.
   - Factory Method: `TextExtractorCreator` → 파일 형식별 `TextExtractor` 생성
   - Strategy: `SearchStrategy` ← `KeywordSearchStrategy`
-  - Adapter: `AiProvider` ← `OllamaAdapter` / `MockAiProvider`, PDFBox ← `PdfTextExtractor`
+  - Adapter: `AiProvider` ← `OllamaAdapter`(Adaptee: Ollama REST), PDFBox ← `PdfTextExtractor`
+  - `MockAiProvider`는 Adapter가 아니라 `AiProvider`의 테스트 대역이다(D-79 시나리오).
 - 오버엔지니어링 금지: 문서에 없는 추상화·패턴·라이브러리를 임의로 추가하지 않는다.
 
 ## 6. AI 기능 규칙 (검증 장치)
