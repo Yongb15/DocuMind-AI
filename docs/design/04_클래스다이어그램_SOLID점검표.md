@@ -10,9 +10,9 @@
 |---|---|---|---|
 | 상속(Generalization) | `--|>` 실선 + 빈 삼각형 | `PdfExtractorCreator`, `TxtExtractorCreator` → `TextExtractorCreator` | 추상 Creator의 팩토리 메서드를 재정의한다 |
 | 실체화(Realization) | `..|>` 점선 + 빈 삼각형 | `PdfTextExtractor`→`TextExtractor`, `OllamaAdapter`·`MockAiProvider`→`AiProvider`, `KeywordSearchStrategy`→`SearchStrategy` | 인터페이스 구현 |
-| 연관(Association) | `-->` | `QnaService → SearchStrategy`, `QnaService → AiProvider`(필드 보유), `AnswerEvidence → Chunk`, `Question → Document`(범위) | 객체가 다른 객체를 필드로 오래 참조한다 |
-| 집합(Aggregation) | `o--` 빈 마름모 | `Category ◇— Document`, `Document ◇— Tag` | 문서가 삭제돼도 분류·태그는 남는다(독립 생명주기) |
-| 구성(Composition) | `*--` 채운 마름모 | `Document ◆— Chunk`, `Document ◆— Summary`, `Question ◆— Answer`, `Answer ◆— AnswerEvidence` | 전체가 삭제되면 부분도 함께 삭제된다(JPA cascade·orphanRemoval) |
+| 연관(Association) | `-->` | `QnaService → SearchStrategy`, `QnaService·SummaryService → AiProvider`(생성자 주입 필드), `AnswerEvidence → Chunk`, `Question → Document`(범위), `Document → Category`(분류) | 객체가 다른 객체를 필드로 오래 참조한다. 분류는 문서를 "부분으로 모으는 전체"가 아니라 문서가 참조하는 속성이므로 집합이 아닌 연관으로 표기 |
+| 집합(Aggregation) | `o--` 빈 마름모 | `Document ◇— Tag` (문서=전체, 태그=부분) | 문서가 삭제돼도 태그는 다른 문서와 공유되므로 남는다(독립 생명주기) |
+| 구성(Composition) | `*--` 채운 마름모 | `Document ◆— Chunk`, `Document ◆— Summary`, `Question ◆— Answer`(1:1, D-36), `Answer ◆— AnswerEvidence` | 전체가 삭제되면 부분도 함께 삭제된다(JPA cascade·orphanRemoval) |
 | 의존(Dependency) | `..>` | `TextExtractorCreator ..> TextExtractor`(생성), `PdfTextExtractor ..> PDDocument`(PDFBox), `QnaService ..> PromptBuilder` | 메서드 안에서 잠깐 사용하거나 생성만 한다 |
 
 > 검토 필요: `AnswerEvidence → Chunk`는 연관으로 표기했다. 선택 기능인 문서 삭제를 구현하면 근거 Chunk가 사라질 수 있으므로, 그때 FK 처리(ON DELETE SET NULL 또는 삭제 금지)를 결정해야 한다.
@@ -48,4 +48,7 @@
   else if (ext.equals("txt")) { /* 읽기 코드 */ }
   ```
   DOCX·HWP를 추가할 때마다 Service를 고쳐야 한다.
-- **개선 후**: `TextExtractorCreator`를 확장해 `XxxExtractorCreator`를 추가하고 Registry에 등록만 하면 된다. Factory Method의 자세한 내용은 ⑤에 있다.
+- **개선 후**: 추출 로직은 `TextExtractorCreator`를 확장해 `XxxExtractorCreator`·`XxxTextExtractor`를 추가하는 것으로 확장된다. 기존 추출기와 `DocumentService`는 수정하지 않는다.
+  - 단, 형식 목록(`FileType` enum, 허용 확장자 설정)은 한 곳에서 수정해야 한다.
+  - 개선 여지: 허용 확장자를 Registry에 등록된 Creator 목록에서 만들면 수정 지점을 더 줄일 수 있다.
+  - Factory Method의 자세한 내용은 ⑤에 있다.

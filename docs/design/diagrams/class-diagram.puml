@@ -1,5 +1,5 @@
 @startuml class-diagram
-title DocuMind AI - 클래스 다이어그램 (초안 v0.1, 2026-12-02)
+title DocuMind AI - 클래스 다이어그램 (초안 v0.2, 2026-12-02)
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide empty members
@@ -194,7 +194,7 @@ QnaService ..> PromptBuilder
 QnaService ..> EvidenceVerifier
 EvidenceVerifier ..> VerificationResult
 SummaryService ..> PromptBuilder
-SummaryService ..> AiProvider
+SummaryService --> "1" AiProvider
 
 ' --- 연관 ---
 DocumentService --> ExtractorCreatorRegistry
@@ -203,6 +203,7 @@ ExtractorCreatorRegistry --> "1..*" TextExtractorCreator
 QnaService --> "1" SearchStrategy
 QnaService --> "1" AiProvider
 Question --> "0..1" Document : 질문 범위
+Document --> "0..1" Category : 분류
 AnswerEvidence --> "1" Chunk : 근거
 ScoredChunk --> Chunk
 Document --> FileType
@@ -211,11 +212,10 @@ Answer --> AnswerStatus
 ' --- 구성 (전체가 부분의 생명주기 소유) ---
 Document "1" *-- "1..*" Chunk
 Document "1" *-- "0..1" Summary
-Question "1" *-- "0..1" Answer
+Question "1" *-- "1" Answer
 Answer "1" *-- "0..*" AnswerEvidence
 ExtractedText "1" *-- "1..*" TextSegment
 
-' --- 집합 (부분이 독립적으로 존재) ---
-Category "0..1" o-- "0..*" Document
+' --- 집합 (전체가 사라져도 부분은 독립적으로 존재) ---
 Document "0..*" o-- "0..*" Tag
 @enduml
