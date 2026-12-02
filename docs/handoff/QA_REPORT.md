@@ -1,7 +1,17 @@
 # QA_REPORT
 
 - 작성: QA 세션. 판정은 QA가 원문(공고문·안내서)과 문서·코드를 직접 대조한 결과다.
-- 구현 산출물이 아직 없으므로(backend·frontend 비어 있음, 2026-12-02 확인) **이번 보고에는 테스트 실행 결과가 없다.**
+- [QA-001]~[QA-003]은 구현 전 작성이라 실행 결과가 없다. [QA-004]는 커밋 `acfa037`, [QA-005]는 PR #3, DEF-001 재검증은 PR #2를 QA가 직접 빌드·실행한 결과다. TEST_CASES 64건 중 14건 실행, 나머지는 미실행이다.
+
+---
+
+## PR별 QA 판정 (병합 판단용) — 2026-12-02
+
+| PR | 브랜치 (검증 커밋) | 판정 | 한 줄 근거 |
+|---|---|---|---|
+| #2 | chore/project-init (7f5d505) | **승인** | DEF-001 재검증 통과(LONGTEXT 3컬럼, 테스트 10/10), MySQL 스키마 확인(TC-COM-05 PASS) |
+| #3 | feature/f01-document-upload (d889ba5) | **승인** | 빌드 38/38, TC-F01 12건 중 11 PASS·1 부분(목록 화면은 CODE-004 범위), NFR-02 중앙값 TXT 1.48초·PDF 0.92초. 남은 결함은 Low 1건(DEF-003, 병합 차단 아님) |
+| #4 | docs/project-design (0983192) | **승인** | 02·03 docx v0.3에 DOC-002·005·010·012 반영 확인, ERD 그림 1:1 재작성 확인 |
 
 ---
 
@@ -101,7 +111,7 @@
 | 산출물 | 내용 |
 |---|---|
 | docs/qa/TEST_PLAN.md | 범위, 테스트 수준과 담당, 환경, 요구사항 추적표(F-01-01~F-05-02, NFR-01~04 전부 매핑), NFR-02 측정 절차, NFR-04 교체 절차, CODE에 요청할 Mock 시나리오, 진입·종료 기준, 위험 |
-| docs/qa/TEST_CASES.md | 63건: F-01 12, F-02 8, F-03 16, F-04 12, F-05 6, 비기능·공통 9. 정상 32 / 예외 31. API 49, JUnit 검토 2, 수동 11, 기타 1. **전 건 미실행**(실제 결과·판정 공란) |
+| docs/qa/TEST_CASES.md | v0.3 기준 64건: F-01 12, F-02 8, F-03 16, F-04 12, F-05 6, 비기능·공통 10(D-89로 TC-COM-05 추가). 정상 33 / 예외 31. API 49, JUnit 검토 2, 수동 12, 기타 1. **전 건 미실행**(실제 결과·판정 공란) |
 | tests/qa/samples/ | 예외 파일 8종(invalid/), 2,000자 단일 문단 TXT(valid/), 대용량 생성 스크립트(1,000바이트로 동작 확인) |
 
 - QA_TASK 필수 예외 9종을 모두 포함했다(TEST_CASES 집계 아래 매핑 참고).
@@ -131,18 +141,134 @@
 
 ---
 
+## [QA-001 재검토] DECISIONS v3 반영 확인 — 2026-12-02
+
+QA_TASK [QA-001 회신] 표의 반영 위치를 직접 열어 확인했다(DECISIONS H2절, CLAUDE.md 5·6절, CODE_TASK, puml, 04·05 문서, 02·03 docx v0.2 텍스트 추출).
+
+| 결과 | DOC |
+|---|---|
+| Closed (반영 확인) | 001(문서 기준. 구현 확인은 TC-F03-05), 003, 004, 006, 007, 008, 009, 013, 014 |
+| Open 유지 (MAIN 예정 작업) | 002·010·012: 03/02 docx 문장 반영은 T-M18(v0.3) 예정. 012는 평가셋 사용자 검토도 대기 |
+| Open 유지 (새로 발견한 미반영) | **005**: 05 문서는 고쳐졌지만 **CLAUDE.md 5절**에 아직 "Adapter: `AiProvider` ← `OllamaAdapter` / `MockAiProvider`"가 있다. 03 docx v0.2 패턴 문단도 같은 문장에서 Mock을 Adapter와 함께 서술한다 |
+| Open 유지 (새로 발견한 미반영) | **011**: D-79 시나리오 8종에 TEST_PLAN 6절의 3종이 없다. ① 근거 2개 중 1개만 위조(TC-F03-E05) ② 받은 프롬프트 기록(TC-F03-03) ③ 원문에 없는 키워드 요약(TC-F02-03). 추가하지 않으면 세 TC는 JUnit 검토로만 판정한다는 결정이 필요하다 |
+
+TEST_CASES를 v0.2로 갱신했다(D-75 오류 코드 4종, D-79b 질문 1,000자·page size 100 경계값, D-76에 따른 TC-F04-E03 해당 없음). 실행 결과는 없다(전부 미실행).
+
+---
+
+## [QA-004] CODE-002 골격 독립 검증 — 2026-12-02
+
+### 검증 대상과 방법
+
+- **대상: 커밋 `acfa037`** (현재 유일한 커밋). 작업 트리에는 CODE-003 진행 중인 미커밋 변경이 있어, CODE 작업을 건드리지 않도록 `git archive acfa037`로 backend·frontend를 scratchpad에 내보내 검증했다. git 상태(브랜치·작업 트리)는 바꾸지 않았다.
+- F-1 수정은 작업 트리에만 있어서, 비교용으로 2개 변형을 추가로 만들었다: b1 = 커밋 + 작업 트리 테스트 파일만, b2 = 커밋 + F-1 관련 4개 파일(엔티티 3 + 테스트).
+- `application-local.yml`은 열지 않았다. MySQL로 앱을 실행하는 확인은 하지 않았다(아래 미실행 항목).
+- 증거: `tests/qa/evidence/QA-004/` (빌드 로그, JUnit 요약, 화면 7장)
+
+### 결과
+
+| # | 점검 항목 | 판정 | 근거 |
+|---|---|---|---|
+| 1 | `./gradlew build` (H2, DB 계정 없음) | **PASS** | BUILD SUCCESSFUL, 테스트 9개 통과(MockAiProviderTest 4, DocuMindApplicationTests 1, DomainMappingTest 4). 단, CODE_REPORT는 10개라고 했다 → DEF-001 |
+| 1 | `npm ci` + `npm run build` | **PASS** | 성공, JS 260.58 kB(gzip 82.87 kB). CODE_REPORT 수치와 같음. package-lock.json 커밋됨 |
+| 1-1 | 프론트 라우트 6개 + 404 (CODE_REPORT 7절 요청) | **PASS** | `vite preview` + headless Chrome. `/`, `/documents/new`, `/documents/1`, `/qna`, `/history`, `/catalog` 각 제목·"CODE-00x에서 구현 예정" 표시, 없는 경로는 "페이지를 찾을 수 없습니다" |
+| 2 | 패키지 구조 D-11 | **PASS** | `com.documind.{controller, service, domain, repository, ai, extraction, search, dto, config, exception}`. 빈 패키지 4개는 package-info.java |
+| 3 | 의존성 D-74 | **PASS** | web, data-jpa, validation, pdfbox 3.0.7, mysql-connector-j, (test) starter-test, h2, junit-platform-launcher. Lombok·MapStruct·Swagger·AI 라이브러리 없음. 프론트는 react, react-dom, react-router-dom, vite, plugin-react만 |
+| 4 | 비밀정보 하드코딩 | **PASS** | application.yml은 `${DB_USERNAME}`/`${DB_PASSWORD}`. example은 `CHANGE_ME`. 소스 전체에서 password·secret·token·api key 문자열 검색 0건. `.gitignore`에 `**/application-local.yml`, `references/`. 추적 파일 중 local 계열은 `.example`뿐 |
+| 5 | 엔티티 ↔ 03 docx DB 표 | **부분 PASS** | 테이블 9개·컬럼·NULL 허용·UNIQUE가 표와 일치. DOC-002 1:1(`answer.question_id` UNIQUE, `Question.answer` cascade) 반영. **단 커밋 기준 `chunk/summary/answer.text`가 `@Lob`만 있어 MySQL에서 tinytext가 됨**(CODE 자체 발견 F-1, 수정은 미커밋) → DEF-001 |
+| 6 | CODING_CONVENTION | **PASS** (자동 점검 범위) | Java: 탭 0, 120자 초과 줄 0, 중괄호 없는 제어문 0, 주석 한국어. JS: 컴포넌트 `.jsx` PascalCase, 작은따옴표 0, 들여쓰기 2칸 |
+| — | F-1 회귀 테스트의 유효성 | **결함** | b1(수정 전 엔티티 + 새 테스트)도 10개 통과. H2는 `@Lob`을 clob으로 만들어 결함을 재현하지 못함 → DEF-002 |
+
+### 관찰 (결함 아님, 기록)
+
+- puml은 `Document *-- Summary`(구성)인데, 코드는 `Summary → Document` 단방향 `@OneToOne`이고 Document 쪽 cascade가 없다. 지금은 문서 삭제 기능이 없어 문제가 없다. 선택 기능인 문서 삭제를 구현하면 Summary FK 때문에 삭제가 실패하므로, 그때 처리를 정해야 한다(04 문서 1절 "검토 필요"와 같은 성격).
+- 테스트 실행 JVM 경고 "Sharing is only supported for boot loader classes"는 무해하다.
+
+### 미실행 (NOT RUN)
+
+| 항목 | 사유 |
+|---|---|
+| MySQL 기동·`SHOW CREATE TABLE`로 실제 컬럼 타입 확인 | DB 계정 파일(`application-local.yml`)을 열지 않는다는 지시. CODE_REPORT의 MySQL 결과는 참고만 한다. 사용자가 환경변수로 실행해 주거나 MAIN이 방법을 정하면 실행 |
+| 실행 중 서버의 `{code, message}` 404 응답 | 위와 같은 이유로 bootRun을 하지 않음. GlobalExceptionHandler 코드는 확인함 |
+
+### QA-004 결론
+
+골격은 빌드·의존성·패키지·비밀정보·코딩 규칙 기준을 충족한다. 다만 **CODE_REPORT의 결과(테스트 10개, LONGTEXT 수정)는 커밋이 아니라 작업 트리 기준**이다. 브랜치 구성 후 CODE의 첫 커밋에 F-1 수정이 들어갔는지 QA가 다시 확인한다(DEF-001 재검증). DEF-002는 테스트 보강 또는 MySQL 스키마 수동 확인 중 하나로 정해 달라.
+
+> 후속(2026-12-02): DEF-001은 PR #2에서 재검증 통과 → Closed. DEF-002는 D-89에 따라 TC-COM-05로 대체 → Closed.
+
+---
+
+## [QA-005] F-01 문서 업로드 검증 (CODE-003) — 2026-12-02
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #3 `feature/f01-document-upload` (d889ba5)**. 처음에는 공유 폴더 작업 트리 사본(2026-12-02 21:37, 미커밋)으로 실행했고, 이후 PR #3을 `git archive`로 받아 비교했다. backend·frontend 소스·build.gradle·package*.json이 줄바꿈(CRLF) 외에 **완전히 같았다**. PR #3 사본으로 `./gradlew build`와 `npm run build`를 다시 실행했다.
+- 서버: PR #3과 같은 사본의 bootJar를 작업 디렉터리 `DocuMind-AI/backend`에서 실행(D-90). Spring이 `application-local.yml`을 스스로 읽었고, QA는 그 파일을 열거나 복사하지 않았다.
+- DB 조회: QA 읽기 도구 `tests/qa/tools/QaDbCheck.java`(SELECT·SHOW만 허용, 접속 정보 미출력). scratchpad 사본에만 넣어 빌드했다. 앱 소스는 수정하지 않았다.
+- 스크립트: `tests/qa/api/f01_upload.sh`(업로드 15건), `tests/qa/api/f01_verify.py`(저장 내용 검증)
+- 화면: Vite dev(5173, PR #3 사본) + headless Chrome(DevTools). 증거는 `tests/qa/evidence/QA-005/`
+- **테스트 데이터(MySQL `documind`)**: QA가 만든 문서 id=3~21(19건). 3·4·5 = TC-F01-01~03, 6 = 20MB 경계, 7 = 경로 파일명, 8~13 = NFR-02 TXT, 14~19 = NFR-02 PDF, 20·21 = 화면 등록. 큰 문서(6, 8~19)는 Chunk가 많아 검색 시험에 영향을 줄 수 있으니, F-03 검증 전에 정리할지 MAIN이 결정해 달라(QA는 삭제 SQL을 실행하지 않음).
+
+### 결과
+
+| # | 점검 항목 | 판정 | 근거 |
+|---|---|---|---|
+| 1 | `./gradlew build` | **PASS** | 38/38 통과(9개 클래스). PR #3 사본에서 재실행해도 38/38 |
+| 1 | `npm run build` | **PASS** | 성공 |
+| 2 | TC-F01 정상·예외 12건, invalid 8종 | **PASS** (11 PASS + 1 부분) | 오류 코드·HTTP가 D-75a와 모두 일치(400/413/400/400). 실패 요청 뒤 문서 id가 연속(3~21)이어서 반쪽 데이터 없음. TC-F01-04는 목록 화면이 CODE-004 범위라 부분 판정. TC-F01-03은 기대값 정정(DOC-015) |
+| 3 | D-77 위치 표기 | **PASS** (PDF 빈 페이지는 JUnit 검토) | TXT 문단 1부터, 제목 덩어리 포함(DOC-C 7문단, DOC-D 4문단: 평가셋 정답 위치와 일치). PDF 1쪽부터. 빈 페이지 건너뜀은 QA 샘플이 없어 `PdfTextExtractorTest`로만 확인 |
+| 4 | Factory Method 설계-구현 일치 | **PASS** | `TextExtractorCreator.createExtractor()`(protected abstract), `supports()`, 공통 `extract()`의 빈 텍스트 거부, Pdf/TxtExtractorCreator, `ExtractorCreatorRegistry.creatorFor()`가 puml·05 문서와 같음. 사소한 차이: 05 문서 예시 코드의 `EmptyTextException`은 구현에서 `DocuMindException(EMPTY_DOCUMENT)`(문서 갱신 권장, 결함 등록 안 함) |
+| 5 | NFR-02 실측 (5MB, 5초) | **PASS** | 서버 로그 기준, 예열 1회 제외 5회. TXT 5.0MB 중앙값 **1,484ms**(최대 2,010), PDF 4.7MB 중앙값 **917ms**(최대 1,035). 클라이언트(curl) 중앙값 1.55초 / 0.96초. 환경: Intel Core Ultra 7 258V, RAM 31.5GB, Windows 11, MySQL 8.0.41 로컬 |
+| 6 | DEF-002 MySQL 확인 (D-89) | **PASS** | `SHOW CREATE TABLE`: chunk·summary·answer.text = longtext (TC-COM-05) |
+| 7 | 화면 S-02 / S-03 | **PASS** | S-02: 손상 PDF → "파일을 읽을 수 없습니다…(UNREADABLE_FILE)", hwp → 전송 전 "PDF 또는 TXT 파일만…(UNSUPPORTED_FILE_TYPE)". S-03: PDF "N쪽 · 조각 #k", TXT "N번째 문단 · 조각 #k", 한글 제목 정상. 콘솔 오류는 의도한 400 1건뿐 |
+
+### 발견 사항
+
+- **DOC-001 실재 확인**: PDFBox로 추출한 DOC-A 2쪽 원문에 `7
+
+일 연장`, `매
+
+주 월요일`, `운영
+
+한다`가 저장됐다. D-35 v3(모든 공백 제거 후 비교)가 없으면 맞는 인용이 INVALID_EVIDENCE가 된다. CODE-005의 `EvidenceVerifier`에서 반드시 이 경우를 시험해야 한다(TC-F03-05).
+- DEF-003 (Low): 파일명의 경로가 제목에 남음.
+- DOC-015 (Low): 분할 경계 규칙이 DECISIONS에 없음.
+- 관찰: 정확히 20MB TXT 등록에 서버 24.9초가 걸렸다(12,137 Chunk). NFR-02(5MB) 범위 밖이지만, 시연 때 큰 파일을 올리면 화면이 오래 멈춘 것처럼 보일 수 있다.
+
+### QA-005 결론
+
+**PR #3 승인.** 필수 기능 F-01과 NFR-02는 충족한다. 남은 결함은 Low 2건(DEF-003, DOC-015)이고 병합을 막지 않는다.
+
+---
+
+## [QA-006] 02·03 docx v0.3 재검토 (PR #4) — 2026-12-02
+
+- 대상: `origin/docs/project-design` 0983192의 `docs/deliverables/02_요구사항정의서.docx`, `03_시스템설계서.docx`(텍스트·표 추출, 내장 그림 해시 대조)
+
+| DOC | 확인 내용 | 판정 |
+|---|---|---|
+| 002 | 그림 2 ERD 재작성: Question "1" — "1" Answer, question.document_id NULL 허용. docx 내장 image2.png가 `docs/design/diagrams/png/erd.png`와 같음(SHA-1). DB 표 answer 행에 상태별 text 저장값 | Closed |
+| 005 | 10절: "MockAiProvider는 Adapter가 아니라 AiProvider의 테스트 대역" | Closed |
+| 010 | 9절: 구분자 분리, 문서 안 지시 불이행, JSON 외 AI_ERROR, "위험을 줄일 뿐 완전히 막지 못한다" | Closed |
+| 012 | 02 NFR-01: 완전 정답 비율, 근거 표시율 100%, 거절률 별도 보고, SCORING.md 참조. 03 2절 표도 같음 | Closed |
+
+**PR #4 승인.** 개정 이력(v0.3)도 변경 내용과 맞다. 평가셋 기대 답변·채점 기준의 사용자 검토는 여전히 대기 중이다(결함 아님).
+
+---
+
 ## 미확정 사항 (QA 판정에 필요)
 
 | 항목 | 결정 주체 | 관련 |
 |---|---|---|
-| DOC-001~014 처리 | MAIN | DEFECTS |
-| 평가셋 기대 답변, Q17 집계 포함 여부, 채점 기준 | 사용자 | tests/qa/eval |
+| 평가셋 기대 답변, Q17 집계 포함 여부, 채점 기준 | 사용자 | tests/qa/eval, D-79a |
 | AI 모델(D-50), Ollama 설치 | 사용자 | T-Q05, NFR-04 |
-| MySQL 계정(D-73) | 사용자 | 기능 테스트 진입 |
+| QA 테스트 문서 id=3~21 정리 여부(F-03 검색 시험 전) | MAIN·사용자 | QA-005 |
+| DOC-015(분할 경계 규칙 문서화), DEF-003(제목 경로) | MAIN / CODE | DEFECTS |
 
 ## 다음 작업
 
-1. MAIN이 DOC-001·002·011을 정하면 TEST_CASES 기대 결과를 확정한다.
-2. CODE-002 골격이 나오면 [QA-004] 빌드·패키지·의존성·비밀정보 점검.
-3. 기능이 완료되는 순서대로 TEST_CASES 실행 → DEFECTS 등록 → 재검증.
-4. 모델이 확정되면 평가셋 실행(T-Q05).
+1. CODE-004(F-04) PR이 오면 TC-F04 실행, TC-F01-04 목록 부분 재판정.
+2. CODE-005(F-03) PR: TC-F03-05(DOC-001 PDF 줄바꿈 인용)를 가장 먼저 실행. D-79 Mock 시나리오로 F03-E01~E08 실행.
+3. CODE-006(F-05) PR: TC-F05 실행.
+4. 모델이 확정되고 평가셋이 사용자 검토를 통과하면 평가 실행(T-Q05).
