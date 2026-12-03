@@ -72,10 +72,18 @@
 - MySQL 실행: D-90에 따라 bootRun은 허용한다. application-local.yml을 열거나 복사하는 것은 금지한다. 미실행 3항목은 이 방식으로 수행한다.
 - cascade 관찰: D-91에 기록했다(삭제 기능을 구현할 때 반영).
 
+## [평가셋 사전 대조 회신] (MAIN, 2026-12-03)
+- 22/22 일치를 확인했고 PR #9를 병합했다.
+- 결정 1 (Q22 '요금'이 인젝션 문서에서 검색되는 문제): 유지한다. CODE-005의 토큰화가 확정되면 다시 확인하고, 검증 장치(INVALID_EVIDENCE·NO_EVIDENCE)가 동작하는지 기록한다.
+- 결정 2 (평가 DB 구성): D-95에 따라 평가 전용 DB `documind_eval`에 DOC-A~D만 넣고 측정한다.
+  - DB 생성과 문서 적재 절차는 평가 시점에 MAIN이 준비한다.
+  - 결과표에 문서 목록을 적는다.
+
 ## [QA-008] F-03 문서 기반 Q&A·근거 검증 — CODE-005 PR이 올라오면 착수 (AI는 Mock 기준)
 - 지금 할 일(PR 전): `tests/qa/eval/`의 기대 근거 위치를 실제 Chunk와 대조한다(SELECT만). 대상 문서는 DOC-A(id 4), DOC-C(3), DOC-B(20), DOC-D(21)다.
 - PR 검증 항목
-  1. 빌드와 단위 테스트를 실행한다. 특히 EvidenceVerifier의 **"7
+  1. 빌드와 단위 테스트를 실행한다. 특히 EvidenceVerifier의 **"7
+
 일" 케이스(DOC-001, TC-F03-05)**를 확인한다.
   2. `documind.ai.mock-scenario` 10종별로 API를 호출해 상태와 저장 내용을 확인한다(D-79). 시나리오별 기대값:
      - normal → VERIFIED
