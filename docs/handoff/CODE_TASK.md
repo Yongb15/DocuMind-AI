@@ -124,6 +124,14 @@
   - 화면에는 "테스트용(Mock) 결과" 배지가 보이게 한다.
 - 순서: CODE-005(F-03) → CODE-006(F-05) → CODE-007(F-02 요약) → CODE-008(샘플·README) → DEF-003 fix
 
+## [CODE-005 검토 결과] (MAIN, 2026-12-03)
+- 1차 완료로 처리한다: PR #10, 테스트 99/99, Mock 10종 실측, S-04 확인. 최종 완료는 QA-008 판정 후다.
+- P-5: **CODE-005a**로 검색 품질을 개선한다(D-31a: 질문어 불용어 + IDF 가중).
+  - 순서는 CODE-007(F-02) 다음, CODE-008 전이다. 브랜치는 `feature/f03-search-quality`(develop 기준)다.
+  - 필수 테스트: "연차는 며칠인가요?"에서 제목 문단보다 본문(15일) Chunk가 앞에 오는지, 불용어만 있는 질문은 검색 0건(NO_EVIDENCE)이 되는지 확인한다.
+- P-6: 승인(D-34a). P-7: D-22에 기록했다.
+- 다음: CODE-006(F-05)은 `feature/f05-query-history`(f03 위 스택)에서 진행한다. 이후 순서는 CODE-007 → CODE-005a → CODE-008 → DEF-003 fix다.
+
 ## [CODE-005] F-03 문서 기반 Q&A (+근거 검증) — CODE-004 완료 후 착수
 - 브랜치: `feature/f03-document-qa`. develop에 f01·f04가 병합되지 않았다면 `feature/f04-document-search`에서 분기한다(스택 예외, GIT_CONVENTION 10-1).
 - 결정 사항: D-30·31(검색), D-33(JSON), D-34·35(판정·공백 제거), D-36(Answer 1:1, text 저장값), D-78(인젝션), D-79(Mock 시나리오), D-79b(질문 1,000자)
