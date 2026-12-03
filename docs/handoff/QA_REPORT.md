@@ -14,6 +14,7 @@
 | #4 | docs/project-design (0983192) | **승인** | 02·03 docx v0.3에 DOC-002·005·010·012 반영 확인, ERD 그림 1:1 재작성 확인 |
 | #5 | feature/f04-document-search (7f43a64) | **승인** | 빌드 55/55, TC-F04 12건 중 10 PASS·1 해당 없음(D-76)·1 차단(요약 키워드, CODE-007 이후). API 49개 점검 전부 통과, LIKE 특수문자·SQL 인젝션형 입력은 글자 그대로 검색, 화면 S-01·S-03·S-06 확인. 신규 결함 없음 |
 | #10 | feature/f03-document-qa (dbb768d) | **승인** | 빌드 99/99, Mock 시나리오 10종 API 30/30, AI 미호출·1:1·D-36 저장값·입력 경계·S-04 확인. 신규 Low 1건(DEF-004 유니코드 공백, 병합 차단 아님) |
+| #11 | feature/f05-query-history (af16f72) | **승인** | 빌드 105/105, 이력 API 24/24(최신순·필터·page/size 경계·상세=POST 응답·404), 상태 4종 이력, S-05 목록·상세·[다시 질문] 확인. 신규 결함 없음 |
 
 ---
 
@@ -395,6 +396,38 @@ TEST_CASES를 v0.2로 갱신했다(D-75 오류 코드 4종, D-79b 질문 1,000�
 
 ---
 
+## [QA-009] F-05 질의 이력 검증 (CODE-006, PR #11) — 2026-12-03
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #11 `feature/f05-query-history` (af16f72)**. `git archive` 사본을 빌드했다. 서버는 bootJar로 **8080**, 화면은 Vite **5173**에서 띄웠다(D-96). 기동 전에 포트가 비어 있음을 확인했다.
+- 스크립트: `tests/qa/api/f05_history.py`. 증거: `tests/qa/evidence/QA-009/`. `RUN_INFO.md`에 커밋·포트·처리한 질문 id를 기록했다.
+- 이력 데이터: QA-008에서 만든 상태 4종 질문(id 12~32)에 이번에 새 질문 id 33~39를 더했다.
+
+### 결과
+
+| # | 점검 항목(QA_TASK [QA-009]) | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 단독 빌드 | **PASS** | `./gradlew build` 105/105(신규 QuestionHistoryTest 6), `npm run build` 성공. 서버 WARN·ERROR 로그 0건 |
+| 2 | 목록: 최신순·문서 필터·page/size | **PASS** | createdAt desc → id desc 순서다. 새 질문이 맨 앞에 온다. `documentId=4`면 DOC-A만 나오고, 없는 문서면 200과 빈 목록이다. size=100000 → 100. size 0·x, page -1·abc, documentId abc → 400. 마지막 다음 페이지는 빈 목록이다. 전 페이지 합계가 totalElements와 같고 중복이 없다 |
+| 3 | 상세 형식 = POST 응답, 없는 id 404 | **PASS** | 새 질문 2건(VERIFIED·NO_EVIDENCE)의 상세가 POST 응답과 키·값이 모두 같다. createdAt은 아래 관찰 1의 정밀도 차이만 있다. 없는 id → 404 `QUESTION_NOT_FOUND`, 문자 id → 400 |
+| 4 | 상태 4종 이력(D-36) | **PASS** | 목록에 VERIFIED·NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR가 모두 있다. 비VERIFIED 상세(id 21·24·19)는 본문과 근거를 숨기고 안내 문구만 보여 준다. AI를 호출하지 않은 질문은 model=null이고 "Mock" 표시가 없다 |
+| 5 | S-05 목록·상세·[다시 질문] | **PASS** | 목록: 상태 배지, 범위(문서명/"전체 문서"), 시각, Mock 표시, 문서 필터(URL `?documentId=4`), 페이지 이동(URL `?page=1`, 뒤로 가기 유지). 상세: S-04와 같은 카드와 "질문 범위". [다시 질문]: `/qna?question=…&documentId=4`로 질문과 범위가 미리 채워진다. 전체 범위 질문이면 "전체 문서"로 채워지고 자동 전송은 하지 않는다. 없는 id 화면은 "질의 이력을 찾을 수 없습니다.(QUESTION_NOT_FOUND)"다. 콘솔에는 의도한 404만 있다 |
+| 6 | 근거 문서 null-safe(코드 리뷰) | **PASS** | `EvidenceResponse.of`는 chunk나 document가 null이어도 null 필드를 돌려준다. `QuestionHistoryItemResponse`는 document가 null이면 id·title을 null로 둔다. 목록 쿼리는 `join fetch q.answer`(1:1)와 `left join fetch q.document`를 쓴다. 컬렉션 fetch가 아니라서 페이징 경고(HHH90003004)가 없고 count 쿼리도 따로 있다 |
+| — | TC-F05 6건 | **6 PASS** | TEST_CASES v0.4. TC-F05-E02는 이력 API로 다시 실행했다 |
+
+### 관찰 (결함 등록 안 함)
+
+1. **createdAt 정밀도**: POST 응답의 createdAt은 메모리 값이라 100ns(7자리)까지 나온다. 상세·목록의 값은 DB(`DATETIME(6)`)에서 읽어 µs로 반올림된다(예: `.3205225` → `.320523`). 같은 시각이고 정렬에도 영향이 없지만, 두 응답을 문자열로 비교하면 다르게 나온다. 저장 전에 µs로 자르면 일치한다(선택 사항).
+2. **[QA] 접두사와 검색(QA-008 관찰 4와 같음)**: 첫 실행에서 "[QA] 우주정거장 발사 일정"이 `qa` 토큰 때문에 검색에 걸려 VERIFIED가 됐다. 스크립트 설계 오류였으므로, 검색 0건 질문에는 전각 `［ＱＡ］` 접두사를 쓰도록 고쳐 다시 실행했다.
+3. **공유 DB 동시 사용**: 화면 점검 중 CODE가 자기 서버(18080)로 질문 40·41을 만들었다. 그래서 페이지 2에 앞 페이지 마지막 2건(id 21·20)이 다시 나왔다. 오프셋 페이징에서 생기는 정상 동작이다. 덧붙여 질문 40·41의 본문은 한글이 깨져 저장돼 있다. CODE가 보낸 요청의 인코딩 문제로 보이며, 서버 결함은 아니다(QA 요청은 정상 저장).
+
+### QA-009 결론
+
+**PR #11 승인.** F-05 저장·조회가 D-36·D-79b대로 동작하고, 화면 S-05와 [다시 질문]도 정상이다. 새 결함은 없다. TC-F03-E07(Ollama 중지 → AI_ERROR 이력)의 이력 조회 부분은 Mock exception 이력(id 25·32)이 목록과 상세에 AI_ERROR로 보이는 것으로 대신 확인했다. Ollama 실측은 여전히 미실행이다.
+
+---
+
 ## 미확정 사항 (QA 판정에 필요)
 
 | 항목 | 결정 주체 | 관련 |
@@ -408,7 +441,7 @@ TEST_CASES를 v0.2로 갱신했다(D-75 오류 코드 4종, D-79b 질문 1,000�
 ## 다음 작업
 
 1. DEF-003·DEF-004 fix PR이 오면 재검증(TC-F01-E08, TC-F03-05).
-2. PR #11(F-05, QA-009): TC-F05 실행, TC-F05-E02를 이력 API로 재실행, TC-F03-E07의 이력 저장 확인.
+2. ~~PR #11(F-05, QA-009)~~ 완료(승인).
 3. PR #13(F-02, QA-010): TC-F02 실행 후 TC-F04-05(요약 키워드 검색) 실행.
 4. 모델이 확정되고 평가셋이 사용자 검토를 통과하면 전용 DB `documind_eval`에서 평가를 실행한다(T-Q05, D-95). Q22 실제 상태, TC-F03-E07·E11도 이때 실행.
 5. CODE-005a(D-31a 검색 개선)가 오면 `search_replica.py`를 갱신해 Q27·Q22 검색 결과를 다시 확인한다.
