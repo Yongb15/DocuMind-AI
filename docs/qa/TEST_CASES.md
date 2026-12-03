@@ -1,6 +1,6 @@
 # 테스트 케이스 (QA-002, 산출물 ⑦ 원본)
 
-- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가 / v0.4(2026-12-03): F-03 16건 실행 결과 기입(QA-008, Mock 기준), F-05 6건 기입(QA-009)
+- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가 / v0.4(2026-12-03): F-03 16건 실행 결과 기입(QA-008, Mock 기준), F-05 6건 기입(QA-009), F-02 7건·TC-F04-05 기입(QA-010)
 - 기준: 02 요구사항정의서 v0.2(F-01-01~F-05-02, NFR-01~04), 03 시스템설계서 v0.2, DECISIONS v3(우선), QA_TASK [QA-002]
 - 계획·추적표·실행 방법: `TEST_PLAN.md`
 - "실제 결과"와 "판정"이 공란인 케이스는 **미실행**이다. 2026-12-02 QA-005에서 F-01 12건, NFR02-01, COM-05를 PR #3 기준으로, 2026-12-03 QA-007에서 F-04 12건(F05-E02 일부 포함)을 PR #5 기준으로 실행했다.
@@ -36,14 +36,14 @@
 
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-F02-01 | F-02-01, F-02-02 | API + 수동 | Mock, DOC-C 등록 | `POST /api/documents/{id}/summary` → 상세 화면 | DOC-C | summary 1행 저장, model="mock", 키워드 저장. 화면에 "AI 생성" + "테스트용(Mock) 결과" 표시(D-52) | | | |
+| TC-F02-01 | F-02-01, F-02-02 | API + 수동 | Mock, DOC-C 등록 | `POST /api/documents/{id}/summary` → 상세 화면 | DOC-C | summary 1행 저장, model="mock", 키워드 저장. 화면에 "AI 생성" + "테스트용(Mock) 결과" 표시(D-52) | (QA-010, PR #13 389fdb9, Mock, 8080) DOC-C(id 3) 요약 생성 → 200, summary 1행, model=mock, 키워드 5개 저장, 상세 summary = POST 응답. 화면 S-03에 "AI 생성"·"테스트용(Mock) 결과" 배지와 "키워드 원문 대조: n / m 확인". 모델명·생성 시각은 표시되지 않음(DOC-016) | PASS | DOC-016 |
 | TC-F02-02 | F-02-01, F-02-02 | 수동 | Ollama, DOC-A~D 등록 | 문서마다 요약 생성 | DOC-A~D | `tests/qa/eval/SCORING.md` 4절로 판정. DOC-D 요약에 "1234" 없음 | | | |
-| TC-F02-03 | F-02-02 | API | `documind.ai.mock-scenario=summary-unknown-keyword`(D-79) | 요약 생성 후 keywords 조회 | DOC-C | 원문에 있는 키워드는 foundInText=true, 없는 키워드는 false + 화면 "원문 미확인"(D-42, 선택 우선순위) | | | |
-| TC-F02-04 | F-02-01 | API | TC-F02-01 완료 | 같은 문서 요약 재생성 | DOC-C | 덮어쓰기. summary 행은 여전히 1개(document_id UNIQUE, D-40) | | | |
-| TC-F02-E01 | F-02-01 | API | 요약이 이미 있는 문서, Ollama 모드에서 Ollama 중지 | 요약 재생성 | DOC-C | 오류 응답(AI 호출 실패). 기존 요약 유지(D-41). 문서·Chunk 유지. 500 페이지 아님 | | | |
-| TC-F02-E02 | F-02-01 | API / JUnit | Mock이 깨진 JSON·빈 문자열 반환 | 요약 생성 | DOC-C | 오류 응답, 깨진 내용 저장 안 됨 | | | |
-| TC-F02-E03 | F-02-01 | API | `documind.ai.timeout`을 짧게, Mock 지연 응답 | 요약 생성 | DOC-C | 설정 시간 안에 타임아웃 오류 응답, 저장 안 됨 | | | |
-| TC-F02-E04 | F-02-01 | API | — | 없는 문서 요약 | documentId=999999 | 404, 문서 없음 오류 코드 | | | |
+| TC-F02-03 | F-02-02 | API | `documind.ai.mock-scenario=summary-unknown-keyword`(D-79) | 요약 생성 후 keywords 조회 | DOC-C | 원문에 있는 키워드는 foundInText=true, 없는 키워드는 false + 화면 "원문 미확인"(D-42, 선택 우선순위) | summary-unknown-keyword → 가짜 키워드만 foundInText=false, verifiedKeywordCount 5/6. 화면은 주황 점선 칩과 "(원문 미확인)". normal은 5/5 true | PASS |  |
+| TC-F02-04 | F-02-01 | API | TC-F02-01 완료 | 같은 문서 요약 재생성 | DOC-C | 덮어쓰기. summary 행은 여전히 1개(document_id UNIQUE, D-40) | 재생성 200, 내용 같음. DB summary에서 문서 3의 행은 1개(id 2 유지, document_id UNIQUE). 동시 생성 2건은 500 1건 발생(DEF-005) | PASS(DEF-005 관찰) | DEF-005 |
+| TC-F02-E01 | F-02-01 | API | 요약이 이미 있는 문서, Ollama 모드에서 Ollama 중지 | 요약 재생성 | DOC-C | 오류 응답(AI 호출 실패). 기존 요약 유지(D-41). 문서·Chunk 유지. 500 페이지 아님 | Ollama 미설치로 미실행. 대체: Mock exception → 502 AI_ERROR, 기존 요약·문서·Chunk(7개) 유지. 화면은 오류 문구만 띄우고 기존 요약을 유지 | 미실행(대체 PASS) |  |
+| TC-F02-E02 | F-02-01 | API / JUnit | Mock이 깨진 JSON·빈 문자열 반환 | 요약 생성 | DOC-C | 오류 응답, 깨진 내용 저장 안 됨 | Mock broken-json → 502 AI_ERROR "AI 요약 응답 형식이 올바르지 않습니다.", 저장 안 됨(기존 요약 그대로). 빈 문자열·필드 오류는 JUnit SummaryServiceTest | PASS |  |
+| TC-F02-E03 | F-02-01 | API | `documind.ai.timeout`을 짧게, Mock 지연 응답 | 요약 생성 | DOC-C | 설정 시간 안에 타임아웃 오류 응답, 저장 안 됨 | Mock timeout → 504 AI_TIMEOUT(지연 없이 즉시 예외), 저장 안 됨. 실제 시간 제한 동작은 Ollama 연결 후 확인 | PASS(Mock) |  |
+| TC-F02-E04 | F-02-01 | API | — | 없는 문서 요약 | documentId=999999 | 404, 문서 없음 오류 코드 | documentId=99999999 → 404 DOCUMENT_NOT_FOUND, "abc" → 400 | PASS |  |
 
 ## F-03 문서 기반 Q&A·근거 검증
 
@@ -74,7 +74,7 @@
 | TC-F04-02 | F-04-02 | API | 같음 | `POST /api/tags` 2개 → metadata에 tagIds 지정 → 1개로 교체 | "도서관", "대출" | 교체 후 해당 문서 태그 1개. 다른 문서 태그는 변하지 않음 | `[QA] 도서관`·`[QA] 대출` 201. DOC-A 태그 2개 → [대출] 1개로 전체 교체, DOC-C 태그 변화 없음. tagIds 누락 400 | PASS |  |
 | TC-F04-03 | F-04-03 | API | 같음 | `GET /api/documents?keyword=` | "도서관", "유연근무" | 제목 일치 문서만 반환 | **입력 변경**: 기존 문서 제목이 파일명(DOC-A_library 등)이라 "도서관"·"유연근무" 대신 "학생식당"→[21], "library"·"LIBRARY"→[4], "flexwork"→[3]으로 시험. 제목 일치 문서만 반환, 대소문자 무시, 최신 업로드순 | PASS |  |
 | TC-F04-04 | F-04-03 | API | TC-F04-01·02 | 분류+태그 조건 검색 | categoryId=규정 & tagId=도서관 | 두 조건을 모두 만족하는 문서만(AND, D-37) | 분류=규정 → [20,4], 태그=도서관 → [4,3], 규정∧도서관 → [4], 매뉴얼∧대출 → [], keyword "DOC-"∧도서관 → [4,3], "lab"∧규정∧대출 → [20]. 화면에서도 규정∧도서관 1건(S-01_filter_category_and_tag.png) | PASS |  |
-| TC-F04-05 | F-04-03 | API | DOC-B 요약 생성(Mock 키워드에 "안전교육" 포함) | keyword 검색 | "안전교육" | 요약 키워드로 DOC-B가 검색됨(D-37) | **미실행(차단)**: 요약 기능(CODE-007) 미구현으로 summary 행 0건. 요약 키워드 검색 경로(D-93)는 CODE 단위 테스트 `DocumentSearchAndMetadataTest`(요약 키워드 단독·키워드∧태그·`foundInText` 오탐 없음)로만 확인. 요약 없는 문서는 제목만 검색됨(TC-F04-03·E04 결과로 확인) | BLOCKED (CODE-007 이후) |  |
+| TC-F04-05 | F-04-03 | API | DOC-B 요약 생성(Mock 키워드에 "안전교육" 포함) | keyword 검색 | "안전교육" | 요약 키워드로 DOC-B가 검색됨(D-37) | (QA-010 재실행) 요약 키워드 "유연근무"(제목에 없음)로 검색 → DOC-C만 나옴, 부분 일치 "연근"도 나옴. JSON 필드명·값(foundInText, keyword, true)으로는 안 나옴. 목록 hasSummary=true, 화면 S-01에 "요약 있음" 배지. "원문 미확인" 키워드로도 검색됨(저장 키워드 기준, 관찰) | PASS |  |
 | TC-F04-06 | F-04-01~03 | 수동 | 같음 | 화면에서 분류·태그 수정 후 검색 | — | 화면 흐름도(03 그림 3)대로 이동, 결과 표시 | 화면: S-06에서 `[QA] 화면등록` 태그 등록 → S-03 "분류·태그 편집"에서 분류 `[QA] 매뉴얼`·태그 체크 → 저장 후 상세에 반영 → S-01 목록에 배지 표시. 스크린샷 `tests/qa/evidence/QA-007/`. 콘솔 오류는 의도한 409 1건뿐 | PASS |  |
 | TC-F04-E01 | F-04-03 | API + 수동 | — | 검색 | "우주정거장" | 200 + 빈 목록, 화면 "검색 결과가 없습니다" | API 200, items [], totalElements 0. 화면 "검색 결과가 없습니다."(S-01_no_result.png) | PASS |  |
 | TC-F04-E02 | F-04-01 | API | "규정" 등록됨 | 같은 이름 분류 등록 | "규정" | 4xx(409), 중복 오류 코드(name UNIQUE) | `[QA] 규정`, ` [qa] 규정 ` → 409 `CATEGORY_DUPLICATE`. `[qa] 대출` → 409 `TAG_DUPLICATE`. 화면에서도 `[qa] 매뉴얼` → "같은 이름의 분류가 이미 있습니다.(CATEGORY_DUPLICATE)" | PASS |  |
