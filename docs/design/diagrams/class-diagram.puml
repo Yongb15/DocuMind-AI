@@ -1,5 +1,5 @@
 @startuml class-diagram
-title DocuMind AI - 클래스 다이어그램 (초안 v0.2, 2026-12-02)
+title DocuMind AI - 클래스 다이어그램 (v0.3, 2026-12-03: F-01·F-04 구현 반영, <<예정>> = 미구현)
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide empty members
@@ -9,33 +9,33 @@ left to right direction
 
 package controller {
   class DocumentController
-  class QuestionController
+  class QuestionController <<예정>>
   class CatalogController
 }
 
 package service {
   class DocumentService {
     +upload(file, command) : DocumentResponse
-    +search(condition) : List<DocumentSummaryResponse>
+    +search(condition, page) : PageResponse<DocumentListItemResponse>
     +updateMetadata(id, categoryId, tagIds)
   }
-  class SummaryService {
+  class SummaryService <<예정>> {
     +generate(documentId) : SummaryResponse
   }
-  class QnaService {
+  class QnaService <<예정>> {
     -searchStrategy : SearchStrategy
     -aiProvider : AiProvider
     +ask(question, documentId) : AnswerResponse
     +history(documentId, page) : Page<QuestionHistoryResponse>
   }
-  class PromptBuilder {
+  class PromptBuilder <<예정>> {
     +buildQna(question, chunks) : String
     +buildSummary(text) : String
   }
-  class EvidenceVerifier {
+  class EvidenceVerifier <<예정>> {
     +verify(aiJson, candidates) : VerificationResult
   }
-  class VerificationResult {
+  class VerificationResult <<예정>> {
     status : AnswerStatus
     answerText : String
     evidences : List<EvidenceDraft>
@@ -72,14 +72,20 @@ package extraction {
     -maxLength : int = 800
     +split(text : ExtractedText) : List<ChunkDraft>
   }
+  class ChunkDraft {
+    sequence : int
+    page : Integer
+    paragraph : Integer
+    text : String
+  }
 }
 
 package search {
-  interface SearchStrategy {
+  interface SearchStrategy <<예정>> {
     +search(query, documentId, topK) : List<ScoredChunk>
   }
-  class KeywordSearchStrategy
-  class ScoredChunk {
+  class KeywordSearchStrategy <<예정>>
+  class ScoredChunk <<예정>> {
     chunk : Chunk
     score : int
   }
@@ -90,10 +96,18 @@ package ai {
     +generate(prompt : String) : String
     +modelName() : String
   }
-  class OllamaAdapter {
+  class OllamaAdapter <<예정>> {
     -restClient : RestClient
   }
-  class MockAiProvider
+  class MockAiProvider {
+    +lastPrompt() : String
+  }
+  class PromptMarkers <<utility>> {
+    +TASK_QNA : String
+    +TASK_SUMMARY : String
+    +chunkStart(chunkId) : String
+  }
+  class AiProviderException
 }
 
 package domain {
@@ -117,8 +131,12 @@ package domain {
   class Summary {
     id : Long
     text : String
-    keywordsJson : String
+    keywords : List<KeywordItem>
     model : String
+  }
+  class KeywordItem {
+    keyword : String
+    foundInText : boolean
   }
   class Tag {
     id : Long
@@ -155,6 +173,13 @@ package repository {
   interface DocumentRepository
   interface ChunkRepository
   interface QuestionRepository
+  interface CategoryRepository
+  interface TagRepository
+  interface SummaryRepository
+  class DocumentSpecifications <<utility>> {
+    +matches(condition) : Specification<Document>
+  }
+  class SummaryKeywords <<utility>>
 }
 
 package "org.apache.pdfbox" <<external>> {
@@ -168,6 +193,14 @@ DocumentController ..> SummaryService
 QuestionController ..> QnaService
 CatalogController ..> CatalogService
 DocumentService ..> DocumentRepository
+DocumentService ..> DocumentSpecifications
+DocumentSpecifications ..> SummaryKeywords
+CatalogService ..> CategoryRepository
+CatalogService ..> TagRepository
+MockAiProvider ..> PromptMarkers
+PromptBuilder ..> PromptMarkers
+AiProvider ..> AiProviderException : <<throws>>
+TextChunker ..> ChunkDraft : <<create>>
 QnaService ..> QuestionRepository
 KeywordSearchStrategy ..> ChunkRepository
 
@@ -215,6 +248,7 @@ Document "1" *-- "0..1" Summary
 Question "1" *-- "1" Answer
 Answer "1" *-- "0..*" AnswerEvidence
 ExtractedText "1" *-- "1..*" TextSegment
+Summary "1" *-- "0..*" KeywordItem
 
 ' --- 집합 (전체가 사라져도 부분은 독립적으로 존재) ---
 Document "0..*" o-- "0..*" Tag

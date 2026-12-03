@@ -31,7 +31,7 @@ DocuMind AI
 | T-M19 | 브랜치·worktree 구성 실행(GIT_CONVENTION 11절) | — | 12/2 | 완료 | develop, docs/project-design, chore/project-init, test/test-cases |
 | T-M16 | 유스케이스 다이어그램에 «include» 근거 검증 추가 여부 결정 | 1.2 | 12/3 | 대기 | 기존 그림은 docx 내장 이미지 |
 | T-M10 | 01 표지 학번·이름 기입(202607909 김용빈) | 1.1 | 12/2 | 완료 | docx |
-| T-M11 | 구현 후 ④ 다이어그램을 실제 코드와 대조·갱신(CODE_REPORT P-4 항목 포함) | 2.2 | 12/7 | 대기 | |
+| T-M11 | 구현 후 ④ 다이어그램을 실제 코드와 대조·갱신(CODE_REPORT P-4 항목 포함) | 2.2 | 12/7 | 진행(1차: F-01·F-04 반영 v0.3, 12/3) | |
 | T-M12 | ⑧ AI 활용 로그 통합·검증 보고서 | 5.2 | 12/7 | 대기 | docx/pdf |
 | T-M13 | ⑨ 결과보고서 | 5.2 | 12/7 | 뼈대 초안(`docs/design/09_결과보고서_초안.md`) | docx/pdf |
 | T-M14 | ⑩ 시연 시나리오(3분) 작성 | 5.3 | 12/3 | 초안(`docs/design/10_시연시나리오.md`), 사용자 검토 대기 | 스크립트 |
