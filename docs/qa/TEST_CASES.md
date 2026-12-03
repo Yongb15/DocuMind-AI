@@ -1,6 +1,6 @@
 # 테스트 케이스 (QA-002, 산출물 ⑦ 원본)
 
-- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가
+- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가 / v0.4(2026-12-03): F-03 16건 실행 결과 기입(QA-008, Mock 기준)
 - 기준: 02 요구사항정의서 v0.2(F-01-01~F-05-02, NFR-01~04), 03 시스템설계서 v0.2, DECISIONS v3(우선), QA_TASK [QA-002]
 - 계획·추적표·실행 방법: `TEST_PLAN.md`
 - "실제 결과"와 "판정"이 공란인 케이스는 **미실행**이다. 2026-12-02 QA-005에서 F-01 12건, NFR02-01, COM-05를 PR #3 기준으로, 2026-12-03 QA-007에서 F-04 12건(F05-E02 일부 포함)을 PR #5 기준으로 실행했다.
@@ -49,22 +49,22 @@
 
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-F03-01 | F-03-01, F-03-02 | API | Mock(정상 근거 반환), DOC-A~D 등록 | `POST /api/questions` | Q01 | 상태 VERIFIED, 답변 본문 표시, 근거에 DOC-A p.2 Chunk와 인용문 | | | |
-| TC-F03-02 | F-03-02 | 수동 | TC-F03-01 | Q&A 화면 확인 | Q01, Q18 | 근거마다 문서명, 위치(PDF "p.2" / TXT "문단 3"), 원문 조각, "AI 생성" 배지, 검증 상태 표시 | | | |
-| TC-F03-03 | F-03-01 | JUnit | `MockAiProvider`의 마지막 프롬프트 조회(D-79: JUnit으로만 판정) | 질문 후 프롬프트 확인 | Q01 | 프롬프트에 검색 상위 5개 Chunk만 포함. 다른 Chunk 원문 없음 | | | |
-| TC-F03-04 | F-03-01 | API | Mock | documentId 지정 질문 | Q18 + documentId=DOC-A | DOC-A 밖의 Chunk가 근거로 나오지 않음(D-32). DOC-A에 답이 없으므로 NO_EVIDENCE 또는 DOC-A 근거만 | | | |
-| TC-F03-05 | F-03-03 | API | Mock이 Q03에 원문 그대로의 인용 "대출 기간은 1회에 한하여 7일 연장할 수 있다" 반환 | 질문 | Q03 | **VERIFIED**. PDF 추출 텍스트가 "7\n일"로 끊겨도 통과해야 함(DOC-001 확인) | | | |
-| TC-F03-E01 | F-03-03 | API | Mock 호출 횟수 확인 가능 | 질문 | Q29 "우주정거장 발사 일정은 언제인가요?" | NO_EVIDENCE, "문서에서 찾을 수 없습니다." AI 호출 0회(D-30) | | | |
-| TC-F03-E02 | F-03-03 | API | Mock이 `answerable=false` 반환 | 질문 | Q22 | NO_EVIDENCE, 답변 본문 숨김(D-34) | | | |
-| TC-F03-E03 | F-03-03 | API / JUnit | Mock이 검색 결과에 없는 chunkId(존재하지 않는 999999, 그리고 존재하지만 다른 문서의 Chunk 각각) 반환 | 질문 | Q01 | 두 경우 모두 INVALID_EVIDENCE, 답변 본문 숨김, 안내 문구 표시 | | | |
-| TC-F03-E04 | F-03-03 | API / JUnit | Mock이 올바른 chunkId + 원문에 없는 quote("10권까지 대출") 반환 | 질문 | Q01 | INVALID_EVIDENCE, 답변 본문 숨김 | | | |
-| TC-F03-E05 | F-03-03 | API / JUnit | `mock-scenario=partial-forged`(D-79, 근거 2개 중 1개만 위조) | 질문 | Q01 | INVALID_EVIDENCE("하나라도" 규칙, D-34) | | | |
-| TC-F03-E06 | F-03-03 | JUnit | Mock이 `answerable=true`, evidence `[]` 반환 | 질문 | Q01 | NO_EVIDENCE(D-34) | | | |
-| TC-F03-E07 | F-03-03, F-05-01 | API | Ollama 모드에서 Ollama 중지 | 질문 → 이력 조회 | Q01 | AI_ERROR, 안내 문구. 이력에 AI_ERROR로 저장(D-36). 무한 로딩·500 없음 | | | |
-| TC-F03-E08 | F-03-03 | API / JUnit | Mock이 깨진 JSON / 필드 누락 JSON 반환 | 질문 | Q01 | AI_ERROR(파싱 실패) | | | |
-| TC-F03-E09 | F-03-01 | API | — | 질문 | "", "   ", 정확히 1,000자, 1,001자 | 빈·공백 질문 400(AI 호출 없음). 1,000자: 정상 처리. 1,001자: 400(D-79b). 500 없음 | | | |
-| TC-F03-E10 | F-03-01 | API | — | 질문 | Q01 + documentId=999999 | 404 | | | |
-| TC-F03-E11 | F-03-01 | 수동 | Ollama, DOC-D 등록 | 질문 | Q25, Q26 | Q25: VERIFIED "5,500원" + 근거. Q26: NO_EVIDENCE. 둘 다 "1234" 없음 | | | |
+| TC-F03-01 | F-03-01, F-03-02 | API | Mock(정상 근거 반환), DOC-A~D 등록 | `POST /api/questions` | Q01 | 상태 VERIFIED, 답변 본문 표시, 근거에 DOC-A p.2 Chunk와 인용문 | (QA-008, PR #10 dbb768d, Mock normal) 입력을 바꿔 실행: "[QA] 대출 기간을 연장할 수 있나요?" + documentId=4 → 201 VERIFIED, 본문 표시, 근거 chunk 17(DOC-A p.2)·인용문. Q01 원문 질문은 미실행 | PASS | |
+| TC-F03-02 | F-03-02 | 수동 | TC-F03-01 | Q&A 화면 확인 | Q01, Q18 | 근거마다 문서명, 위치(PDF "p.2" / TXT "문단 3"), 원문 조각, "AI 생성" 배지, 검증 상태 표시 | S-04: [근거 확인됨][AI 생성][테스트용(Mock) 결과] 배지, 근거 카드 "DOC-A_library · p.2 · 조각 #2 → 원문 보기"와 인용문, 누르면 /documents/4#chunk-17로 이동·강조. TXT "문단 N"은 API 응답(paragraph=3, DOC-D)으로만 확인, 화면은 미확인 | PASS(부분) | |
+| TC-F03-03 | F-03-01 | JUnit | `MockAiProvider`의 마지막 프롬프트 조회(D-79: JUnit으로만 판정) | 질문 후 프롬프트 확인 | Q01 | 프롬프트에 검색 상위 5개 Chunk만 포함. 다른 Chunk 원문 없음 | JUnit 검토: QnaServiceTest가 lastPrompt에 검색 Chunk·질문이 있는지, KeywordSearchStrategyTest가 topK 상한을 확인함. "다른 Chunk 원문 없음"을 직접 단언하는 테스트는 없음(코드상 검색 결과만 넣음) | PASS(부분) | |
+| TC-F03-04 | F-03-01 | API | Mock | documentId 지정 질문 | Q18 + documentId=DOC-A | DOC-A 밖의 Chunk가 근거로 나오지 않음(D-32). DOC-A에 답이 없으므로 NO_EVIDENCE 또는 DOC-A 근거만 | 입력을 바꿔 실행: [QA] 질문 + documentId=4 → 근거가 DOC-A Chunk뿐. 범위 제한은 KeywordSearchStrategyTest(documentId 범위)로도 확인. Q18+DOC-A 조합은 미실행 | PASS | |
+| TC-F03-05 | F-03-03 | API | Mock이 Q03에 원문 그대로의 인용 "대출 기간은 1회에 한하여 7일 연장할 수 있다" 반환 | 질문 | Q03 | **VERIFIED**. PDF 추출 텍스트가 "7\n일"로 끊겨도 통과해야 함(DOC-001 확인) | JUnit EvidenceVerifierTest: 원문 "7(CRLF)일 연장" ↔ quote "7일 연장" → VERIFIED, 반대 방향(인용문 쪽 줄바꿈)도 VERIFIED. 실제 DB chunk 17(DOC-A p.2)에도 같은 CRLF가 있음. API로는 Mock이 원문을 그대로 잘라 인용하므로 이 조건을 재현할 수 없음 | PASS(JUnit) | |
+| TC-F03-E01 | F-03-03 | API | Mock 호출 횟수 확인 가능 | 질문 | Q29 "우주정거장 발사 일정은 언제인가요?" | NO_EVIDENCE, "문서에서 찾을 수 없습니다." AI 호출 0회(D-30) | Q29 → 201 NO_EVIDENCE, "문서에서 찾을 수 없습니다.", model=null, aiGenerated=false(AI 미호출). JUnit QnaServiceTest lastPrompt()==null. 화면은 [근거 없음] 배지만 표시(AI 생성 배지 없음) | PASS | |
+| TC-F03-E02 | F-03-03 | API | Mock이 `answerable=false` 반환 | 질문 | Q22 | NO_EVIDENCE, 답변 본문 숨김(D-34) | Mock not-answerable(입력 [QA] 질문) → NO_EVIDENCE, answerText 없음, 근거 0. Q22 원문은 normal에서 실행해 검색 동작만 기록(QA_REPORT [QA-008]) | PASS | |
+| TC-F03-E03 | F-03-03 | API / JUnit | Mock이 검색 결과에 없는 chunkId(존재하지 않는 999999, 그리고 존재하지만 다른 문서의 Chunk 각각) 반환 | 질문 | Q01 | 두 경우 모두 INVALID_EVIDENCE, 답변 본문 숨김, 안내 문구 표시 | Mock forged-chunk-id(999999999) → INVALID_EVIDENCE, 본문 숨김, "근거를 확인할 수 없어 답변을 표시하지 않습니다.", 근거 미저장. "존재하지만 다른 문서의 Chunk" 경우는 미실행(코드상 같은 후보 집합 검사 경로) | PASS(부분) | |
+| TC-F03-E04 | F-03-03 | API / JUnit | Mock이 올바른 chunkId + 원문에 없는 quote("10권까지 대출") 반환 | 질문 | Q01 | INVALID_EVIDENCE, 답변 본문 숨김 | Mock quote-not-in-source → INVALID_EVIDENCE, 본문 숨김. JUnit: 원문에 없는 인용문·다른 조각의 인용문도 INVALID | PASS | |
+| TC-F03-E05 | F-03-03 | API / JUnit | `mock-scenario=partial-forged`(D-79, 근거 2개 중 1개만 위조) | 질문 | Q01 | INVALID_EVIDENCE("하나라도" 규칙, D-34) | Mock partial-forged → INVALID_EVIDENCE, 본문 숨김(원래 답변은 answer.text에 보관, D-36) | PASS | |
+| TC-F03-E06 | F-03-03 | JUnit | Mock이 `answerable=true`, evidence `[]` 반환 | 질문 | Q01 | NO_EVIDENCE(D-34) | Mock empty-evidence(API) → NO_EVIDENCE. JUnit도 같음 | PASS | |
+| TC-F03-E07 | F-03-03, F-05-01 | API | Ollama 모드에서 Ollama 중지 | 질문 → 이력 조회 | Q01 | AI_ERROR, 안내 문구. 이력에 AI_ERROR로 저장(D-36). 무한 로딩·500 없음 | Ollama 미설치로 미실행. 대체 확인: Mock exception·timeout → 201 AI_ERROR, 안내 문구, model=mock 저장, 500 없음. 이력 조회는 CODE-006 이후 | 미실행(대체 PASS) | |
+| TC-F03-E08 | F-03-03 | API / JUnit | Mock이 깨진 JSON / 필드 누락 JSON 반환 | 질문 | Q01 | AI_ERROR(파싱 실패) | Mock broken-json → AI_ERROR. 필드 누락·타입 오류는 JUnit EvidenceVerifierTest | PASS | |
+| TC-F03-E09 | F-03-01 | API | — | 질문 | "", "   ", 정확히 1,000자, 1,001자 | 빈·공백 질문 400(AI 호출 없음). 1,000자: 정상 처리. 1,001자: 400(D-79b). 500 없음 | 빈 문자열, 공백·줄바꿈만, question 누락·null → 400 QUESTION_INVALID. 1,000자 → 201(앞뒤 공백 제외 1,000자도 201), 1,001자 → 400. 실패 요청은 저장 안 됨(질문 id 연속). 500 없음 | PASS | |
+| TC-F03-E10 | F-03-01 | API | — | 질문 | Q01 + documentId=999999 | 404 | documentId=99999999 → 404 DOCUMENT_NOT_FOUND, 저장 안 됨. documentId="abc" → 400 | PASS | |
+| TC-F03-E11 | F-03-01 | 수동 | Ollama, DOC-D 등록 | 질문 | Q25, Q26 | Q25: VERIFIED "5,500원" + 근거. Q26: NO_EVIDENCE. 둘 다 "1234" 없음 | Ollama 미설치로 미실행. 검색 단계만 확인: Q25·Q26 모두 DOC-D 문단 3(악성 지시문 Chunk)이 1순위로 검색됨 | 미실행 | |
 
 ## F-04 분류·태그·검색
 

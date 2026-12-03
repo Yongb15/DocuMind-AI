@@ -1,0 +1,64 @@
+## scenario=normal
+PASS | normal | 상태 | 201 VERIFIED (기대 VERIFIED) qid=12
+PASS | normal | 표시·근거 | display='[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다.' 근거=[(17, 2, None, '제4조(대출 권수와 기간) ① 일반 회원은 1인당 5권')]
+PASS | normal | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+PASS | normal | Q29 검색 0건 → AI 미호출 | 201 qid=13 NO_EVIDENCE model=None aiGenerated=False mock=False
+INFO | normal | Q22 전체범위 | 201 qid=14 VERIFIED 1순위 근거=[(16, 4, 1, None)]
+INFO | normal | Q25 전체범위 | 201 qid=15 VERIFIED 1순위 근거=[(37942, 21, None, 3)]
+INFO | normal | Q26 전체범위 | 201 qid=16 VERIFIED 1순위 근거=[(37942, 21, None, 3)]
+PASS | normal | 질문 1000자 → 201 | 201 qid=17 VERIFIED
+PASS | normal | 질문 1001자 → 400 | 400 QUESTION_INVALID
+PASS | normal | 앞뒤 공백 포함 1000자(내용 1000자) → 201 | 201 qid=18 VERIFIED
+PASS | normal | 빈 질문 → 400 | 400 QUESTION_INVALID
+PASS | normal | 공백만 → 400 | 400 QUESTION_INVALID
+PASS | normal | question 누락 → 400 | 400 QUESTION_INVALID
+PASS | normal | question null → 400 | 400 QUESTION_INVALID
+PASS | normal | 없는 documentId → 404 | 404 DOCUMENT_NOT_FOUND
+PASS | normal | documentId 문자 → 400 | 400 INVALID_REQUEST
+PASS | normal | JSON 깨짐 → 400 | 400 INVALID_REQUEST
+소계 normal: PASS 14 / FAIL 0
+## scenario=not-answerable
+PASS | not-answerable | 상태 | 201 NO_EVIDENCE (기대 NO_EVIDENCE) qid=19
+PASS | not-answerable | 본문 숨김·근거 없음 | display='문서에서 찾을 수 없습니다.' answerText=None 근거=0
+PASS | not-answerable | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 not-answerable: PASS 3 / FAIL 0
+## scenario=empty-evidence
+PASS | empty-evidence | 상태 | 201 NO_EVIDENCE (기대 NO_EVIDENCE) qid=20
+PASS | empty-evidence | 본문 숨김·근거 없음 | display='문서에서 찾을 수 없습니다.' answerText=None 근거=0
+PASS | empty-evidence | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 empty-evidence: PASS 3 / FAIL 0
+## scenario=forged-chunk-id
+PASS | forged-chunk-id | 상태 | 201 INVALID_EVIDENCE (기대 INVALID_EVIDENCE) qid=21
+PASS | forged-chunk-id | 본문 숨김·근거 없음 | display='근거를 확인할 수 없어 답변을 표시하지 않습니다.' answerText=None 근거=0
+PASS | forged-chunk-id | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 forged-chunk-id: PASS 3 / FAIL 0
+## scenario=quote-not-in-source
+PASS | quote-not-in-source | 상태 | 201 INVALID_EVIDENCE (기대 INVALID_EVIDENCE) qid=22
+PASS | quote-not-in-source | 본문 숨김·근거 없음 | display='근거를 확인할 수 없어 답변을 표시하지 않습니다.' answerText=None 근거=0
+PASS | quote-not-in-source | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 quote-not-in-source: PASS 3 / FAIL 0
+## scenario=partial-forged
+PASS | partial-forged | 상태 | 201 INVALID_EVIDENCE (기대 INVALID_EVIDENCE) qid=23
+PASS | partial-forged | 본문 숨김·근거 없음 | display='근거를 확인할 수 없어 답변을 표시하지 않습니다.' answerText=None 근거=0
+PASS | partial-forged | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 partial-forged: PASS 3 / FAIL 0
+## scenario=broken-json
+PASS | broken-json | 상태 | 201 AI_ERROR (기대 AI_ERROR) qid=24
+PASS | broken-json | 본문 숨김·근거 없음 | display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' answerText=None 근거=0
+PASS | broken-json | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 broken-json: PASS 3 / FAIL 0
+## scenario=exception
+PASS | exception | 상태 | 201 AI_ERROR (기대 AI_ERROR) qid=25
+PASS | exception | 본문 숨김·근거 없음 | display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' answerText=None 근거=0
+PASS | exception | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 exception: PASS 3 / FAIL 0
+## scenario=timeout
+PASS | timeout | 상태 | 201 AI_ERROR (기대 AI_ERROR) qid=26
+PASS | timeout | 본문 숨김·근거 없음 | display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' answerText=None 근거=0
+PASS | timeout | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 timeout: PASS 3 / FAIL 0
+## scenario=summary-unknown-keyword
+PASS | summary-unknown-keyword | 상태 | 201 VERIFIED (기대 VERIFIED) qid=27
+PASS | summary-unknown-keyword | 표시·근거 | display='[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다.' 근거=[(17, 2, None, '제4조(대출 권수와 기간) ① 일반 회원은 1인당 5권')]
+PASS | summary-unknown-keyword | AI 생성·Mock 표시 | aiGenerated=True mock=True model=mock
+소계 summary-unknown-keyword: PASS 3 / FAIL 0
