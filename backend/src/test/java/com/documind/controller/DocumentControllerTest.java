@@ -84,6 +84,21 @@ class DocumentControllerTest {
     }
 
     @Test
+    void upload_파일명에경로가있으면_마지막이름만_제목으로쓴다_DEF003() throws Exception {
+        mockMvc.perform(multipart("/api/documents").file(txt("../../evil.txt", "본문")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("evil"));
+        mockMvc.perform(multipart("/api/documents").file(txt("C:\\Users\\user\\보고서.v2.txt", "본문")))
+                .andExpect(jsonPath("$.title").value("보고서.v2"));
+        // 이름이 확장자뿐이면 "제목 없음"
+        mockMvc.perform(multipart("/api/documents").file(txt("dir/.txt", "본문")))
+                .andExpect(jsonPath("$.title").value("제목 없음"));
+        // 직접 입력한 제목이 있으면 그대로(앞뒤 공백만 제거)
+        mockMvc.perform(multipart("/api/documents").file(txt("../a.txt", "본문")).param("title", "  안내문  "))
+                .andExpect(jsonPath("$.title").value("안내문"));
+    }
+
+    @Test
     void upload_지원하지않는확장자면_400_UNSUPPORTED_FILE_TYPE() throws Exception {
         MockMultipartFile file = new MockMultipartFile("file", "보고서.docx", "application/octet-stream", new byte[] {1});
 
