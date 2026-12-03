@@ -10,7 +10,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -33,8 +32,8 @@ public class Answer {
     @JoinColumn(name = "question_id", nullable = false, unique = true)
     private Question question;
 
-    @Lob
-    @Column(nullable = false)
+    // @Lob만 쓰면 MySQL에서 tinytext(255바이트)로 생성되어 ERD의 LONGTEXT를 명시한다
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String text;
 
     // Hibernate 기본값인 DB enum 타입 대신 ERD의 VARCHAR(30)을 따른다
