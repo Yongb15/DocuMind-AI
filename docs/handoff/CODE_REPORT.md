@@ -363,3 +363,103 @@
 - `./gradlew build` (3회: 최초 실패 11건 → 수정 → 38/38 통과 → 설정 변경 후 재확인)
 - `npm run build` (2회)
 - `./gradlew bootRun`, `npx vite --port 5173`, headless Chrome(DevTools MCP)으로 업로드와 상세 확인, `curl -F`로 업로드 확인
+
+---
+
+## [Git] 커밋·PR 결과 (2026-12-02, MAIN 분리안대로)
+
+| 브랜치 | 커밋 | PR | 단독 검증 |
+|---|---|---|---|
+| `chore/project-init` | `7f5d505` fix(domain): LONGTEXT 명시 + 회귀 테스트 (DEF-001, 4개 파일) | **#2** → develop | `git archive HEAD backend` 추출본에서 `./gradlew build` 성공, 10/10 통과 |
+| `feature/f01-document-upload` (chore에서 분기한 스택 브랜치) | `4a72b6b` build, `ef5e752` 추출기, `18b7f5f` 업로드 API, `13e5035` 화면, `d889ba5` docs(handoff) | **#3** → develop ("#2 이후 병합" 명시) | 추출본에서 `./gradlew build` 38/38 통과, `npm ci && npm run build` 성공 |
+
+- CODE-004 파일 작업이 같은 작업 트리에서 이미 시작돼 있어서, CODE-003 완료 시점의 파일 사본(스크래치패드)을 `git hash-object` + `git update-index`로 스테이징함. 그래서 f01 커밋에는 CODE-004 변경이 섞이지 않았고, 작업 트리도 건드리지 않음.
+- 스테이징은 모두 경로를 지정해서 함. QA의 미커밋 파일(DEFECTS, QA_REPORT, QA_LOG, TEST_CASES, TEST_PLAN, tests/qa/evidence)은 스테이징하지 않았음.
+
+---
+
+## [CODE-004] F-04 분류·태그 관리 및 검색 — 완료 (T-C03)
+
+- 작성일: 2026-12-02 / 브랜치: `feature/f04-document-search` (f01에서 분기)
+- 관련 ID: F-04-01, F-04-02, F-04-03 / D-37, D-38, D-76, D-79b, **D-92**
+- 결과: `./gradlew build` 성공. 테스트 **55개 전부 통과** (신규 17개). `npm run build` 성공. MySQL과 브라우저에서 실측함.
+
+### 1. 구현 내용
+
+**API**
+
+| 메서드·경로 | 동작 |
+|---|---|
+| `GET /api/categories`, `GET /api/tags` | 이름순 목록 `[{id, name}]` |
+| `POST /api/categories`, `POST /api/tags` `{name}` | trim 후 1~50자. 어기면 400 `INVALID_REQUEST`. 대소문자를 무시하고 중복이면 409 `CATEGORY_DUPLICATE`/`TAG_DUPLICATE`. 동시 등록은 DB UNIQUE 위반을 잡아 같은 409로 응답함. 성공하면 201 |
+| `PATCH /api/documents/{id}/metadata` `{categoryId: number\|null, tagIds: number[]}` | 분류 지정·해제, 태그 **전체 교체**. 순서는 문서 → 분류 → 태그. 하나라도 없으면 404(`DOCUMENT_/CATEGORY_/TAG_NOT_FOUND`)이고 아무것도 바꾸지 않음(트랜잭션). `tagIds`가 빠지면 400 |
+| `GET /api/documents?keyword=&categoryId=&tagId=&page=&size=` | 조건 AND, 최신 업로드순(createdAt desc, id desc). 응답 `{items:[{id,title,fileType,createdAt,category,tags,hasSummary}], page, size, totalElements, totalPages}` |
+
+- **분류 삭제·이름 변경 API는 만들지 않음** (D-76). `DELETE /api/categories/1` → 4xx임을 테스트로 확인함.
+- **페이지**(`PageQuery`, D-79b): size 기본 20. 100을 넘으면 **100으로 줄임**(TC-F05-E02 "최대 100으로 제한"). `page<0`, `size<1`, 숫자가 아닌 값은 400.
+- **검색 구현**: JPA Specification만 씀 (QueryDSL 없음, `DocumentSpecifications`)
+  - 제목: `lower(title) LIKE %kw% ESCAPE '\'`. 검색어의 `%`, `_`, `\`는 **이스케이프해서 글자 그대로** 찾음 (TC-F04-E04)
+  - 분류: `category.id =`. 태그: EXISTS 서브쿼리 (조인으로 거르면 페이지 개수 계산이 틀어지기 때문)
+  - **요약 키워드**: `summary.keywords_json`은 DB마다 JSON 문자열 형식이 다름(MySQL은 콜론 뒤에 공백). LIKE로 찾으면 필드명이나 `true`까지 걸림. 그래서 `SummaryKeywords` 프로젝션으로 키워드 목록만 읽어 **항목 단위로 대소문자 무시 부분 일치**를 Java에서 판정하고, 맞는 문서 id를 `title LIKE … OR id IN (…)`으로 합침. 요약 본문(LONGTEXT)은 읽지 않음. MVP 규모(문서 수십 건)를 전제로 함 → **설계 변경 제안 P-3** 참고
+  - 요약이 없는 문서는 제목만 검색 대상이 됨 (자연히 그렇게 동작)
+- `hasSummary`는 페이지에 나온 문서 id로 IN 조회 1번에 구함. 분류·태그 N+1은 `hibernate.default_batch_fetch_size: 100`으로 줄임.
+- 신규 클래스:
+  - `CatalogService`, `CatalogController` (04 다이어그램의 이름 그대로)
+  - dto: `PageQuery`, `PageResponse`, `DocumentSearchCondition`, `DocumentListItemResponse`, `DocumentMetadataRequest`, `NameRequest`
+  - repository: `DocumentSpecifications`, `SummaryKeywords`
+- `DocumentService`에 `search()`, `updateMetadata()`를 추가함 (04 다이어그램 그대로).
+- `ErrorCode`: `DUPLICATE_NAME`을 **`CATEGORY_DUPLICATE`, `TAG_DUPLICATE`**로 바꿈 (D-92).
+
+**프론트**
+
+- **S-06** `CatalogPage` + `NameCreateList`: 분류·태그 등록과 목록(두 칸). 오류는 코드와 함께 표시함.
+- **S-01** `DocumentListPage`
+  - 검색어, 분류 select, 태그 select, 검색·초기화 버튼
+  - 조건을 **URL 쿼리**에 둬서 새로고침이나 뒤로 가기에도 유지됨
+  - 결과는 제목 링크, 형식 배지, 분류, 등록일, "요약 있음" 배지, 태그
+  - 이전/다음 페이지 이동
+  - 빈 결과 문구: 조건이 있으면 "검색 결과가 없습니다.", 없으면 "등록된 문서가 없습니다…" (TC-F04-E01)
+- **S-03** `MetadataEditor`: 상세 화면의 "분류·태그 편집" 버튼 → 분류 select(미지정 포함)와 태그 체크박스 → 저장(PATCH)하면 화면에 반영됨. 태그가 하나도 없으면 분류·태그 관리 화면으로 가는 링크를 보여 줌.
+
+### 2. 테스트 (필수 5종 포함)
+
+| 필수 항목 | 테스트 |
+|---|---|
+| 조건 조합 검색 (단독·AND·결과 없음) | `DocumentSearchAndMetadataTest`: 단독(제목, 요약 키워드, 분류, 태그), AND(분류+태그, 키워드+태그), 결과 없음(200 + 빈 목록), JSON 필드명 `foundInText`로는 안 걸림, 특수문자 `%`·`_`·`' OR 1=1 --`·`\` |
+| 중복 이름 409 | `CatalogControllerTest`: 분류는 대소문자만 다른 중복(Manual / " manual "), 태그는 같은 이름 |
+| 없는 ID 404 | 없는 문서·분류·태그 PATCH → 각 404이고 **기존 분류·태그 유지** 확인 |
+| 태그 전체 교체 | 도서관+대출 → 대출만 남음. **다른 문서의 태그는 그대로** |
+| page size 상한 | size=100000 → 100. size=1&page=1 페이지 이동. page=-1·abc·size=0 → 400 |
+
+- 이 밖에: 이름 trim과 1~50자 경계(50 허용, 51·공백·빈값·필드 누락 거부), 이름순 목록, 분류 해제(null) + 빈 태그, `tagIds` 누락 400, 삭제 API 없음.
+- 전체: **55/55 통과** (CODE-002 10 + CODE-003 28 + CODE-004 17). 처음 실행에서 모두 통과함.
+
+### 3. 실측 확인 (MySQL + 브라우저)
+
+- MySQL에서 이스케이프 확인 (H2와 다를 수 있어 따로 확인함)
+  - `keyword=%` → 0건, `_` → 제목에 `_`가 실제로 있는 문서만, `\` → 0건, `' OR 1=1 --` → 0건. 모두 200이고 서버 ERROR 로그 0건
+  - `keyword=연차` → "연차지침" 1건
+  - `size=100000` → size 100, `page=-1` → 400 `INVALID_REQUEST`
+- 브라우저
+  - S-06: `[CODE] 점검분류`·`[CODE] 점검태그` 등록 → `[code] 점검분류` 재등록 시 "같은 이름의 분류가 이미 있습니다. (CATEGORY_DUPLICATE)"
+  - S-03: 문서 2(연차지침)에 분류·태그 지정 후 저장
+  - S-01: "연차" 검색 → 분류와 태그 배지가 붙은 결과 1건
+  - 콘솔 오류·경고 0건
+- **MySQL에 남긴 데이터**: 분류 `[CODE] 점검분류`, 태그 `[CODE] 점검태그`(QA TC 이름과 겹치지 않게 접두사를 붙임). 문서 2의 분류·태그 지정. 삭제 API가 없으므로 정리가 필요하면 SQL로 지움.
+- 공유 DB에 QA-005 검증 문서(perf_5mb, edge_20mb 등)가 있었음. 이것들은 건드리지 않고 조회만 함.
+- 실행한 서버는 모두 종료함. Gradle bootRun의 java 프로세스는 **CODE worktree 클래스패스인지 확인한 뒤** 종료함 (QA 서버를 잘못 끄지 않으려고). 8080·5173·9222 포트가 비어 있음.
+
+### 4. 설계 변경 제안 / 확인 요청
+
+- **P-3 (요약 키워드 검색 방식)**: D-37·D-92는 "요약 키워드 부분 일치"만 정함. 위 이유로 키워드 판정을 Java에서 함. 요약 수가 수천 건을 넘으면 매 검색마다 전체 키워드를 읽는 비용이 커짐. MVP 범위에서는 문제없다고 판단함. 커지면 `summary_keyword` 정규화 테이블이나 MySQL `JSON_TABLE`이 대안임. 결과보고서 한계에 적을지 MAIN이 판단 바람.
+- **P-4 (다이어그램 T-M11)**: `CatalogService`/`CatalogController`는 이름이 일치함. `DocumentService.search(condition)`의 반환 타입은 `PageResponse<DocumentListItemResponse>`(다이어그램은 `List<DocumentSummaryResponse>`). 신규 `DocumentSpecifications`, `PageQuery`, `PageResponse`, `SummaryKeywords`.
+
+### 5. QA 확인 사항
+
+- TC-F04-01~06, E01~E06. E03은 해당 없음(D-76)이고 삭제 API가 없음만 확인
+- TC-F04-05(요약 키워드 검색)는 요약 기능(CODE-007) 이후에 화면으로 실행 가능. API 수준은 테스트에서 Summary를 직접 넣어 확인함
+
+### 6. 실행한 명령어
+
+- `./gradlew build` (55/55), `npm run build`
+- `./gradlew bootRun` + `curl`(검색 경계값), `npx vite`, headless Chrome(DevTools MCP)

@@ -1,19 +1,27 @@
 package com.documind.controller;
 
 import com.documind.dto.DocumentDetailResponse;
+import com.documind.dto.DocumentListItemResponse;
+import com.documind.dto.DocumentMetadataRequest;
 import com.documind.dto.DocumentResponse;
+import com.documind.dto.DocumentSearchCondition;
 import com.documind.dto.DocumentUploadCommand;
+import com.documind.dto.PageQuery;
+import com.documind.dto.PageResponse;
 import com.documind.exception.DocuMindException;
 import com.documind.exception.ErrorCode;
 import com.documind.service.DocumentService;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -43,9 +51,27 @@ public class DocumentController {
         return ResponseEntity.created(URI.create("/api/documents/" + response.id())).body(response);
     }
 
+    /** F-04-03: 문서 목록·검색. 조건은 모두 선택이며 AND로 결합한다. */
+    @GetMapping
+    public PageResponse<DocumentListItemResponse> search(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "categoryId", required = false) Long categoryId,
+            @RequestParam(value = "tagId", required = false) Long tagId,
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size) {
+        return documentService.search(new DocumentSearchCondition(keyword, categoryId, tagId), PageQuery.of(page, size));
+    }
+
     @GetMapping("/{id}")
     public DocumentDetailResponse getDetail(@PathVariable("id") Long id) {
         return documentService.getDetail(id);
+    }
+
+    /** F-04-01·02: 분류 지정·해제, 태그 전체 교체. */
+    @PatchMapping("/{id}/metadata")
+    public DocumentResponse updateMetadata(
+            @PathVariable("id") Long id, @Valid @RequestBody DocumentMetadataRequest request) {
+        return documentService.updateMetadata(id, request);
     }
 
     private byte[] readBytes(MultipartFile file) {
