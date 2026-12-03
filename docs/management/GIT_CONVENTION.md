@@ -142,7 +142,11 @@ git log -5 --oneline
 **진행 현황(2026-12-02)**
 - ✅ 2. develop 생성·push
 - ✅ 3-1·3-2. docs/project-design 커밋 924179e, 894414a, 8646c52 push. PR #1(→develop) 생성
-- ⏸ PR #1 병합: MAIN의 자기 PR 병합이 자동 권한 검사에서 차단됨. 사용자 병합 또는 권한 허용을 기다리는 중
+- ✅ PR #1 병합: 사용자가 직접 병합(2026-12-02 21:39, d537f3b). MAIN의 자기 PR 병합은 자동 권한 검사에서 차단되므로 develop 병합은 당분간 사용자가 수행하거나 권한을 허용한다
+- ✅ 3-3. 공유 폴더를 `chore/project-init`(origin/develop 기준)으로 전환. 미커밋 변경은 보존했고, 실수로 develop에 push하지 않도록 upstream을 해제
+- ✅ 4. `DocuMind-AI-main` [docs/project-design], develop으로 fast-forward
+- ✅ 5. `DocuMind-AI-qa` [test/test-cases], develop 기준
+- ⏳ QA 미커밋 파일 이관(QA 수행), CODE 스택 브랜치 커밋(CODE 수행)
 - 3-3 이후는 PR #1 병합 후 진행한다. QA의 미커밋 파일(DEFECTS, TEST_CASES, QA_REPORT, tests/qa/evidence 등)은 QA가 QA worktree로 복사해 커밋한다. 복사가 같은지 확인한 뒤 공유 폴더의 해당 파일을 QA가 직접 되돌린다.
 
 **원 계획**

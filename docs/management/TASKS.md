@@ -27,11 +27,11 @@ DocuMind AI
 | T-M08 | 03 시스템설계서 v0.2(대안 스타일 근거, 4+1 개발·프로세스 보강, 시퀀스 그림 4·5, question.document_id, 판정 기준, 10절 패턴 요약) | 2.1 | 12/2 | 검토대기 | docx |
 | T-M09 | PlantUML 렌더링(PlantUML 1.2024.7 jar + smetana 레이아웃, Graphviz 불필요) → PNG 9개 | 2.2 | 12/2 | 완료 | `diagrams/png/` |
 | T-M17 | Git 규칙 문서화(GIT_CONVENTION.md, CLAUDE.md 8-1) | — | 12/2 | 완료 | |
-| T-M18 | 02·03 docx v0.3(DOC-002 ERD 1:1·answer.text, DOC-010 인젝션 문장, DOC-012 NFR-01 정의, D-75 오류 코드) | 2.1 | 12/3 | 대기 | docx |
-| T-M19 | 브랜치·worktree 구성 실행(GIT_CONVENTION 11절) | — | 사용자 승인 후 | 대기 | develop, docs/project-design, chore/project-init, test/test-cases |
+| T-M18 | 02·03 docx v0.3(DOC-002 ERD 1:1·answer.text, DOC-005 Mock 역할, DOC-010 인젝션 문장, DOC-012 NFR-01 정의, D-75 오류 코드) | 2.1 | 12/2 | 검토대기(사용자) | docx v0.3, ERD 그림 재작성(`diagrams/erd.puml`), v0.2는 archive/ |
+| T-M19 | 브랜치·worktree 구성 실행(GIT_CONVENTION 11절) | — | 12/2 | 완료 | develop, docs/project-design, chore/project-init, test/test-cases |
 | T-M16 | 유스케이스 다이어그램에 «include» 근거 검증 추가 여부 결정 | 1.2 | 12/3 | 대기 | 기존 그림은 docx 내장 이미지 |
 | T-M10 | 01 표지 학번·이름 기입(202607909 김용빈) | 1.1 | 12/2 | 완료 | docx |
-| T-M11 | 구현 후 ④ 다이어그램을 실제 코드와 대조·갱신 | 2.2 | 12/7 | 대기 | |
+| T-M11 | 구현 후 ④ 다이어그램을 실제 코드와 대조·갱신(CODE_REPORT P-4 항목 포함) | 2.2 | 12/7 | 대기 | |
 | T-M12 | ⑧ AI 활용 로그 통합·검증 보고서 | 5.2 | 12/7 | 대기 | docx/pdf |
 | T-M13 | ⑨ 결과보고서 | 5.2 | 12/7 | 대기 | docx/pdf |
 | T-M14 | ⑩ 시연 시나리오(3분) 작성 | 5.3 | 12/7 | 대기 | 스크립트 |
@@ -42,9 +42,9 @@ DocuMind AI
 |---|---|---|---|---|---|
 | T-C00 | 개발 환경 점검 | 3.1 | 12/2 | 완료(CODE_REPORT CODE-000) | — |
 | T-C01 | 백엔드·프론트 골격, DB 연결, 공통 예외, MockAiProvider | 3.1 | 12/2 | 완료(CODE-002, QA-004 검증 대기) | — |
-| T-C02 | F-01 업로드·추출(Factory Method)·분할·저장 | 3.2 | 12/2~ | 진행 | T-C01 |
-| T-C03 | F-04 분류·태그·문서 검색 | 3.3 | 12/5 | 대기 | T-C02 |
-| T-C04 | F-03 검색(Strategy)·프롬프트·EvidenceVerifier·Q&A | 3.4 | 12/5~6 | 대기 | T-C02 |
+| T-C02 | F-01 업로드·추출(Factory Method)·분할·저장 | 3.2 | 12/2 | PR #3, QA 판정 대기 | T-C01 |
+| T-C03 | F-04 분류·태그·문서 검색 | 3.3 | 12/2 | PR #5, QA 판정 대기 | T-C02 |
+| T-C04 | F-03 검색(Strategy)·프롬프트·EvidenceVerifier·Q&A | 3.4 | 12/2~ | 진행(CODE-005) | T-C02 |
 | T-C05 | F-05 질의 이력 | 3.5 | 12/6 | 대기 | T-C04 |
 | T-C06 | F-02 요약·키워드(+키워드 원문 대조) | 4.1 | 12/6 | 대기 | T-C02 |
 | T-C07 | 프론트 화면 6개 | 3.x | 12/5~6 | 대기 | API별 |
