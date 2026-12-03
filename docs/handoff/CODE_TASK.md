@@ -127,7 +127,7 @@
 ## [QA-008 결과 반영] (MAIN, 2026-12-03)
 - PR #10(F-03)은 QA 승인(dbb768d) 후 develop에 병합됐다. 작업 브랜치에 `git merge origin/develop`을 반영한다.
 - **DEF-004 (Low)**: EvidenceVerifier의 `\s`가 NBSP(U+00A0)·전각 공백(U+3000)을 지우지 않아 맞는 인용도 INVALID_EVIDENCE가 된다.
-  - 수정: `Pattern.UNICODE_CHARACTER_CLASS`를 쓰거나 정규식 `[\s 　]`로 처리한다(NBSP·전각 공백 포함).
+  - 수정: `Pattern.UNICODE_CHARACTER_CLASS`를 쓰거나 정규식 `[\s\u00A0\u3000]`로 처리한다(NBSP·전각 공백 포함).
   - 단위 테스트에 NBSP·전각 공백 케이스를 추가한다.
   - **CODE-005a(feature/f03-search-quality)에 포함**한다. 실제 모델 평가 전에 반드시 병합한다.
 
