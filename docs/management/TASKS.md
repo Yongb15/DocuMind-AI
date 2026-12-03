@@ -44,7 +44,7 @@ DocuMind AI
 | T-C01 | 백엔드·프론트 골격, DB 연결, 공통 예외, MockAiProvider | 3.1 | 12/2 | 완료(PR #2 QA 승인·병합, DEF-001·002 Closed) | — |
 | T-C02 | F-01 업로드·추출(Factory Method)·분할·저장 | 3.2 | 12/2 | 완료(PR #3 QA 승인·병합, NFR-02 TXT 5MB 1.48s / PDF 4.7MB 0.92s 실측) | T-C01 |
 | T-C03 | F-04 분류·태그·문서 검색 | 3.3 | 12/3 | 완료(PR #5 QA 승인·병합, API 49건 PASS). 요약 키워드 검색 TC-F04-05는 CODE-007 후 재실행 | T-C02 |
-| T-C04 | F-03 검색(Strategy)·프롬프트·EvidenceVerifier·Q&A | 3.4 | 12/3 | PR #10, QA-008 판정 대기. 검색 품질 개선은 CODE-005a | T-C02 |
+| T-C04 | F-03 검색(Strategy)·프롬프트·EvidenceVerifier·Q&A | 3.4 | 12/3 | 완료(PR #10 QA 승인·병합, Mock 10종 41/41). 검색 개선·DEF-004는 CODE-005a | T-C02 |
 | T-C05 | F-05 질의 이력 | 3.5 | 12/6 | 대기 | T-C04 |
 | T-C06 | F-02 요약·키워드(+키워드 원문 대조) | 4.1 | 12/6 | 대기 | T-C02 |
 | T-C07 | 프론트 화면 6개 | 3.x | 12/5~6 | 대기 | API별 |
@@ -72,6 +72,7 @@ DocuMind AI
 | T-U04 | MySQL 계정 정보 제공(환경변수 설정, D-73) | 착수 전 |
 | T-U05 | 교수자 문의 필요 사항 질의(문의 기한 12/5) | 12/5 |
 | T-U09 | QA 평가셋 기대 답변(`tests/qa/eval/QUESTIONS.md`)·Q17 포함 여부·채점 기준(`SCORING.md`) 검토 | AI 측정 전 |
+| T-U11 | 평가셋 Q27 문구 검토: 현재 원문에 검색어가 없어 AI가 호출되지 않음(의도는 '검색은 되고 AI가 거절'). 수정 여부 결정 | AI 측정 전 |
 | T-U10 | Git 브랜치·worktree 구성 계획 승인(GIT_CONVENTION 11절), 이후 Orca에서 MAIN·QA 세션 작업 경로 변경 | 즉시 |
 | T-U06 | AI 생성 산출물 직접 검토·수정(무검토 제출 시 0점 가능) | 수시 |
 | T-U07 | 시연 영상 촬영(3분 이내 MP4) | 12/7 |
