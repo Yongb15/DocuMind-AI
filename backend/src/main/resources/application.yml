@@ -12,6 +12,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
+    properties:
+      hibernate:
+        # 목록에서 문서마다 분류·태그를 따로 읽는 N+1 조회를 IN 쿼리 묶음으로 줄인다
+        default_batch_fetch_size: 100
   servlet:
     multipart:
       max-file-size: ${documind.upload.max-file-size}

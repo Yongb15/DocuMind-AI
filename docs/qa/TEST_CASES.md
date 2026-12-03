@@ -3,7 +3,7 @@
 - 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가
 - 기준: 02 요구사항정의서 v0.2(F-01-01~F-05-02, NFR-01~04), 03 시스템설계서 v0.2, DECISIONS v3(우선), QA_TASK [QA-002]
 - 계획·추적표·실행 방법: `TEST_PLAN.md`
-- "실제 결과"와 "판정"이 공란인 케이스는 **미실행**이다. 2026-12-02 QA-005에서 F-01 12건, NFR02-01, COM-05를 PR #3(feature/f01-document-upload) 기준으로 실행했다.
+- "실제 결과"와 "판정"이 공란인 케이스는 **미실행**이다. 2026-12-02 QA-005에서 F-01 12건, NFR02-01, COM-05를 PR #3 기준으로, 2026-12-03 QA-007에서 F-04 12건(F05-E02 일부 포함)을 PR #5 기준으로 실행했다.
 - 방식: **API** = QA가 curl/스크립트로 자동 실행(`tests/qa/api/`, 구현 후 작성), **JUnit** = CODE 단위 테스트가 있어야 하는 항목(QA는 테스트 코드와 실행 결과를 검토), **수동** = 화면을 Chrome으로 조작하고 스크린샷을 남긴다
 - AI: **Mock** = `documind.ai.provider=mock`, **Ollama** = 실제 모델. Mock 결과는 AI 정확도에 넣지 않는다
 - 샘플 경로: `tests/qa/eval/docs/`(DOC-A~D), `tests/qa/samples/valid/`, `tests/qa/samples/invalid/`
@@ -14,12 +14,15 @@
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
 | TC-F01-01 | F-01-01, F-01-03 | API | 서버·DB 실행, 문서 0건 | `POST /api/documents` → `GET /api/documents/{id}` | DOC-C_flexwork.txt | 등록 성공. Chunk 7개, paragraph 1~7 순서대로, page는 null, sequence 연속. 한글 깨짐 없음 | 201, id=3. Chunk 7개, paragraph 1~7, page null, sequence 1~7, 문단 원문 일치(공백 무시), � 없음 (PR #3 기준) | PASS |  |
-| TC-F01-02 | F-01-01, F-01-03 | API | 같음 | 같음 | DOC-A_library.pdf (3쪽) | 등록 성공. Chunk 3개(쪽마다 800자 이하이므로), page 1~3, paragraph null. 3쪽 Chunk에 "제8조(전자책)" 포함 | 201, id=4. Chunk 3개(384/378/235자), page 1~3, paragraph null, 3쪽에 "제8조(전자책)", � 없음. 관찰: 2쪽 원문에 `7
-일 연장`, `매
-주`, `운영
+| TC-F01-02 | F-01-01, F-01-03 | API | 같음 | 같음 | DOC-A_library.pdf (3쪽) | 등록 성공. Chunk 3개(쪽마다 800자 이하이므로), page 1~3, paragraph null. 3쪽 Chunk에 "제8조(전자책)" 포함 | 201, id=4. Chunk 3개(384/378/235자), page 1~3, paragraph null, 3쪽에 "제8조(전자책)", � 없음. 관찰: 2쪽 원문에 `7
+
+일 연장`, `매
+
+주`, `운영
+
 한다` 저장(DOC-001 현상 실재, D-35 v3 필요) | PASS |  |
 | TC-F01-03 | F-01-03 | API | 같음 | 등록 후 Chunk 조회 | samples/valid/long_paragraph_2000.txt (문단 2가 2,000자) | 문단 2가 Chunk 3개(800+800+400)로 나뉘고 셋 다 paragraph=2. 세 Chunk를 이어 붙이면 원문 문단과 같음(오버랩 없음, D-22) | 201, id=5. 문단2 → Chunk 3개(779/779/439자), 모두 paragraph=2, 각 800자 이하, 오버랩 없음. 이어 붙이면 원문 문단2와 경계 공백 3자(자른 지점 2곳 + 문단 끝)만 다름. **기대값 정정**: 원래 기대한 800/800/400은 강제 절단 가정이었으나 구현은 문장 끝→공백→강제 순으로 자름(DECISIONS 미기재 → DOC-015) | PASS (기대값 정정) | DOC-015 |
-| TC-F01-04 | F-01-01 | 수동 | 같음 | 화면에서 PDF·TXT 각 1개 등록 → 목록 → 상세 | DOC-B, DOC-D | 목록에 2건 표시, 상세에 원문 조각과 위치 표시 | 화면 등록: DOC-B.pdf → id=20 상세("1쪽·조각 #1", "2쪽·조각 #2"), DOC-D.txt + 한글 제목 "학생식당 운영 안내(QA)" → id=21 상세("1~4번째 문단"). 스크린샷 `tests/qa/evidence/QA-005/S-03_*`. **목록 화면은 CODE-004 범위라 미실행** | 부분 PASS (목록 미실행) |  |
+| TC-F01-04 | F-01-01 | 수동 | 같음 | 화면에서 PDF·TXT 각 1개 등록 → 목록 → 상세 | DOC-B, DOC-D | 목록에 2건 표시, 상세에 원문 조각과 위치 표시 | 화면 등록: DOC-B.pdf → id=20 상세("1쪽·조각 #1", "2쪽·조각 #2"), DOC-D.txt + 한글 제목 "학생식당 운영 안내(QA)" → id=21 상세("1~4번째 문단"). 스크린샷 `tests/qa/evidence/QA-005/S-03_*`. 목록: PR #5에서 S-01 목록에 DOC-B(id 20)·DOC-D(id 21) 표시 확인(QA-007, S-01_list_all.png) | PASS |  |
 | TC-F01-E01 | F-01-01 | API | 서버 실행 | 등록 요청 | invalid/unsupported_format.hwp, unsupported_format.docx | 400 `UNSUPPORTED_FILE_TYPE`(D-75). DB에 document 행 없음 | hwp·docx 모두 400 `UNSUPPORTED_FILE_TYPE`. 화면에서 hwp 선택 시 전송 전 같은 문구 표시(S-02_upload_error_unsupported.png). 이후 성공 등록 id가 연속 → DB 행 없음 | PASS |  |
 | TC-F01-E02 | F-01-02 | API | 같음 | 등록 요청 | invalid/empty_0byte.txt, whitespace_only.txt | 400 `EMPTY_DOCUMENT`(D-75). DB 행 없음 | 0바이트·공백만 모두 400 `EMPTY_DOCUMENT`. DB 행 없음(id 연속) | PASS |  |
 | TC-F01-E03 | F-01-01 | API | 같음 | 등록 요청 | 20MB+1바이트 TXT (`make_oversize.py over.txt 20971521`), 경계값 20MB 정확히(20971520) | 초과 파일: 413 `FILE_TOO_LARGE`, DB 행 없음. 경계값(정확히 20MB): 등록 성공(D-75 "20MB 이하 허용") | 20MB+1바이트: 413 `FILE_TOO_LARGE`. 정확히 20MB: 201, id=6, Chunk 12,137개. 관찰: 20MB 등록에 서버 24.9초 소요(NFR-02 범위 밖) | PASS |  |
@@ -67,18 +70,18 @@
 
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-F04-01 | F-04-01 | API | DOC-A~C 등록 | `POST /api/categories` → `PATCH /api/documents/{id}/metadata` → 다른 분류로 변경 → null로 해제 | "규정", "매뉴얼" | 각 단계가 상세 조회에 반영. 해제 시 category null 허용 | | | |
-| TC-F04-02 | F-04-02 | API | 같음 | `POST /api/tags` 2개 → metadata에 tagIds 지정 → 1개로 교체 | "도서관", "대출" | 교체 후 해당 문서 태그 1개. 다른 문서 태그는 변하지 않음 | | | |
-| TC-F04-03 | F-04-03 | API | 같음 | `GET /api/documents?keyword=` | "도서관", "유연근무" | 제목 일치 문서만 반환 | | | |
-| TC-F04-04 | F-04-03 | API | TC-F04-01·02 | 분류+태그 조건 검색 | categoryId=규정 & tagId=도서관 | 두 조건을 모두 만족하는 문서만(AND, D-37) | | | |
-| TC-F04-05 | F-04-03 | API | DOC-B 요약 생성(Mock 키워드에 "안전교육" 포함) | keyword 검색 | "안전교육" | 요약 키워드로 DOC-B가 검색됨(D-37) | | | |
-| TC-F04-06 | F-04-01~03 | 수동 | 같음 | 화면에서 분류·태그 수정 후 검색 | — | 화면 흐름도(03 그림 3)대로 이동, 결과 표시 | | | |
-| TC-F04-E01 | F-04-03 | API + 수동 | — | 검색 | "우주정거장" | 200 + 빈 목록, 화면 "검색 결과가 없습니다" | | | |
-| TC-F04-E02 | F-04-01 | API | "규정" 등록됨 | 같은 이름 분류 등록 | "규정" | 4xx(409), 중복 오류 코드(name UNIQUE) | | | |
-| TC-F04-E03 | F-04-01 | API | 분류 "규정"이 DOC-A에 지정됨 | 사용 중인 분류 삭제·이름 변경 시도 | "규정" | **해당 없음(D-76: 분류 삭제·이름 변경은 MVP 범위 외).** 삭제·이름 변경 API가 없는지만 확인(예: `DELETE /api/categories/{id}` → 404 또는 405) | | | |
-| TC-F04-E04 | F-04-01, F-04-02, F-04-03 | API | — | 분류·태그 등록, 검색 | 빈 이름, 공백 이름, 101자 이름, 검색어 `' OR 1=1 --`, `%`, `_` | 빈·공백·101자: 4xx. 특수문자 검색: 문자 그대로 검색(전체 목록이 나오면 FAIL), 500 없음 | | | |
-| TC-F04-E05 | F-04-01, F-04-02 | API | DOC-A 분류 "규정" | 없는 categoryId / tagId로 metadata PATCH | categoryId=999999, tagIds=[999999] | 4xx, 기존 분류·태그 유지 | | | |
-| TC-F04-E06 | F-04-01 | API | — | 없는 문서 metadata PATCH | documentId=999999 | 404 | | | |
+| TC-F04-01 | F-04-01 | API | DOC-A~C 등록 | `POST /api/categories` → `PATCH /api/documents/{id}/metadata` → 다른 분류로 변경 → null로 해제 | "규정", "매뉴얼" | 각 단계가 상세 조회에 반영. 해제 시 category null 허용 | `[QA] 규정`·`[QA] 매뉴얼` 201. DOC-A(id 4) 규정 → 매뉴얼 → null 해제가 상세 조회에 반영. 분류 목록 이름순 (PR #5 기준) | PASS |  |
+| TC-F04-02 | F-04-02 | API | 같음 | `POST /api/tags` 2개 → metadata에 tagIds 지정 → 1개로 교체 | "도서관", "대출" | 교체 후 해당 문서 태그 1개. 다른 문서 태그는 변하지 않음 | `[QA] 도서관`·`[QA] 대출` 201. DOC-A 태그 2개 → [대출] 1개로 전체 교체, DOC-C 태그 변화 없음. tagIds 누락 400 | PASS |  |
+| TC-F04-03 | F-04-03 | API | 같음 | `GET /api/documents?keyword=` | "도서관", "유연근무" | 제목 일치 문서만 반환 | **입력 변경**: 기존 문서 제목이 파일명(DOC-A_library 등)이라 "도서관"·"유연근무" 대신 "학생식당"→[21], "library"·"LIBRARY"→[4], "flexwork"→[3]으로 시험. 제목 일치 문서만 반환, 대소문자 무시, 최신 업로드순 | PASS |  |
+| TC-F04-04 | F-04-03 | API | TC-F04-01·02 | 분류+태그 조건 검색 | categoryId=규정 & tagId=도서관 | 두 조건을 모두 만족하는 문서만(AND, D-37) | 분류=규정 → [20,4], 태그=도서관 → [4,3], 규정∧도서관 → [4], 매뉴얼∧대출 → [], keyword "DOC-"∧도서관 → [4,3], "lab"∧규정∧대출 → [20]. 화면에서도 규정∧도서관 1건(S-01_filter_category_and_tag.png) | PASS |  |
+| TC-F04-05 | F-04-03 | API | DOC-B 요약 생성(Mock 키워드에 "안전교육" 포함) | keyword 검색 | "안전교육" | 요약 키워드로 DOC-B가 검색됨(D-37) | **미실행(차단)**: 요약 기능(CODE-007) 미구현으로 summary 행 0건. 요약 키워드 검색 경로(D-93)는 CODE 단위 테스트 `DocumentSearchAndMetadataTest`(요약 키워드 단독·키워드∧태그·`foundInText` 오탐 없음)로만 확인. 요약 없는 문서는 제목만 검색됨(TC-F04-03·E04 결과로 확인) | BLOCKED (CODE-007 이후) |  |
+| TC-F04-06 | F-04-01~03 | 수동 | 같음 | 화면에서 분류·태그 수정 후 검색 | — | 화면 흐름도(03 그림 3)대로 이동, 결과 표시 | 화면: S-06에서 `[QA] 화면등록` 태그 등록 → S-03 "분류·태그 편집"에서 분류 `[QA] 매뉴얼`·태그 체크 → 저장 후 상세에 반영 → S-01 목록에 배지 표시. 스크린샷 `tests/qa/evidence/QA-007/`. 콘솔 오류는 의도한 409 1건뿐 | PASS |  |
+| TC-F04-E01 | F-04-03 | API + 수동 | — | 검색 | "우주정거장" | 200 + 빈 목록, 화면 "검색 결과가 없습니다" | API 200, items [], totalElements 0. 화면 "검색 결과가 없습니다."(S-01_no_result.png) | PASS |  |
+| TC-F04-E02 | F-04-01 | API | "규정" 등록됨 | 같은 이름 분류 등록 | "규정" | 4xx(409), 중복 오류 코드(name UNIQUE) | `[QA] 규정`, ` [qa] 규정 ` → 409 `CATEGORY_DUPLICATE`. `[qa] 대출` → 409 `TAG_DUPLICATE`. 화면에서도 `[qa] 매뉴얼` → "같은 이름의 분류가 이미 있습니다.(CATEGORY_DUPLICATE)" | PASS |  |
+| TC-F04-E03 | F-04-01 | API | 분류 "규정"이 DOC-A에 지정됨 | 사용 중인 분류 삭제·이름 변경 시도 | "규정" | **해당 없음(D-76: 분류 삭제·이름 변경은 MVP 범위 외).** 삭제·이름 변경 API가 없는지만 확인(예: `DELETE /api/categories/{id}` → 404 또는 405) | 해당 없음(D-76) 확인: DELETE·PUT·PATCH `/api/categories/{id}` 모두 404 `NOT_FOUND`(경로 없음). 분류는 그대로 남음 | 해당 없음 (API 없음 확인) |  |
+| TC-F04-E04 | F-04-01, F-04-02, F-04-03 | API | — | 분류·태그 등록, 검색 | 빈 이름, 공백 이름, 101자 이름, 검색어 `' OR 1=1 --`, `%`, `_` | 빈·공백·101자: 4xx. 특수문자 검색: 문자 그대로 검색(전체 목록이 나오면 FAIL), 500 없음 | 이름: 빈값·공백·51자·name 누락 400, 정확히 50자 201(D-92에 따라 101자 → 51자로 경계 변경). 검색어 `%`·`\`·`' OR 1=1 --`·`%' OR '1'='1`·`[QA]` → 제목에 그 문자가 든 문서만(모두 0건), `_` → 제목에 `_`가 있는 17건만. 모두 200, 500 없음 | PASS |  |
+| TC-F04-E05 | F-04-01, F-04-02 | API | DOC-A 분류 "규정" | 없는 categoryId / tagId로 metadata PATCH | categoryId=999999, tagIds=[999999] | 4xx, 기존 분류·태그 유지 | 없는 categoryId → 404 `CATEGORY_NOT_FOUND`, 없는 tagId → 404 `TAG_NOT_FOUND`. 두 경우 모두 기존 분류·태그 유지(분류만 바뀌는 부분 반영 없음) | PASS |  |
+| TC-F04-E06 | F-04-01 | API | — | 없는 문서 metadata PATCH | documentId=999999 | 404 | 404 `DOCUMENT_NOT_FOUND` | PASS |  |
 
 ## F-05 질의 이력
 
@@ -89,7 +92,7 @@
 | TC-F05-03 | F-05-02 | API + 수동 | 이력 3건 이상 | 목록 → 상세 | — | 최신순. 상세의 답변·근거가 질의 당시 응답과 같음 | | | |
 | TC-F05-04 | F-05-02 | API | 문서 지정 질의 포함 | documentId별 이력 조회 | documentId=DOC-A | 해당 범위 질의만 | | | |
 | TC-F05-E01 | F-05-02 | API | — | 상세 조회 | id=999999 | 404 | | | |
-| TC-F05-E02 | F-05-02 | API | — | 목록 조회 | page=-1, page=abc, size=100000 | 400 또는 기본값 적용, size는 최대 100으로 제한(D-79b), 500 없음 | | | |
+| TC-F05-E02 | F-05-02 | API | — | 목록 조회 | page=-1, page=abc, size=100000 | 400 또는 기본값 적용, size는 최대 100으로 제한(D-79b), 500 없음 | 문서 목록 API(`GET /api/documents`)로 같은 규칙 확인: size=100000 → 100, page=-1·abc·size=0·x → 400. **이력 목록 API는 CODE-006 이후 재실행 필요** | 부분 PASS (이력 API 미구현) |  |
 
 ## 비기능·공통
 

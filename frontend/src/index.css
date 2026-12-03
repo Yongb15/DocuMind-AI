@@ -252,3 +252,160 @@ a {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.count {
+  margin-left: 4px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.inline-form .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.name-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.name-list li {
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.name-list li:last-child {
+  border-bottom: none;
+}
+
+.empty {
+  color: var(--color-muted);
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) minmax(120px, 1fr) minmax(120px, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .search-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search-form .input[type="search"] {
+    grid-column: 1 / -1;
+  }
+}
+
+.result-count {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+}
+
+.document-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.document-main {
+  min-width: 0;
+}
+
+.document-title {
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.document-title:hover {
+  text-decoration: underline;
+}
+
+.document-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.document-tags {
+  align-self: center;
+}
+
+.badge {
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.badge-ai {
+  color: var(--color-primary);
+  border-color: #b9c9f3;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.tag-options {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.tag-options legend {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.tag-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
