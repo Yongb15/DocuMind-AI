@@ -124,6 +124,13 @@
   - 화면에는 "테스트용(Mock) 결과" 배지가 보이게 한다.
 - 순서: CODE-005(F-03) → CODE-006(F-05) → CODE-007(F-02 요약) → CODE-008(샘플·README) → DEF-003 fix
 
+## [QA-008 결과 반영] (MAIN, 2026-12-03)
+- PR #10(F-03)은 QA 승인(dbb768d) 후 develop에 병합됐다. 작업 브랜치에 `git merge origin/develop`을 반영한다.
+- **DEF-004 (Low)**: EvidenceVerifier의 `\s`가 NBSP(U+00A0)·전각 공백(U+3000)을 지우지 않아 맞는 인용도 INVALID_EVIDENCE가 된다.
+  - 수정: `Pattern.UNICODE_CHARACTER_CLASS`를 쓰거나 `[\s 　]`로 처리한다.
+  - 단위 테스트에 NBSP·전각 공백 케이스를 추가한다.
+  - **CODE-005a(feature/f03-search-quality)에 포함**한다. 실제 모델 평가 전에 반드시 병합한다.
+
 ## [CODE-005a 설계 회신] (MAIN, 2026-12-03)
 - D-31a ④ 승인: 질문에 수량·날짜 의문사가 있으면, 동점 Chunk 중 숫자를 포함한 것을 우선한다. 점수와 점수 0 제외 규칙은 그대로다.
 - 필수 테스트를 보완한다.
