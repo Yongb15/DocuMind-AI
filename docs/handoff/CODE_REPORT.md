@@ -555,3 +555,53 @@
 - `./gradlew build` (2회: 98/99 → 테스트 데이터 기대값 수정 → 99/99), `npm run build`
 - `java -jar build/libs/documind-backend-0.0.1-SNAPSHOT.jar --server.port=18080` × 10 (시나리오별) + `curl`
 - jar(8080) + `npx vite` + headless Chrome으로 S-04 확인. 종료 후 8080·18080·5173·9222 포트가 비어 있음을 확인함
+
+---
+
+## [CODE-006] F-05 질의 이력 저장·조회 — 완료 (T-C05)
+
+- 작성일: 2026-12-03 / 브랜치: `feature/f05-query-history` (`feature/f03-document-qa` 위에 쌓은 스택 브랜치, PR #10 다음에 병합)
+- 관련 ID: F-05-01, F-05-02 / D-36, D-79b
+- 결과: `./gradlew build` 성공. 테스트 **105개 전부 통과** (신규 6개). `npm run build` 성공. MySQL과 브라우저에서 확인함.
+
+### 1. 구현 내용
+
+- 저장(F-05-01)은 CODE-005에서 이미 구현됨: 모든 질문에 Question 1개와 Answer 1개, 상태 4종 모두 저장(D-36).
+- `GET /api/questions?documentId=&page=0&size=20`
+  - 최신순(createdAt desc, id desc). size는 기본 20, 100을 넘으면 100으로 줄임. page<0이나 숫자가 아닌 값은 400 (`PageQuery`를 다시 씀)
+  - 항목: `{id, question, status, documentId, documentTitle, model, createdAt}`. 전체 문서 대상 질문은 documentId·documentTitle이 null. AI를 호출하지 않은 경우 model은 null
+  - 없는 documentId로 거르면 200과 빈 목록
+  - `QuestionRepository.findHistory`: 답변과 문서를 **join fetch**로 함께 읽어 질문마다 추가 조회가 생기지 않게 함. count 쿼리는 따로 둠
+- `GET /api/questions/{id}`: CODE-005의 `QuestionAnswerResponse`와 **같은 형식**. VERIFIED가 아니면 answerText와 근거를 숨기고 안내 문구를 냄. 없으면 404 `QUESTION_NOT_FOUND`. 읽기 전용 트랜잭션 안에서 근거·조각·문서를 읽음
+- 근거 문서가 없는 경우(문서 삭제는 선택 기능이라 지금은 생기지 않음): `EvidenceResponse`가 chunk나 document가 null이어도 NPE 없이 null 필드를 돌려주고, 화면은 "삭제된 문서"로 표시함(CODE-005에서 미리 반영)
+- 프론트 (S-05)
+  - `HistoryPage`: 문서 필터 select(전체 질문 / 문서별), 상태 배지, 범위(문서명 또는 "전체 문서"), 시각, Mock 표시, 페이지 이동(`Pagination` 컴포넌트를 새로 만듦). 필터와 페이지는 URL에 둠
+  - `HistoryDetailPage`(`/history/:id`, 새 라우트): 질문 범위와 함께 S-04와 같은 `AnswerCard`(배지·근거 카드)를 보여 줌. **[다시 질문]** 버튼은 `/qna?question=…&documentId=…`로 S-04에 질문과 범위를 넘김
+
+### 2. 테스트 (`QuestionHistoryTest`, 신규 6개)
+
+- 준비: Mock 시나리오로 상태 4종(VERIFIED, NO_EVIDENCE, INVALID_EVIDENCE, AI_ERROR)을 1건씩 실제 서비스로 만듦
+- 목록: 최신순, 4종 모두 저장됨, 전체 범위 질문은 documentId null, AI 미호출은 model null
+- 필터와 페이지: 문서 필터, 없는 문서면 빈 목록, size=3&page=1
+- size 100 제한, page=-1·abc는 400
+- 상세: VERIFIED는 당시 답변과 근거(문서명·문단·인용문)를 그대로 보여 줌
+- 상세: INVALID·NO_EVIDENCE·AI_ERROR는 안내 문구만 보여 주고, aiGenerated 값도 맞음
+- 상세: 없는 id면 404 `QUESTION_NOT_FOUND`
+
+### 3. 실측 확인
+
+- MySQL `GET /api/questions?size=3` → totalElements 11, 최신 3건(id 11·10·9: VERIFIED·VERIFIED·AI_ERROR)
+- 브라우저
+  - `/history`: 11건 목록, 상태 배지 색·글자, "연차지침" 범위, Mock 표시
+  - `/history/1`: [근거 확인됨][AI 생성][테스트용(Mock) 결과], 근거 카드
+  - [다시 질문] → `/qna?question=연차는 며칠인가요?&documentId=2`. 범위와 질문이 미리 채워짐
+  - 콘솔 오류 0건
+- 서버(jar·vite·chrome)는 종료함. 8080·5173·9222 포트가 비어 있음
+
+### 4. QA 확인 사항
+
+- TC-F05-01·02, E01·E02. E02는 page=-1·abc는 400, size=100000은 100으로 제한
+
+### 5. 실행한 명령어
+
+- `./gradlew build` (105/105), `npm run build`, `./gradlew bootJar` + `java -jar`(8080), `npx vite`, headless Chrome
