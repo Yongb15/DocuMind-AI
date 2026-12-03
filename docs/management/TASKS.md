@@ -44,7 +44,7 @@ DocuMind AI
 | T-C01 | 백엔드·프론트 골격, DB 연결, 공통 예외, MockAiProvider | 3.1 | 12/2 | 완료(PR #2 QA 승인·병합, DEF-001·002 Closed) | — |
 | T-C02 | F-01 업로드·추출(Factory Method)·분할·저장 | 3.2 | 12/2 | 완료(PR #3 QA 승인·병합, NFR-02 TXT 5MB 1.48s / PDF 4.7MB 0.92s 실측) | T-C01 |
 | T-C03 | F-04 분류·태그·문서 검색 | 3.3 | 12/3 | 완료(PR #5 QA 승인·병합, API 49건 PASS). 요약 키워드 검색 TC-F04-05는 CODE-007 후 재실행 | T-C02 |
-| T-C04 | F-03 검색(Strategy)·프롬프트·EvidenceVerifier·Q&A | 3.4 | 12/2~ | 진행(CODE-005) | T-C02 |
+| T-C04 | F-03 검색(Strategy)·프롬프트·EvidenceVerifier·Q&A | 3.4 | 12/3 | PR #10, QA-008 판정 대기. 검색 품질 개선은 CODE-005a | T-C02 |
 | T-C05 | F-05 질의 이력 | 3.5 | 12/6 | 대기 | T-C04 |
 | T-C06 | F-02 요약·키워드(+키워드 원문 대조) | 4.1 | 12/6 | 대기 | T-C02 |
 | T-C07 | 프론트 화면 6개 | 3.x | 12/5~6 | 대기 | API별 |

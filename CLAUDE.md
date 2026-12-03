@@ -99,3 +99,13 @@
   - 실행(8080, MySQL `documind`): `./gradlew bootRun` — `backend/application-local.yml` 필요(커밋 금지)
 - Frontend (`frontend/`): `npm install` → `npm run dev`(5173, `/api`는 8080으로 proxy) / `npm run build`
 - 다이어그램 재렌더링: MAIN 담당(PlantUML 1.2024.7, `-Playout=smetana`)
+
+## 9-1. 세션별 실행 포트 (D-96, 2026-12-03 포트 충돌 사고 후 도입)
+| 세션 | Backend | Frontend(Vite) | 비고 |
+|---|---|---|---|
+| QA | 8080 | 5173 | 검증·평가 전용. 기본 proxy 설정 그대로 |
+| CODE | 18080 | 15173 | `--server.port=18080`, Vite proxy 대상을 18080으로 |
+| MAIN | (실행 안 함) | — | 필요하면 28080 / 25173 |
+- 서버를 띄우기 전에 그 포트가 비어 있는지 확인한다. 남의 포트에서 실행 중인 서버는 종료하지 않고, 소유 세션에 알린다.
+- MySQL `documind`는 공유 DB다. 테스트 데이터에는 `[QA]`/`[CODE]` 접두사를 붙이고, 남의 데이터는 수정하거나 삭제하지 않는다.
+- 검증 증거에는 실행한 서버의 브랜치·커밋·포트를 함께 기록한다.
