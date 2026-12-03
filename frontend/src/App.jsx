@@ -4,6 +4,7 @@ import CatalogPage from "./pages/CatalogPage.jsx";
 import DocumentDetailPage from "./pages/DocumentDetailPage.jsx";
 import DocumentListPage from "./pages/DocumentListPage.jsx";
 import DocumentUploadPage from "./pages/DocumentUploadPage.jsx";
+import HistoryDetailPage from "./pages/HistoryDetailPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import QnaPage from "./pages/QnaPage.jsx";
@@ -18,6 +19,7 @@ function App() {
         <Route path="documents/:id" element={<DocumentDetailPage />} />
         <Route path="qna" element={<QnaPage />} />
         <Route path="history" element={<HistoryPage />} />
+        <Route path="history/:id" element={<HistoryDetailPage />} />
         <Route path="catalog" element={<CatalogPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

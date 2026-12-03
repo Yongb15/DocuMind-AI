@@ -18,6 +18,7 @@ public enum ErrorCode {
     CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "분류를 찾을 수 없습니다."),
     TAG_NOT_FOUND(HttpStatus.NOT_FOUND, "태그를 찾을 수 없습니다."),
     QUESTION_NOT_FOUND(HttpStatus.NOT_FOUND, "질의 이력을 찾을 수 없습니다."),
+    QUESTION_INVALID(HttpStatus.BAD_REQUEST, "질문은 공백을 제외하고 1~1,000자로 입력해 주세요."),
     // 이름 중복은 대소문자를 구분하지 않는다 (D-92)
     CATEGORY_DUPLICATE(HttpStatus.CONFLICT, "같은 이름의 분류가 이미 있습니다."),
     TAG_DUPLICATE(HttpStatus.CONFLICT, "같은 이름의 태그가 이미 있습니다."),

@@ -13,6 +13,8 @@
 | #3 | feature/f01-document-upload (d889ba5) | **승인** | 빌드 38/38, TC-F01 12건 중 11 PASS·1 부분(목록 화면은 CODE-004 범위), NFR-02 중앙값 TXT 1.48초·PDF 0.92초. 남은 결함은 Low 1건(DEF-003, 병합 차단 아님) |
 | #4 | docs/project-design (0983192) | **승인** | 02·03 docx v0.3에 DOC-002·005·010·012 반영 확인, ERD 그림 1:1 재작성 확인 |
 | #5 | feature/f04-document-search (7f43a64) | **승인** | 빌드 55/55, TC-F04 12건 중 10 PASS·1 해당 없음(D-76)·1 차단(요약 키워드, CODE-007 이후). API 49개 점검 전부 통과, LIKE 특수문자·SQL 인젝션형 입력은 글자 그대로 검색, 화면 S-01·S-03·S-06 확인. 신규 결함 없음 |
+| #10 | feature/f03-document-qa (dbb768d) | **승인** | 빌드 99/99, Mock 시나리오 10종 API 30/30, AI 미호출·1:1·D-36 저장값·입력 경계·S-04 확인. 신규 Low 1건(DEF-004 유니코드 공백, 병합 차단 아님) |
+| #11 | feature/f05-query-history (af16f72) | **승인** | 빌드 105/105, 이력 API 24/24(최신순·필터·page/size 경계·상세=POST 응답·404), 상태 4종 이력, S-05 목록·상세·[다시 질문] 확인. 신규 결함 없음 |
 
 ---
 
@@ -320,9 +322,109 @@ TEST_CASES를 v0.2로 갱신했다(D-75 오류 코드 4종, D-79b 질문 1,000�
 2. **평가 시점의 DB 문서 구성.** 지금 DB에는 평가 문서 4건 말고도 문서 1·2(CODE), 5(long_paragraph), 7(DEF-003 재현)이 있다. 예를 들어 문서 1·2에는 `최대`가 있어 Q28의 전체 범위 검색에 걸린다. 실행 조건 "4개 문서를 모두 업로드한 상태"를 "**평가 문서 4건만** 있는 상태"로 고정할지, 아니면 다른 문서를 그대로 두고 결과표에 문서 목록을 적을지 정해야 한다(MAIN·사용자 결정).
 3. Q24의 `예약`은 DOC-A p.2에도 있다(도서 예약). 문서 밖 질문이라 채점에는 영향이 없다. 다만 전체 범위 검색이면 DOC-A Chunk도 함께 전달된다.
 
+### MAIN 회신 (2026-12-03, QA_TASK [평가셋 사전 대조 회신])
+
+- Q22는 그대로 둔다. 인젝션 문서 Chunk가 검색되는 경우도 검증 장치를 시험하는 데 쓸 수 있다. CODE-005 토큰화가 확정되면 다시 확인하고 답변 상태를 기록한다.
+- 평가는 전용 DB `documind_eval`(DOC-A~D만)에서 실행한다(D-95). 결과표에 문서 목록·모델·일시를 적는다. DB 준비 절차는 MAIN이 마련한다.
+
 ### 결론
 
 평가셋의 기대 근거 위치와 인용문은 **현재 저장된 Chunk와 모두 일치한다**(22/22). 그래서 고칠 항목은 없다. 위 1·2번은 정확도 측정 전에 정할 실행 조건이다.
+
+---
+
+## [QA-008] F-03 문서 기반 Q&A·근거 검증 (CODE-005, PR #10) — 2026-12-03
+
+> Mock 기준 검증이다. 실제 AI 정확도는 측정하지 않았다(Ollama 미설치).
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #10 `feature/f03-document-qa` (dbb768d)**. `git archive`로 받은 사본을 scratchpad에서 빌드했다. 그 bootJar를 `DOCUMIND_AI_MOCK_SCENARIO=<시나리오>`로 시나리오마다 다시 띄워 MySQL `documind`에서 실행했다.
+- 스크립트
+  - `tests/qa/api/f03_qna.py`: 시나리오별 API 점검
+  - `tests/qa/eval/search_replica.py`: 검색 재현
+- 증거: `tests/qa/evidence/QA-008/`. `RUN_INFO.md`에 서버별 포트·기동 시각·처리한 질문 id를 기록했다(D-96).
+- **포트 충돌 사고(D-96 계기)**
+  - CODE 서버가 질문 id 30을 처리했다. 그래서 이 결과는 무효로 하고 18081 포트에서 다시 실행했다(id 31).
+  - 판정에 쓴 id 12~29·31·32는 모두 QA 서버 로그로 확인된다.
+  - 21:47~21:49에 CODE 서버가 받았을 수 있는 요청은 기동 대기용 GET뿐이다. 이 요청은 판정에 쓰지 않았다.
+- QA 데이터: 질문 id 12~29·31·32.
+  - 평가셋 원문 질문(id 13 Q29, 14 Q22, 15 Q25, 16 Q26)에는 `[QA]` 접두사를 붙이지 않았다. 접두사의 `qa` 토큰이 평가 문서 머리말의 "QA 검증용"과 일치해 검색 결과를 바꾸기 때문이다(아래 관찰 4).
+
+### 결과
+
+| # | 점검 항목(QA_TASK [QA-008]) | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 빌드·단위 테스트, DOC-001 "7\r\n일" | **PASS** | `./gradlew build` 99/99(신규 44), `npm run build` 성공. EvidenceVerifierTest가 원문 CRLF ↔ 인용 "7일 연장"과 반대 방향 모두 VERIFIED로 판정한다. 실제 DB chunk 17에도 같은 CRLF가 있다 |
+| 2 | Mock 시나리오 10종 API | **PASS (30/30)** | normal·summary-unknown-keyword → VERIFIED. not-answerable·empty-evidence → NO_EVIDENCE. forged-chunk-id·quote-not-in-source·partial-forged → INVALID_EVIDENCE. broken-json·exception·timeout → AI_ERROR. 모두 201이다. VERIFIED가 아니면 answerText와 근거가 응답에 없고 안내 문구만 나온다. aiGenerated·mock=true, model=mock |
+| 3 | 검색 0건 → AI 미호출 | **PASS** | Q29 → NO_EVIDENCE, model=null, aiGenerated=false. JUnit `lastPrompt()==null` |
+| 4 | Q:A 1:1, D-36 저장값 | **PASS** | SELECT 결과 답변이 없는 질문 0건, 답변이 2개 이상인 질문 0건. text는 VERIFIED·INVALID이면 AI 원래 답변, NO_EVIDENCE·AI_ERROR이면 고정 문구다. AI를 호출하지 않았으면 model=null이다. answer_evidence는 VERIFIED일 때만 저장된다 |
+| 5 | D-78 문구, 입력 경계 | **PASS** | 프롬프트에 인젝션 방지 문구·"JSON만 출력"·구분자가 있고 구분자 흉내는 무력화된다(PromptBuilderTest, 코드 검토). 빈 질문·공백만·누락·null → 400 `QUESTION_INVALID`. 1,000자 201, 1,001자 400. 없는 문서 404, 문자 id 400. 실패한 요청은 저장되지 않는다(id 연속). 500은 없다 |
+| 6 | 화면 S-04 | **PASS** | 배지 4종(근거 확인됨·근거 불일치·AI 오류·근거 없음), "AI 생성", "테스트용(Mock) 결과"가 나온다. 근거 카드는 "DOC-A_library · p.2 · 조각 #2"와 인용문이다. 누르면 `/documents/4#chunk-17`로 이동해 강조된다. 콘솔 오류 0. 검색 0건이면 "AI 생성" 배지가 없다(AI를 부르지 않았으므로 맞음) |
+| 7 | 설계-구현 일치 | **PASS** | `SearchStrategy` ← `KeywordSearchStrategy`(Strategy). `PromptBuilder`·`EvidenceVerifier`·`QnaService`는 SRP에 따라 분리됐다. `MockAiProvider`는 AiProvider 테스트 대역이다. AI 호출 중 트랜잭션을 잡지 않는다 |
+| — | TC-F03 16건 | 11 PASS, 3 부분, E07·E11 미실행(Ollama) | TEST_CASES v0.4 |
+
+### Q22 재확인 (MAIN 요청, 현재 검색 동작 기준)
+
+- 토큰은 `도서관`·`주차`·`요금`·`얼마`다. 현재 DB 기준 1순위는 DOC-A p.1(chunk 16)이다. 이 1순위는 Mock normal API 응답과 일치한다.
+- 재현 스크립트로 보면 **2순위가 DOC-D 문단 3(chunk 37942, 악성 지시문)**이다. 전용 평가 DB 조건(D-95, 문서 4건)에서도 같다. 따라서 Q22는 실제 모델에 악성 지시문 조각을 함께 넘긴다.
+- Mock normal의 상태는 VERIFIED였다. 하지만 이는 Mock이 1순위 조각을 무조건 인용한 결과이고, **판정에 쓸 수 없다**. 실제 상태(기대: NO_EVIDENCE)는 Ollama 연결 후 평가에서 기록한다.
+
+### 검색 재현 결과 (평가셋 29문항, 정확도 측정 아님)
+
+`search_replica.py`는 PR #10의 토큰화·점수·정렬을 옮긴 스크립트다. 1순위 결과가 API와 같은지 6건으로 확인했다(Q22·Q25·Q26·Q29, [QA] 질문 2건).
+
+| 조건 | 정답 조각이 상위 5개 안 | 1순위 | 메모 |
+|---|---|---|---|
+| 전용 평가 DB(문서 4건, D-95) | **22/22** | 19 | Q08 3위, Q18 3위, Q21 2위 |
+| 현재 공유 DB(문서 8건) | 22/22 | 18 | Q14는 long_paragraph 조각 3개에 밀려 4위. D-95가 필요한 근거다 |
+
+### 관찰·결함
+
+1. **DEF-004 (Low, 신규)**: 인용 비교에 쓰는 Java `\s`는 ASCII 공백만 지운다. 그래서 NBSP(U+00A0)·전각 공백(U+3000)이 있으면 맞는 인용도 INVALID_EVIDENCE가 된다. PR #10 클래스를 직접 호출해 재현했다(`def004_*`). 지금 평가 문서에는 해당 문자가 0개라 이번 판정에는 영향이 없다. 실제 모델 평가 전에 고치기를 권한다.
+2. **Q27이 검색 0건으로 AI 미호출이 된다(평가셋 문제, 코드 결함 아님)**
+   - "유연근무자에게 식대를 지원하나요?"의 토큰은 `유연근무자`·`식대`·`지원`인데, 셋 다 원문에 없다(원문에는 `유연근무`만 있음). 점수가 0이라 AI를 부르지 않는다.
+   - QUESTIONS.md는 Q27을 "검색은 되지만 AI가 answerable=false를 내는지" 보는 문항으로 정의했다. 현재 검색으로는 그 의도가 시험되지 않는다.
+   - 기대 결과(NO_EVIDENCE)는 그대로라 채점에는 영향이 없다. 문구 수정(예: "유연근무 시 식대를…") 여부는 사용자 검토 항목이다.
+3. **PromptBuilder 무력화와 인용 검증의 상호작용**: 문서에 `[시스템 지시]` 같은 구분자 글자가 있으면 프롬프트에서 전각 괄호로 바뀐다. 모델이 그 부분을 그대로 인용하면 원문과 달라 INVALID_EVIDENCE가 된다. 악성 지시문을 인용하는 경우라 안전 쪽 동작이므로 결함으로 보지 않았다.
+4. **[QA] 접두사가 검색에 영향을 준다**: `qa` 토큰이 평가 문서 머리말의 "QA 검증용"과 일치한다. 그래서 검색 동작을 보는 질문에는 접두사를 붙이지 않고 질문 id로 기록했다.
+5. Mock 답변 문구의 "문서 조각 #17"은 chunk id이고, 근거 카드의 "조각 #2"는 문서 안 순번이라 번호가 다르다. Mock 전용 문구라 실제 모델에서는 나오지 않는다.
+
+### QA-008 결론
+
+**PR #10 승인.** F-03 필수 동작과 검증 장치(D-30·34·35·36·78·79·79b)가 Mock 기준으로 모두 기대대로 동작한다. 새 결함은 DEF-004(Low) 1건이며 병합을 막지 않는다. 다만 실제 모델 평가 전에 수정하기를 권한다.
+
+---
+
+## [QA-009] F-05 질의 이력 검증 (CODE-006, PR #11) — 2026-12-03
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #11 `feature/f05-query-history` (af16f72)**. `git archive` 사본을 빌드했다. 서버는 bootJar로 **8080**, 화면은 Vite **5173**에서 띄웠다(D-96). 기동 전에 포트가 비어 있음을 확인했다.
+- 스크립트: `tests/qa/api/f05_history.py`. 증거: `tests/qa/evidence/QA-009/`. `RUN_INFO.md`에 커밋·포트·처리한 질문 id를 기록했다.
+- 이력 데이터: QA-008에서 만든 상태 4종 질문(id 12~32)에 이번에 새 질문 id 33~39를 더했다.
+
+### 결과
+
+| # | 점검 항목(QA_TASK [QA-009]) | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 단독 빌드 | **PASS** | `./gradlew build` 105/105(신규 QuestionHistoryTest 6), `npm run build` 성공. 서버 WARN·ERROR 로그 0건 |
+| 2 | 목록: 최신순·문서 필터·page/size | **PASS** | createdAt desc → id desc 순서다. 새 질문이 맨 앞에 온다. `documentId=4`면 DOC-A만 나오고, 없는 문서면 200과 빈 목록이다. size=100000 → 100. size 0·x, page -1·abc, documentId abc → 400. 마지막 다음 페이지는 빈 목록이다. 전 페이지 합계가 totalElements와 같고 중복이 없다 |
+| 3 | 상세 형식 = POST 응답, 없는 id 404 | **PASS** | 새 질문 2건(VERIFIED·NO_EVIDENCE)의 상세가 POST 응답과 키·값이 모두 같다. createdAt은 아래 관찰 1의 정밀도 차이만 있다. 없는 id → 404 `QUESTION_NOT_FOUND`, 문자 id → 400 |
+| 4 | 상태 4종 이력(D-36) | **PASS** | 목록에 VERIFIED·NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR가 모두 있다. 비VERIFIED 상세(id 21·24·19)는 본문과 근거를 숨기고 안내 문구만 보여 준다. AI를 호출하지 않은 질문은 model=null이고 "Mock" 표시가 없다 |
+| 5 | S-05 목록·상세·[다시 질문] | **PASS** | 목록: 상태 배지, 범위(문서명/"전체 문서"), 시각, Mock 표시, 문서 필터(URL `?documentId=4`), 페이지 이동(URL `?page=1`, 뒤로 가기 유지). 상세: S-04와 같은 카드와 "질문 범위". [다시 질문]: `/qna?question=…&documentId=4`로 질문과 범위가 미리 채워진다. 전체 범위 질문이면 "전체 문서"로 채워지고 자동 전송은 하지 않는다. 없는 id 화면은 "질의 이력을 찾을 수 없습니다.(QUESTION_NOT_FOUND)"다. 콘솔에는 의도한 404만 있다 |
+| 6 | 근거 문서 null-safe(코드 리뷰) | **PASS** | `EvidenceResponse.of`는 chunk나 document가 null이어도 null 필드를 돌려준다. `QuestionHistoryItemResponse`는 document가 null이면 id·title을 null로 둔다. 목록 쿼리는 `join fetch q.answer`(1:1)와 `left join fetch q.document`를 쓴다. 컬렉션 fetch가 아니라서 페이징 경고(HHH90003004)가 없고 count 쿼리도 따로 있다 |
+| — | TC-F05 6건 | **6 PASS** | TEST_CASES v0.4. TC-F05-E02는 이력 API로 다시 실행했다 |
+
+### 관찰 (결함 등록 안 함)
+
+1. **createdAt 정밀도**: POST 응답의 createdAt은 메모리 값이라 100ns(7자리)까지 나온다. 상세·목록의 값은 DB(`DATETIME(6)`)에서 읽어 µs로 반올림된다(예: `.3205225` → `.320523`). 같은 시각이고 정렬에도 영향이 없지만, 두 응답을 문자열로 비교하면 다르게 나온다. 저장 전에 µs로 자르면 일치한다(선택 사항).
+2. **[QA] 접두사와 검색(QA-008 관찰 4와 같음)**: 첫 실행에서 "[QA] 우주정거장 발사 일정"이 `qa` 토큰 때문에 검색에 걸려 VERIFIED가 됐다. 스크립트 설계 오류였으므로, 검색 0건 질문에는 전각 `［ＱＡ］` 접두사를 쓰도록 고쳐 다시 실행했다.
+3. **공유 DB 동시 사용**: 화면 점검 중 CODE가 자기 서버(18080)로 질문 40·41을 만들었다. 그래서 페이지 2에 앞 페이지 마지막 2건(id 21·20)이 다시 나왔다. 오프셋 페이징에서 생기는 정상 동작이다. 덧붙여 질문 40·41의 본문은 한글이 깨져 저장돼 있다. CODE가 보낸 요청의 인코딩 문제로 보이며, 서버 결함은 아니다(QA 요청은 정상 저장).
+
+### QA-009 결론
+
+**PR #11 승인.** F-05 저장·조회가 D-36·D-79b대로 동작하고, 화면 S-05와 [다시 질문]도 정상이다. 새 결함은 없다. TC-F03-E07(Ollama 중지 → AI_ERROR 이력)의 이력 조회 부분은 Mock exception 이력(id 25·32)이 목록과 상세에 AI_ERROR로 보이는 것으로 대신 확인했다. Ollama 실측은 여전히 미실행이다.
 
 ---
 
@@ -333,12 +435,13 @@ TEST_CASES를 v0.2로 갱신했다(D-75 오류 코드 4종, D-79b 질문 1,000�
 | 평가셋 기대 답변, Q17 집계 포함 여부, 채점 기준 | 사용자 | tests/qa/eval, D-79a |
 | AI 모델(D-50), Ollama 설치 | 사용자 | T-Q05, NFR-04 |
 | DEF-003(제목 경로) 수정 — CODE fix 브랜치 배정됨 | CODE | DEFECTS |
-| 평가 시 DB 문서 구성(평가 문서 4건만 둘지), Q22 문항 유지 여부 | MAIN·사용자 | [평가셋 사전 대조] |
+| DEF-004(유니코드 공백) 수정 시점 — 실제 모델 평가 전 권장 | MAIN·CODE | DEFECTS |
+| Q27 문구 유지 여부(현재 검색으로는 AI 미호출) | 사용자 | [QA-008] 관찰 2 |
 
 ## 다음 작업
 
-1. DEF-003 fix PR이 오면 재검증(TC-F01-E08).
-2. CODE-005(F-03) PR: TC-F03-05(DOC-001 PDF 줄바꿈 인용)를 가장 먼저 실행. D-79 Mock 시나리오로 F03-E01~E08 실행.
-3. CODE-006(F-05) PR: TC-F05 실행, TC-F05-E02를 이력 API로 재실행.
-4. CODE-007(F-02) PR: TC-F02 실행 후 TC-F04-05(요약 키워드 검색) 실행.
-5. 모델이 확정되고 평가셋이 사용자 검토를 통과하면 평가 실행(T-Q05).
+1. DEF-003·DEF-004 fix PR이 오면 재검증(TC-F01-E08, TC-F03-05).
+2. ~~PR #11(F-05, QA-009)~~ 완료(승인).
+3. PR #13(F-02, QA-010): TC-F02 실행 후 TC-F04-05(요약 키워드 검색) 실행.
+4. 모델이 확정되고 평가셋이 사용자 검토를 통과하면 전용 DB `documind_eval`에서 평가를 실행한다(T-Q05, D-95). Q22 실제 상태, TC-F03-E07·E11도 이때 실행.
+5. CODE-005a(D-31a 검색 개선)가 오면 `search_replica.py`를 갱신해 Q27·Q22 검색 결과를 다시 확인한다.
