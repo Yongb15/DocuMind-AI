@@ -119,6 +119,12 @@
   7. Q22(인젝션 문서 검색 여부)를 다시 확인한다.
 - 병합 순서: #13 → #17. #16은 독립이다.
 
+## [QA-013] DEF-003 수정 재검증 — PR #20 (`fix/document-title-filename`, develop 기준)
+- DEF-003 재현 파일명으로 확인한다: `../../evil`, `a\c.txt`, 확장자만 있는 이름, 공백만 있는 이름(→ "제목 없음").
+- tagIds가 빠졌을 때와 null 요소가 있을 때 한국어 메시지가 나오는지 확인한다.
+- 단독 빌드를 실행한다. 통과하면 DEF-003을 Closed로 바꾼다.
+- 함께 할 것: CODE가 요청한 질문 40·41 본문의 DB 원본 HEX 조회(SELECT HEX(text) …)를 질문 1과 비교해 QA_REPORT에 적는다.
+
 ## [QA-008] F-03 문서 기반 Q&A·근거 검증 — CODE-005 PR이 올라오면 착수 (AI는 Mock 기준)
 - 지금 할 일(PR 전): `tests/qa/eval/`의 기대 근거 위치를 실제 Chunk와 대조한다(SELECT만). 대상 문서는 DOC-A(id 4), DOC-C(3), DOC-B(20), DOC-D(21)다.
 - PR 검증 항목
