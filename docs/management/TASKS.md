@@ -41,8 +41,8 @@ DocuMind AI
 | ID | 작업 | WBS | 일정 | 상태 | 선행 |
 |---|---|---|---|---|---|
 | T-C00 | 개발 환경 점검 | 3.1 | 12/2 | 완료(CODE_REPORT CODE-000) | — |
-| T-C01 | 백엔드·프론트 골격, DB 연결, 공통 예외, MockAiProvider | 3.1 | 12/2 | 완료(CODE-002, QA-004 검증 대기) | — |
-| T-C02 | F-01 업로드·추출(Factory Method)·분할·저장 | 3.2 | 12/2 | PR #3, QA 판정 대기 | T-C01 |
+| T-C01 | 백엔드·프론트 골격, DB 연결, 공통 예외, MockAiProvider | 3.1 | 12/2 | 완료(PR #2 QA 승인·병합, DEF-001·002 Closed) | — |
+| T-C02 | F-01 업로드·추출(Factory Method)·분할·저장 | 3.2 | 12/2 | 완료(PR #3 QA 승인·병합, NFR-02 TXT 5MB 1.48s / PDF 4.7MB 0.92s 실측) | T-C01 |
 | T-C03 | F-04 분류·태그·문서 검색 | 3.3 | 12/2 | PR #5, QA 판정 대기 | T-C02 |
 | T-C04 | F-03 검색(Strategy)·프롬프트·EvidenceVerifier·Q&A | 3.4 | 12/2~ | 진행(CODE-005) | T-C02 |
 | T-C05 | F-05 질의 이력 | 3.5 | 12/6 | 대기 | T-C04 |
