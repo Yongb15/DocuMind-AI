@@ -8,7 +8,10 @@ import com.documind.domain.AnswerStatus;
 import com.documind.domain.Chunk;
 import com.documind.domain.Document;
 import com.documind.domain.Question;
+import com.documind.dto.PageQuery;
+import com.documind.dto.PageResponse;
 import com.documind.dto.QuestionAnswerResponse;
+import com.documind.dto.QuestionHistoryItemResponse;
 import com.documind.exception.DocuMindException;
 import com.documind.exception.ErrorCode;
 import com.documind.repository.DocumentRepository;
@@ -18,13 +21,18 @@ import com.documind.search.SearchStrategy;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 질의응답 흐름 조정 (F-03): 검색 → 프롬프트 → AI 호출 → 근거 검증 → 이력 저장.
  * 각 단계는 SearchStrategy, PromptBuilder, AiProvider, EvidenceVerifier에 맡긴다 (04 SRP 개선).
  *
- * 메서드 전체를 트랜잭션으로 묶지 않는다. AI 호출(최대 60초) 동안 DB 연결을 잡고 있지 않도록
+ * 질의 이력 조회(F-05)도 같은 Question·Answer를 다루므로 여기서 함께 제공한다 (04 클래스 다이어그램 history()).
+ *
+ * ask()는 메서드 전체를 트랜잭션으로 묶지 않는다. AI 호출(최대 60초) 동안 DB 연결을 잡고 있지 않도록
  * 검색과 저장만 각자의 짧은 트랜잭션으로 처리한다.
  */
 @Service
@@ -90,6 +98,22 @@ public class QnaService {
         Answer answer = question.attachAnswer(answerTextOf(result), result.status(), aiProvider.modelName());
         result.evidences().forEach(evidence -> answer.addEvidence(evidence.chunk(), evidence.quote()));
         return save(question, result.reason());
+    }
+
+    /** F-05-02: 질의 이력 목록. 최신순, size 최대 100 (D-79b). 없는 documentId로 거르면 빈 목록이다. */
+    @Transactional(readOnly = true)
+    public PageResponse<QuestionHistoryItemResponse> history(Long documentId, PageQuery pageQuery) {
+        Sort latestFirst = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
+        Page<Question> page = questionRepository.findHistory(documentId, pageQuery.toPageRequest(latestFirst));
+        return PageResponse.of(page, page.getContent().stream().map(QuestionHistoryItemResponse::from).toList());
+    }
+
+    /** F-05-02: 당시 답변·근거를 질문 직후와 같은 형식으로 다시 보여 준다. */
+    @Transactional(readOnly = true)
+    public QuestionAnswerResponse getDetail(Long questionId) {
+        Question question = questionRepository.findById(questionId)
+                .orElseThrow(() -> new DocuMindException(ErrorCode.QUESTION_NOT_FOUND));
+        return QuestionAnswerResponse.from(question);
     }
 
     /** D-36 저장값: VERIFIED·INVALID_EVIDENCE는 AI 원래 답변(감사용), 나머지는 고정 안내 문구. */
