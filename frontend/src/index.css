@@ -528,3 +528,13 @@ a {
 .history-filter {
   grid-template-columns: minmax(200px, 360px);
 }
+
+.summary-panel .section-header h2 {
+  font-size: 1.1rem;
+}
+
+.tag-unverified {
+  color: var(--color-warning);
+  background: #fff4e6;
+  border: 1px dashed #ffc078;
+}
