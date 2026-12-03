@@ -1,6 +1,6 @@
 # 테스트 케이스 (QA-002, 산출물 ⑦ 원본)
 
-- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가 / v0.4(2026-12-03): F-03 16건 실행 결과 기입(QA-008, Mock 기준)
+- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가 / v0.4(2026-12-03): F-03 16건 실행 결과 기입(QA-008, Mock 기준), F-05 6건 기입(QA-009)
 - 기준: 02 요구사항정의서 v0.2(F-01-01~F-05-02, NFR-01~04), 03 시스템설계서 v0.2, DECISIONS v3(우선), QA_TASK [QA-002]
 - 계획·추적표·실행 방법: `TEST_PLAN.md`
 - "실제 결과"와 "판정"이 공란인 케이스는 **미실행**이다. 2026-12-02 QA-005에서 F-01 12건, NFR02-01, COM-05를 PR #3 기준으로, 2026-12-03 QA-007에서 F-04 12건(F05-E02 일부 포함)을 PR #5 기준으로 실행했다.
@@ -87,12 +87,12 @@
 
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-F05-01 | F-05-01 | API | Mock 정상 | 질문 → `GET /api/questions/{id}` | Q01 | 질문, 답변, 근거(chunk·quote), 상태 VERIFIED, 일시 저장 | | | |
-| TC-F05-02 | F-05-01 | API | TC-F03-E01·E03·E07 실행 | 이력 목록 조회 | — | NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR 질의도 모두 저장(D-36), 상태값 정확 | | | |
-| TC-F05-03 | F-05-02 | API + 수동 | 이력 3건 이상 | 목록 → 상세 | — | 최신순. 상세의 답변·근거가 질의 당시 응답과 같음 | | | |
-| TC-F05-04 | F-05-02 | API | 문서 지정 질의 포함 | documentId별 이력 조회 | documentId=DOC-A | 해당 범위 질의만 | | | |
-| TC-F05-E01 | F-05-02 | API | — | 상세 조회 | id=999999 | 404 | | | |
-| TC-F05-E02 | F-05-02 | API | — | 목록 조회 | page=-1, page=abc, size=100000 | 400 또는 기본값 적용, size는 최대 100으로 제한(D-79b), 500 없음 | 문서 목록 API(`GET /api/documents`)로 같은 규칙 확인: size=100000 → 100, page=-1·abc·size=0·x → 400. **이력 목록 API는 CODE-006 이후 재실행 필요** | 부분 PASS (이력 API 미구현) |  |
+| TC-F05-01 | F-05-01 | API | Mock 정상 | 질문 → `GET /api/questions/{id}` | Q01 | 질문, 답변, 근거(chunk·quote), 상태 VERIFIED, 일시 저장 | (QA-009, PR #11 af16f72, Mock normal, 8080) 입력을 바꿔 실행: [QA] 질문 + documentId=4 → 상세가 POST 응답과 같음(질문·답변·근거 chunk 17·quote·VERIFIED). createdAt은 POST 100ns / 상세 µs 정밀도 차이만 있음(관찰). Q01 원문 미실행 | PASS | |
+| TC-F05-02 | F-05-01 | API | TC-F03-E01·E03·E07 실행 | 이력 목록 조회 | — | NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR 질의도 모두 저장(D-36), 상태값 정확 | 전체 이력에서 VERIFIED·NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR 4종이 모두 조회됨. 상세(qid 21·24·19)는 상태값이 맞고 본문·근거를 숨긴 채 안내 문구만 표시. 전 페이지 합계 = totalElements, 중복 없음 | PASS | |
+| TC-F05-03 | F-05-02 | API + 수동 | 이력 3건 이상 | 목록 → 상세 | — | 최신순. 상세의 답변·근거가 질의 당시 응답과 같음 | API: createdAt desc, id desc. 새 질문이 맨 앞. S-05: 목록 → 상세(/history/38) 배지·근거 카드가 S-04와 같음. [다시 질문] → /qna?question=…&documentId=4로 질문·범위가 미리 채워짐(전체 범위 질문은 범위 "전체 문서"). 자동 전송은 없음 | PASS | |
+| TC-F05-04 | F-05-02 | API | 문서 지정 질의 포함 | documentId별 이력 조회 | documentId=DOC-A | 해당 범위 질의만 | documentId=4 → 모든 항목이 DOC-A(16건). 화면의 문서 필터 select가 URL(?documentId=4)과 같이 동작. 없는 documentId → 200 빈 목록 | PASS | |
+| TC-F05-E01 | F-05-02 | API | — | 상세 조회 | id=999999 | 404 | id=99999999 → 404 QUESTION_NOT_FOUND. 화면은 "질의 이력을 찾을 수 없습니다.(QUESTION_NOT_FOUND)". id=abc → 400 | PASS | |
+| TC-F05-E02 | F-05-02 | API | — | 목록 조회 | page=-1, page=abc, size=100000 | 400 또는 기본값 적용, size는 최대 100으로 제한(D-79b), 500 없음 | (QA-009 재실행) 이력 API: size=100000 → 100, size=0·x, page=-1·abc, documentId=abc → 400 INVALID_REQUEST. page=999999 → 200 빈 목록. 500 없음. (이전: 문서 목록 API로 같은 규칙 확인) | PASS |  |
 
 ## 비기능·공통
 
