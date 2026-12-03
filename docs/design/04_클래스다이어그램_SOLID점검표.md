@@ -4,6 +4,11 @@
 - 기준: 03 시스템설계서 v0.1(ERD·패키지)과 DECISIONS v2.
 - 범위: 핵심 클래스만 그렸다. DTO·예외·설정 클래스는 생략했다.
 - **구현 후 실제 코드와 대조해 갱신해야 한다**(설계-구현 일치 요건).
+- **v0.3(2026-12-03) 1차 대조**: develop에 병합된 F-01·F-04 코드와 맞췄다(CODE_REPORT P-2, P-4, D-3, E-2).
+  - 반영: `Summary.keywords : List<KeywordItem>`, `ChunkDraft`, `PromptMarkers`, `AiProviderException`, Repository 3개(Category·Tag·Summary), `DocumentSpecifications`, `SummaryKeywords`, `DocumentService.search()` 반환 타입
+  - 미구현 클래스는 `<<예정>>`으로 표시했다: QnaService, PromptBuilder, EvidenceVerifier, SearchStrategy 계열, SummaryService, OllamaAdapter, QuestionController
+  - `MockAiProvider.lastPrompt()`도 CODE-005에서 추가할 예정이다.
+  - 최종 대조는 T-M11(12/7)에서 한다.
 
 ## 1. 관계 유형 구분
 | 관계 | 표기 | 적용 예 | 판단 근거 |
