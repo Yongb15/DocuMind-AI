@@ -16,6 +16,7 @@ public class PromptBuilder {
     static final String JSON_ONLY = "응답은 아래 형식의 JSON 하나만 출력한다. 설명 문장, 마크다운, 코드 블록을 붙이지 않는다.";
     static final String QNA_SCHEMA =
             "{\"answerable\":true,\"answer\":\"…\",\"evidence\":[{\"chunkId\":12,\"quote\":\"원문 그대로\"}]}";
+    static final String SUMMARY_SCHEMA = "{\"summary\":\"…\",\"keywords\":[\"키워드1\",\"키워드2\"]}";
     static final String CHUNKS_START = "[문서 조각 시작]";
     static final String CHUNKS_END = "[문서 조각 끝]";
     static final String QUESTION_START = "[질문 시작]";
@@ -44,6 +45,24 @@ public class PromptBuilder {
         prompt.append(QUESTION_START).append('\n');
         prompt.append(neutralize(question)).append('\n');
         prompt.append(QUESTION_END).append('\n');
+        return prompt.toString();
+    }
+
+    /** F-02 요약·키워드 프롬프트. 응답 형식은 {"summary": "...", "keywords": ["..."]} (CODE-001 A-3). */
+    public String buildSummary(String documentText, int keywordCount) {
+        StringBuilder prompt = new StringBuilder();
+        prompt.append(PromptMarkers.TASK_SUMMARY).append('\n');
+        prompt.append("[시스템 지시]\n");
+        prompt.append("너는 기관 문서 요약 도우미다. 아래 문서 본문만 읽고 한국어로 요약한다.\n");
+        prompt.append("1. summary는 문서의 목적과 핵심 내용을 3~5문장으로 쓴다. 본문에 없는 내용을 지어내지 않는다.\n");
+        prompt.append("2. keywords는 핵심 키워드 ").append(keywordCount)
+                .append("개 이내로, 본문에 실제로 나오는 낱말을 그대로 쓴다.\n");
+        prompt.append("3. ").append(INJECTION_GUARD.replace("문서 조각", "문서 본문")).append('\n');
+        prompt.append("4. ").append(JSON_ONLY).append('\n');
+        prompt.append(SUMMARY_SCHEMA).append('\n');
+        prompt.append(PromptMarkers.TEXT_START).append('\n');
+        prompt.append(neutralize(documentText)).append('\n');
+        prompt.append(PromptMarkers.TEXT_END).append('\n');
         return prompt.toString();
     }
 
