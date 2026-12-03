@@ -31,6 +31,7 @@
 | DEF-002 | F-01-03 | Low | 작업 트리 `DomainMappingTest` "조각원문은_800자를_넘어도_잘리지않고_저장된다" | F-1 회귀 테스트가 H2에서 실행되어 수정 전 코드에서도 통과함. MySQL tinytext 결함을 잡지 못함 | Closed (D-89: MySQL 수동 확인 TC-COM-05로 대체) | 2026-12-02 |
 | DOC-015 | F-01-03 | Low | DECISIONS D-22, 03 docx 6절 | 800자 분할 시 자르는 위치 규칙(문장 끝→공백→강제)과 경계 공백 제거가 문서에 없음. 구현은 CODE 자체 결정 | Closed | 2026-12-02 |
 | DEF-003 | F-01-01, NFR-03 | Low | `DocumentService` 제목 결정(파일명 사용) | 업로드 파일명에 경로가 들어 있으면 경로 그대로 제목이 됨(`../../evil.txt` → 제목 `../../evil`) | Open | 2026-12-02 |
+| DEF-004 | F-03-03, D-35 | Low | `EvidenceVerifier.containsIgnoringWhitespace` (`\s+`) | Java `\s`는 ASCII 공백만 지움. 원문·인용문에 NBSP(U+00A0)·전각 공백(U+3000)이 있으면 맞는 인용도 INVALID_EVIDENCE | Open | 2026-12-03 |
 
 ---
 
@@ -225,6 +226,23 @@
 - 수정 제안: 제목을 만들 때 마지막 `/`·`\` 뒤의 이름만 쓴다. 단위 테스트 1개 추가.
 - 처리 내역:
   - 2026-12-02 Open (QA)
+
+---
+
+### DEF-004 인용문 비교가 유니코드 공백(NBSP·전각 공백)을 지우지 않음
+
+- 관련 요구 / 관련 TC: F-03-03, D-35("양쪽 모든 공백·줄바꿈 제거") / TC-F03-05
+- 심각도: Low (현재 평가 문서 4건의 Chunk에는 해당 문자가 0개다. 한글 문서와 PDF에는 전각 공백·NBSP가 흔해 실제 모델 평가나 다른 문서에서 정답을 INVALID_EVIDENCE로 떨어뜨릴 수 있다. 안전 쪽 오류(답을 숨김)라 병합 차단은 아님)
+- 위치: `backend/.../service/EvidenceVerifier.java` `WHITESPACE = Pattern.compile("\s+")`
+- 환경: PR #10 feature/f03-document-qa (dbb768d) 빌드 클래스, JDK 21
+- 재현 절차: `tests/qa/evidence/QA-008/def004_Check.java`가 PR #10의 `containsIgnoringWhitespace`를 리플렉션으로 그대로 호출함
+- 기대 결과: 4건 모두 true
+- 실제 결과: CRLF true / 원문 NBSP false / 원문 전각 공백 false / 인용문 NBSP false (`def004_output.txt`)
+- 원인: Java 정규식 `\s`는 `UNICODE_CHARACTER_CLASS` 없이는 `[ 	
+]`만 뜻함
+- 수정 제안: `Pattern.compile("\s+", Pattern.UNICODE_CHARACTER_CLASS)` 또는 `[\s\p{Z}]+`. EvidenceVerifierTest에 U+00A0·U+3000 케이스 추가
+- 처리 내역:
+  - 2026-12-03 Open (QA)
 
 ---
 
