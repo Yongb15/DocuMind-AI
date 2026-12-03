@@ -42,3 +42,6 @@ documind:
     model: ${DOCUMIND_AI_MODEL:}
     base-url: ${DOCUMIND_AI_BASE_URL:http://localhost:11434}
     timeout: 60s
+    # provider=mock일 때 응답 시나리오 (D-79): normal, not-answerable, forged-chunk-id, quote-not-in-source,
+    # partial-forged, empty-evidence, broken-json, exception, timeout, summary-unknown-keyword
+    mock-scenario: ${DOCUMIND_AI_MOCK_SCENARIO:normal}

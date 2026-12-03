@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class MockAiProviderTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final MockAiProvider mockAiProvider = new MockAiProvider(objectMapper);
+    private final MockAiProvider mockAiProvider = new MockAiProvider(objectMapper, MockScenario.NORMAL);
 
     @Test
     void generate_QNA프롬프트면_첫번째Chunk의_앞30자를_인용한다() throws Exception {
