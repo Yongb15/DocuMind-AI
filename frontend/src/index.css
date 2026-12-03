@@ -524,3 +524,7 @@ a {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.history-filter {
+  grid-template-columns: minmax(200px, 360px);
+}
