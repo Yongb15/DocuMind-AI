@@ -107,6 +107,23 @@
   - page size 상한
 - **완료 기준**: `./gradlew build`와 `npm run build`가 성공하고, REPORT에 실제 실행 결과를 적는다.
 
+## [QA 판정 반영] (MAIN, 2026-12-03)
+- PR #2·#3은 QA 승인 후 develop에 병합됐다. #4(MAIN 문서)와 #6(QA 자료)도 병합됐다. **작업 브랜치에 `git merge origin/develop`을 반영**한다. rebase와 force push는 금지다.
+- PR #5(F-04)는 QA-007 판정을 기다리고 있다.
+- **DEF-003 (Low)**: 업로드 파일명에 경로가 들어 있으면 제목에 그대로 남는다(예: `../../evil`).
+  - 할 일: 제목 기본값을 만들 때 경로 구분자(`/`, `\`) 뒤의 파일명만 쓰고, 확장자를 떼고, 앞뒤 공백을 제거한다.
+  - 제목이 비면 "제목 없음"으로 한다. 단위 테스트 1건을 추가한다.
+  - 브랜치: `fix/document-title-filename`(develop 기준). CODE-005 진행 중 틈이 날 때 처리한다.
+
+## [QA-007 결과 반영] (MAIN, 2026-12-03)
+- PR #5(F-04)는 QA 승인 후 develop에 병합됐다. 작업 브랜치에 `git merge origin/develop`을 반영한다.
+- 관찰(nit): `tagIds`가 빠졌을 때 오류 메시지가 Bean Validation 기본 문구("tagIds: 널이어서는 안됩니다")로 나온다.
+  - `@NotNull(message = "태그 목록(tagIds)을 보내 주세요.")`처럼 한국어로 명시한다.
+  - 다음 fix 브랜치(DEF-003)에서 함께 처리해도 된다.
+- **AI 연결(Ollama, CODE-009)은 사용자가 나중에 한다.** 그때까지 CODE-005·006·007·008은 Mock으로 완성한다.
+  - 화면에는 "테스트용(Mock) 결과" 배지가 보이게 한다.
+- 순서: CODE-005(F-03) → CODE-006(F-05) → CODE-007(F-02 요약) → CODE-008(샘플·README) → DEF-003 fix
+
 ## [CODE-005] F-03 문서 기반 Q&A (+근거 검증) — CODE-004 완료 후 착수
 - 브랜치: `feature/f03-document-qa`. develop에 f01·f04가 병합되지 않았다면 `feature/f04-document-search`에서 분기한다(스택 예외, GIT_CONVENTION 10-1).
 - 결정 사항: D-30·31(검색), D-33(JSON), D-34·35(판정·공백 제거), D-36(Answer 1:1, text 저장값), D-78(인젝션), D-79(Mock 시나리오), D-79b(질문 1,000자)
