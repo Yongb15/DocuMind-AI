@@ -39,7 +39,8 @@ public class SummaryService {
     static final int KEYWORD_COUNT = 5;
     static final int MAX_KEYWORDS = 10;
     static final String INVALID_RESPONSE_MESSAGE = "AI 요약 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.";
-    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    // 인용 대조(EvidenceVerifier)와 같은 기준: NBSP·전각 공백도 공백으로 본다 (DEF-004)
+    private static final Pattern WHITESPACE = EvidenceVerifier.WHITESPACE;
     private static final Logger log = LoggerFactory.getLogger(SummaryService.class);
 
     private final DocumentRepository documentRepository;

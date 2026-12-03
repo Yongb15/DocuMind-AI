@@ -135,6 +135,8 @@ class SummaryServiceTest {
         assertThat(SummaryService.appearsInText(text, "fire drill")).isTrue();
         assertThat(SummaryService.appearsInText(text, "환율")).isFalse();
         assertThat(SummaryService.appearsInText(text, "  ")).isFalse();
+        // DEF-004: NBSP·전각 공백도 무시
+        assertThat(SummaryService.appearsInText("출장 여비　정산", "출장여비 정산")).isTrue();
     }
 
     @Test
