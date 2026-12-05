@@ -102,7 +102,7 @@
 | D-89 | MySQL 컬럼 타입(LONGTEXT) 검증은 H2 회귀 테스트로 대체하지 않는다. QA가 실제 MySQL에서 `SHOW CREATE TABLE`로 수동 확인하고 TC로 기록한다. H2 테스트는 매핑 동작 확인용으로만 유지 | 제안 | DEF-002 |
 | D-90 | QA는 `./gradlew bootRun`으로 MySQL 프로필 서버를 실행할 수 있다. Spring이 `application-local.yml`을 자동으로 읽는 것은 허용하되, QA가 파일을 열거나 출력·복사하는 것은 금지. 확인용 SQL은 DB `documind` 조회(SELECT·SHOW)만 | 제안 | QA-004 미실행 항목 해소 |
 | D-91 | Document–Summary cascade(구성 관계)는 문서 삭제 기능(선택) 구현 시 함께 반영. 현재는 기록만 | 제안 | QA-004 관찰 |
-| D-79a | NFR-01 정확도 정의: QA `tests/qa/eval/SCORING.md` 2절 정의 채택(정답이 있는 문항 중 완전 정답 비율), 근거 표시율 목표 100%, 문서 밖 질문 거절률은 별도 보고 | 제안 | DOC-012. 평가셋 기대 답변·채점 기준은 **사용자 검토 필요** |
+| D-79a | NFR-01 정확도 정의: QA `tests/qa/eval/SCORING.md` 2절 정의 채택(정답이 있는 문항 중 완전 정답 비율), 근거 표시율 목표 100%, 문서 밖 질문 거절률은 별도 보고 | **확정** | DOC-012. 2026-12-05 사용자가 평가셋(QUESTIONS.md·SCORING.md)을 그대로 확정, **Q17 포함**(21문항, 20문항 값 병기), Q27 원안 유지 |
 | D-79b | 입력 상한: 질문 최대 1,000자(초과 400), 이력 목록 page size 기본 20·최대 100 | 제안 | DOC-013 |
 | D-79c | 클래스 다이어그램 정정: Category–Document는 단순 연관(분류는 문서의 속성 참조), Document ◇— Tag 집합 유지(문서가 삭제돼도 태그는 다른 문서와 공유되어 남음), SummaryService → AiProvider 연관, MockAiProvider는 Adapter가 아닌 Target의 테스트 대역, OCP 효과 서술 범위 정정(FileType·허용 확장자는 한 곳 수정) | 확정(MAIN 문서 수정) | DOC-003~006 |
 
