@@ -1,0 +1,5 @@
+2026-12-05T12:25:48.001+09:00 ERROR 25588 --- [documind] [nio-8080-exec-3] o.h.engine.jdbc.spi.SqlExceptionHelper   : Duplicate entry '40' for key 'summary.UK3ua7f7in1s6k3umvvu93wkr6a'
+2026-12-05T12:25:48.006+09:00  INFO 25588 --- [documind] [nio-8080-exec-3] com.documind.service.SummaryService      : 요약 동시 생성 감지 documentId=40, 먼저 저장된 요약을 덮어씁니
+2026-12-05T12:25:48.111+09:00 ERROR 25588 --- [documind] [nio-8080-exec-8] o.h.engine.jdbc.spi.SqlExceptionHelper   : Duplicate entry '41' for key 'summary.UK3ua7f7in1s6k3umvvu93wkr6a'
+2026-12-05T12:25:48.112+09:00  INFO 25588 --- [documind] [nio-8080-exec-8] com.documind.service.SummaryService      : 요약 동시 생성 감지 documentId=41, 먼저 저장된 요약을 덮어씁니
+... 감지 21건, Duplicate entry 21건, 처리되지 않은 오류 0건

@@ -18,6 +18,8 @@
 | #13 | feature/f02-ai-summary (389fdb9) | **승인** | 빌드 118/118, 요약 API 24/25(생성·재생성 덮어쓰기·키워드 원문 대조·실패 3종에서 기존 요약 유지·404), TC-F04-05 재실행 PASS, S-03·S-01 화면 확인. 신규 Low 2건(DEF-005 동시 생성 500, DOC-016 모델명·시각 표시 설계 누락). 둘 다 병합 차단 아님 |
 | #17 | feature/f03-search-quality (6c83797 → head 5c3604d, 앱 코드 diff 0) | **승인** | 빌드 125/125. "연차는 며칠인가요?" 15일 조항 1순위, 질문어만 있는 질문 NO_EVIDENCE(AI 미호출), API 1순위 31문항이 재현 v2와 전부 일치(32/32). 평가 문서 기준 상위5 22/22·1순위 19(이전과 같음, Q20 1→3·Q21 2→1). DEF-004 해소 → Closed |
 | #20 | fix/document-title-filename (83a09a6) | **승인** | 단독 빌드 100/100, develop 병합 트리 빌드 126/126(충돌 없음). 경로 파일명 5종은 마지막 이름만 제목, 확장자만·공백만은 "제목 없음", tagIds 누락·null·null 요소는 한국어 메시지 400. API 18/18. DEF-003 Closed |
+| #16 | feature/samples-readme (fbdfe27 → 최종 head b2e838b) | **승인** | 새 clone으로 README를 따라 함(JDK17 기본 빌드 127/127, npm 빌드, 설정 없을 때 오류 증상 일치). 샘플 5개 업로드·위치 표기·가상 문서 확인. b2e838b에서 DOC-017 질문 2개 교체·README nit 4건 반영 확인(앱 코드는 develop 병합분뿐, 브랜치 자체 변경은 SampleDocumentsTest만) → DOC-017 Closed. DEF-006(Medium)은 D-99·FIX-003에서 처리 |
+| #28 | fix/summary-concurrency-model (3aa66f6) | **승인** | 단독 빌드 122/122, develop 병합 트리 130/130. MySQL 동시 요약 생성 44건 모두 200·500 0건(실제 경합 21회를 재시도로 처리), 문서마다 summary 1행. 요약 패널 "모델: mock" 표시. DEF-005·DOC-016 Closed |
 
 ---
 
@@ -547,6 +549,80 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 
 ---
 
+## [QA-011] 샘플 문서·README 검증 (CODE-008, PR #16) — 2026-12-05
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #16 `feature/samples-readme` (fbdfe27)**. 새 PC라고 가정하고 GitHub에서 새로 clone한 사본으로 README '실행 방법'을 위에서부터 그대로 따라 했다. 기본 `JAVA_HOME`이 JDK 17인 상태였다.
+- 서버: clone의 bootJar **8080**(Mock normal), clone의 Vite `npm run dev` **5173**(D-96). 화면은 QA headless Chrome의 새 탭에서 봤다.
+- 스크립트: `tests/qa/api/f01_samples.py`. 증거: `tests/qa/evidence/QA-011/`. QA 데이터는 문서 34~39, 질문 76~83과 화면 질문 1건이다.
+
+### 결과
+
+| # | 점검 항목(QA_TASK [QA-011]) | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 샘플 5개 업로드·위치 표기 | **PASS** | API로 5개 모두 201. TXT는 문단 1~10·1~8·1~8, PDF는 1~3쪽·1~2쪽으로 samples/README 표와 같다. TXT는 쪽, PDF는 문단이 null이다. 화면 [문서 등록]으로 PDF 1개를 올려 "1쪽 · 조각 #1" 표기를 확인했다(S-03). 서버 로그 WARN/ERROR 0건 |
+| 2 | 가상 문서 여부 | **PASS** | 5개 원문(PDF는 src HTML)을 모두 읽었다. 기관은 가상("누리공공연구원", "새솔대학교")이고, 모든 문서에 "직접 작성한 가상 문서" 고지가 있다(TXT는 문단 2, PDF는 1쪽). 개인 이름·실제 연락처·실제 규정 인용은 없다(내선 번호는 가상). PDF 메타데이터는 Creator(브라우저 UA)·Producer(Skia)·Title뿐이다. 작성자 이름과 로컬 경로는 없다 |
+| 3 | README 질문 예시로 Mock 질의 | **부분** | 문서 지정 질문 7개는 모두 VERIFIED이다. Mock 1순위 인용이 README "원문 근거"와 같은 것은 5개다. **"(전체) 우주정거장 발사 일정은?"은 NO_EVIDENCE가 아니라 VERIFIED**다. 토큰 "일정"이 학사일정 PDF와 일치하기 때문이다(**DOC-017**). "남은 연차는 언제까지 이월해서…"는 제6조가 5위라 제7조를 인용한다(DOC-017). "화학물질이 피부에…"는 3쪽이 아닌 2쪽을 인용한다(**DEF-006**, 화면 S-04) |
+| 4 | README '실행 방법'을 새 PC처럼 따라 하기 | **PASS(문구 nit)** | 1절 준비물: JDK 17이 기본이어도 Gradle toolchain으로 빌드된다. 2절 DB 준비는 **미실행**(QA는 공유 DB에 SELECT만). `application-local.yml.example`이 있고 안내대로 비밀번호 자리 표시가 있다. 3절 실행: 백엔드 8080, 프런트 5173, proxy 200, 첫 화면은 문서 목록이다. 4절 Mock 기본값을 확인했다. 5절 빌드 127/127이고 `npm run build`가 성공했다. 6절 1행: 설정 없이 `bootRun` → `Access denied for user '${DB_USERNAME}'`로 증상이 맞다 |
+| 5 | SampleDocumentsTest | **PASS** | clone 빌드에서 2개 통과(TXT 3개 UTF-8 문단·가상 표기, PDF 2개 쪽별 한글 추출) |
+
+### README 문구 nit (결함 등록 안 함, CODE·MAIN 판단)
+
+1. 3절 코드 블록은 `cd backend` 다음 줄에 `cd frontend`가 이어진다. 한 터미널에서 그대로 치면 `cd frontend`가 실패한다. 5절 `cd backend && …` 다음의 `cd frontend && …`도 같다. "터미널 2개" 또는 `cd ../frontend`라고 적으면 된다.
+2. 4절의 시나리오 예시 `DOCUMIND_AI_MOCK_SCENARIO=partial-forged ./gradlew bootRun`은 bash 문법이다. Windows CMD·PowerShell 사용법이 없다(3절은 CMD를 따로 적었다).
+3. 6절 1행의 실제 오류 문구는 `Access denied for user '${DB_USERNAME}'`이다. 이 문구를 그대로 적으면 찾기 쉽다.
+4. README 맨 위의 "이 README는 MAIN이 만든 초안이다. '실행 방법' 절은 CODE가 구현 후 작성한다."는 이제 맞지 않는다(MAIN 소유 부분).
+
+### 관찰
+
+1. **DEF-006**(Medium)은 PR #16이 만든 문제가 아니다. 샘플 PDF로 드러났을 뿐이다. 평가 PDF(DOC-A·DOC-B)에도 낱말 중간 줄바꿈이 있다. 수정 방식은 MAIN이 정한다. 고치면 평가셋 상위 5위 재측정이 필요하다.
+2. 질의응답 화면의 문서 선택 목록에서 CODE 데이터 문서 2의 제목이 깨져 보인다("������ħ"). 업로드 때 파일명이 UTF-8이 아니었던 것으로 추정한다(문서 1 "연차지침"은 정상). QA는 남의 데이터를 수정하지 않으므로 CODE에 알린다.
+3. `api_samples_result.txt`의 "첫 Chunk 가상 문서 표기=False"(TXT)는 고지문이 문단 2에 있기 때문이다. 원문 확인으로 PASS 판정했다.
+
+### QA-011 결론
+
+**PR #16 조건부 승인.** 샘플·README·SampleDocumentsTest는 요건을 충족한다. samples/README의 시연 질문 2개(DOC-017)는 바꾸고 병합하기를 권장한다. 바꾼 뒤 QA는 문구 diff만 확인한다. DEF-006은 별도 수정 대상이다.
+
+
+### PR #16 최종 head 재확인 (b2e838b) — 2026-12-05
+
+- `git diff fbdfe27 b2e838b`: 문서 변경은 `README.md`·`samples/README.md`뿐이다. `backend/`·`frontend/` 변경 5개 파일은 develop 병합분(#20 등, 이미 승인)이다. 머지 베이스 대비 브랜치 자체 앱 변경은 `SampleDocumentsTest` 하나다.
+- DOC-017: "연차휴가 이월 기한은?"(재현에서 제6조 1순위), "우주정거장은 언제 발사하나요?"(샘플·평가 문서 모두 검색 0건)로 교체됐다. → **Closed**
+- README nit 4건 반영: 3절 "터미널 2개", 5절 `&& cd ..`, 4절 PowerShell·CMD 예시, 상단 "MAIN 초안" 문구 삭제, 6절 실제 오류 문구.
+- 6절의 새 문구를 직접 재현했다. ① 설정 없이 bootRun → `Access denied for user '${DB_USERNAME}'@'localhost'`(QA-011 앞 절) ② 백엔드 없이 Vite만 띄움 → proxy 502, 화면 "요청에 실패했습니다. (HTTP 502) (UNKNOWN_ERROR)"(`S-01_backend_down_502.png`). 화면에는 뒤에 코드가 붙지만 README의 문구로 찾을 수 있다.
+- **최종 판정: PR #16 승인(b2e838b).**
+
+---
+
+## [QA-015] FIX-002 요약 동시 생성·모델명 표시 검증 (PR #28) — 2026-12-05
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #28 `fix/summary-concurrency-model` (3aa66f6)**. 단독 사본과 develop 병합 트리(`git merge-tree`, 충돌 없음)를 둘 다 빌드했다. API·화면은 병합 트리를 8080·5173에서 Mock normal로 띄워 확인했다(공유 DB 스키마 때문).
+- 스크립트: `tests/qa/api/f02_concurrency.py`. 라운드마다 요약 없는 [QA] 문서를 새로 올리고, `threading.Barrier`로 요청 여러 개를 같은 순간에 보낸다.
+- 증거: `tests/qa/evidence/QA-015/`. QA 데이터는 문서 40~52와 summary 13행이다.
+
+### 결과
+
+| # | 점검 항목(QA_TASK [QA-015]) | 판정 | 근거 |
+|---|---|---|---|
+| 1 | DEF-005 재검증(D-98) | **PASS** | 동시 2건 x 10라운드, 동시 8건 x 3라운드 → 44건 모두 200, **500 0건**. 서버 로그에 "요약 동시 생성 감지"가 21회 남았다. 실제 경합이 일어났고 모두 재시도(기존 행 덮어쓰기)로 처리됐다는 뜻이다. DB SELECT: 문서 40~52 summary 각 1행. 409 `SUMMARY_IN_PROGRESS`는 API 실행에서는 나오지 않았다. 단위 테스트에서 메시지 "같은 문서의 요약을 다른 요청이 생성하고 있습니다. 잠시 후 다시 시도해 주세요."와 409를 확인했다 |
+| 2 | D-97 모델명 표시 | **PASS** | 요약 패널 배지 옆에 "모델: mock · 키워드 원문 대조: 5 / 5 확인"이 보인다(S-03_summary_model.png). 생성 시각은 D-97에 따라 범위 밖이다 |
+| 3 | 단독 빌드 | **PASS** | 단독 122/122, 병합 트리 130/130, `npm run build` 성공 |
+| — | 코드 리뷰(추가) | **문제 없음** | `generate`에는 `@Transactional`이 없어서 `save`가 각자 트랜잭션으로 돈다. 그래서 UNIQUE 위반 뒤 재시도가 오염된 트랜잭션 없이 실행된다 |
+
+### 관찰 (결함 등록 안 함)
+
+1. 경합을 정상 처리한 경우에도 Hibernate `SqlExceptionHelper`가 WARN 1줄과 **ERROR 1줄**(`Duplicate entry … summary.UK…`)을 남긴다(21회). 앱 로그는 INFO "동시 생성 감지"다. 운영 로그에서 ERROR로 보이는 점은 CODE가 판단한다(로거 레벨 조정 등). 기능 영향은 없다.
+2. 동시 요청이 모두 200이면 마지막 저장이 남는다. Mock은 같은 내용이라 차이가 없다. 실제 모델에서는 응답이 서로 달라도 둘 다 같은 요청이라 문제로 보지 않는다.
+
+### QA-015 결론
+
+**PR #28 승인.** DEF-005와 DOC-016은 Closed로 바꾼다. 신규 결함은 없다.
+
+---
+
 ## 미확정 사항 (QA 판정에 필요)
 
 | 항목 | 결정 주체 | 관련 |
@@ -554,13 +630,12 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 | 평가셋 기대 답변, Q17 집계 포함 여부, 채점 기준 | 사용자 | tests/qa/eval, D-79a |
 | AI 모델(D-50), Ollama 설치 | 사용자 | T-Q05, NFR-04 |
 | Q27 문구 유지 여부(현재 검색으로는 AI 미호출) | 사용자 | [QA-008] 관찰 2 |
-| DOC-016 요약 모델명·생성 시각 표시를 요구로 유지할지 | MAIN | DEFECTS |
-| DEF-005 수정 시점 | MAIN·CODE | DEFECTS |
+| DEF-006(PDF 줄바꿈 낱말 검색) 수정 방식과 시점 — 고치면 평가셋 재측정 | MAIN·CODE | DEFECTS, [QA-011] |
 
 ## 다음 작업
 
-1. ~~DEF-003(PR #20, QA-013)·DEF-004(PR #17, QA-012)~~ 해소. 남은 결함: DEF-005, DOC-016.
+1. ~~DEF-003·DEF-004·DEF-005·DOC-016~~ 해소. 남은 결함: DEF-006(D-99, FIX-003 → QA-016), ~~DOC-017~~ Closed.
 2. ~~PR #11(F-05, QA-009)~~ 완료(승인).
-3. ~~PR #13(QA-010)·PR #17(QA-012)·PR #20(QA-013)~~ 완료(승인). 이어서 QA-011(PR #16) → QA-014(PR #24).
+3. ~~PR #13·#17·#20·#28~~ 완료(승인), PR #16 승인(b2e838b). 다음 QA-014(PR #24), 이후 QA-016(FIX-003).
 4. 모델이 확정되고 평가셋이 사용자 검토를 통과하면 전용 DB `documind_eval`에서 평가를 실행한다(T-Q05, D-95). Q22 실제 상태, TC-F03-E07·E11도 이때 실행.
 5. ~~CODE-005a 후 `search_replica.py` 갱신·Q27·Q22 재확인~~ 완료(QA-012). Q27 문구는 사용자 검토 대기(T-U11).

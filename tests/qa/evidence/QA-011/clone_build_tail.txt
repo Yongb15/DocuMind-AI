@@ -1,0 +1,8 @@
+
+BUILD SUCCESSFUL in 16s
+8 actionable tasks: 8 executed
+dist/index.html                   0.44 kB │ gzip:  0.29 kB
+dist/assets/index-CyPSJ9S7.css    6.63 kB │ gzip:  1.85 kB
+dist/assets/index-C1rFKciB.js   282.41 kB │ gzip: 88.71 kB
+
+[32m✓ built in 125ms[39m
