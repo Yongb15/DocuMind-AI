@@ -3,6 +3,7 @@ package com.documind.search;
 import com.documind.domain.Chunk;
 import com.documind.repository.ChunkRepository;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -44,6 +45,13 @@ public class KeywordSearchStrategy implements SearchStrategy {
      * 수량 표현 = 숫자 + 단위. "제1조", "제2항" 같은 조문 번호는 숫자지만 답이 되는 수량이 아니므로
      * 단순히 "숫자가 있는가"로 보면 목적 조항이 앞에 오는 문제가 있어 단위까지 본다 (CODE-005a 실측).
      */
+    /**
+     * D-99: PDF 추출 텍스트는 낱말 중간에 줄바꿈이 들어가는 일이 있어("화학물" + 줄바꿈 + "질이") 원문 그대로 세면
+     * 검색에 실패한다. 점수·IDF 계산에서만 공백(NBSP·전각 공백 포함)을 모두 지운 문자열에서 센다.
+     * 저장·화면 원문은 바꾸지 않는다. 근거 인용 대조(EvidenceVerifier, D-35)와 같은 기준이다.
+     */
+    private static final Pattern WHITESPACE = Pattern.compile("[\\s\\p{Z}]+");
+
     private static final Pattern QUANTITY = Pattern.compile(
             "\\d+(?:[.,]\\d+)?\\s*(?:개월|시간|학점|퍼센트|리터|일|년|월|주|시|분|초|원|회|명|개|박|권|km|%)");
 
@@ -63,11 +71,16 @@ public class KeywordSearchStrategy implements SearchStrategy {
         List<Chunk> candidates = documentId == null
                 ? chunkRepository.findAllWithDocument()
                 : chunkRepository.findAllWithDocumentByDocumentId(documentId);
-        Map<String, Double> idf = idf(tokens, candidates);
+        // 조각마다 공백을 지운 검색용 문자열을 한 번만 만들어 IDF와 점수에 함께 쓴다
+        Map<Chunk, String> searchableTexts = new HashMap<>();
+        for (Chunk chunk : candidates) {
+            searchableTexts.put(chunk, searchable(chunk.getText()));
+        }
+        Map<String, Double> idf = idf(tokens, searchableTexts.values());
 
         List<ScoredChunk> scored = new ArrayList<>();
         for (Chunk chunk : candidates) {
-            double score = score(tokens, chunk.getText(), idf);
+            double score = score(tokens, searchableTexts.get(chunk), idf);
             if (score > 0) {
                 scored.add(new ScoredChunk(chunk, score));
             }
@@ -120,27 +133,34 @@ public class KeywordSearchStrategy implements SearchStrategy {
     }
 
     /** IDF = ln(1 + N/df). N은 검색 범위의 조각 수, df는 그 토큰이 나오는 조각 수. df가 0이면 점수에 기여하지 않는다. */
-    static Map<String, Double> idf(Set<String> tokens, List<Chunk> candidates) {
+    static Map<String, Double> idf(Set<String> tokens, Collection<String> searchableTexts) {
         Map<String, Double> result = new HashMap<>();
-        int total = candidates.size();
+        int total = searchableTexts.size();
         for (String token : tokens) {
-            long documentFrequency = candidates.stream()
-                    .filter(chunk -> chunk.getText().toLowerCase(Locale.ROOT).contains(token))
+            long documentFrequency = searchableTexts.stream()
+                    .filter(text -> text.contains(token))
                     .count();
             result.put(token, documentFrequency == 0 ? 0.0 : Math.log(1.0 + (double) total / documentFrequency));
         }
         return result;
     }
 
-    /** 토큰별로 Chunk 원문(소문자)에 나오는 횟수 × IDF를 더한다. 원문 쪽 조사("연차는")도 부분 일치로 걸린다. */
-    static double score(Set<String> tokens, String chunkText, Map<String, Double> idf) {
-        String text = chunkText.toLowerCase(Locale.ROOT);
+    /** 검색용 문자열: 소문자로 바꾸고 공백·줄바꿈을 모두 지운다 (D-99). */
+    static String searchable(String chunkText) {
+        return WHITESPACE.matcher(chunkText.toLowerCase(Locale.ROOT)).replaceAll("");
+    }
+
+    /**
+     * 토큰별로 검색용 문자열에 나오는 횟수 × IDF를 더한다. 원문 쪽 조사("연차는")도 부분 일치로 걸린다.
+     * 공백을 지웠기 때문에 낱말 경계를 넘는 일치(예: "출장 비용"에서 "장비")도 생길 수 있다(CODE_REPORT FIX-003 한계).
+     */
+    static double score(Set<String> tokens, String searchableText, Map<String, Double> idf) {
         double total = 0;
         for (String token : tokens) {
             int count = 0;
             int from = 0;
             int found;
-            while ((found = text.indexOf(token, from)) >= 0) {
+            while ((found = searchableText.indexOf(token, from)) >= 0) {
                 count++;
                 from = found + token.length();
             }
