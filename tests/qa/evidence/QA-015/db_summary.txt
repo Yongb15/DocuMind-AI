@@ -1,0 +1,15 @@
+QA-DB >>> SELECT document_id, COUNT(*) AS n, MIN(id), MAX(id), MAX(model) FROM summary WHERE document_id BETWEEN 40 AND 52 GROUP BY document_id ORDER BY document_id
+QA-DB {document_id=40, n=1, MIN(id)=5, MAX(id)=5, MAX(model)=mock}
+QA-DB {document_id=41, n=1, MIN(id)=7, MAX(id)=7, MAX(model)=mock}
+QA-DB {document_id=42, n=1, MIN(id)=9, MAX(id)=9, MAX(model)=mock}
+QA-DB {document_id=43, n=1, MIN(id)=10, MAX(id)=10, MAX(model)=mock}
+QA-DB {document_id=44, n=1, MIN(id)=11, MAX(id)=11, MAX(model)=mock}
+QA-DB {document_id=45, n=1, MIN(id)=13, MAX(id)=13, MAX(model)=mock}
+QA-DB {document_id=46, n=1, MIN(id)=15, MAX(id)=15, MAX(model)=mock}
+QA-DB {document_id=47, n=1, MIN(id)=17, MAX(id)=17, MAX(model)=mock}
+QA-DB {document_id=48, n=1, MIN(id)=18, MAX(id)=18, MAX(model)=mock}
+QA-DB {document_id=49, n=1, MIN(id)=19, MAX(id)=19, MAX(model)=mock}
+QA-DB {document_id=50, n=1, MIN(id)=20, MAX(id)=20, MAX(model)=mock}
+QA-DB {document_id=51, n=1, MIN(id)=26, MAX(id)=26, MAX(model)=mock}
+QA-DB {document_id=52, n=1, MIN(id)=33, MAX(id)=33, MAX(model)=mock}
+QA-DB <<< rows=13

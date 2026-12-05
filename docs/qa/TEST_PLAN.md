@@ -2,7 +2,7 @@
 
 - 작성: QA 세션 / 2026-12-02 / v0.1 초안
 - 기준 문서: 공고문(`references/기말고사_대체과제_공고문.pdf`), 안내서 과제 10, 01~03 docx v0.1(기준선), DECISIONS v2(우선), CLAUDE.md, CODING_CONVENTION v0.1, QA_TASK
-- 관련 산출물: `TEST_CASES.md`(63건), `tests/qa/eval/`(AI 평가셋 29문항), `docs/handoff/DEFECTS.md`
+- 관련 산출물: `TEST_CASES.md`(64건), `tests/qa/eval/`(AI 평가셋 29문항), `docs/handoff/DEFECTS.md`
 
 ## 1. 범위
 
@@ -93,12 +93,12 @@ F-03 검증 예외는 AI가 "틀린 응답"을 내야 재현된다. 실제 모�
 | `answerable=false` | F03-E02 |
 | 존재하지 않는 chunkId / 검색 결과 밖의 chunkId | F03-E03 |
 | 원문에 없는 quote | F03-E04 |
-| 근거 2개 중 1개 위조 | F03-E05 |
+| 근거 2개 중 1개 위조 → `partial-forged`(D-79 v3.1) | F03-E05 |
 | evidence 빈 배열 | F03-E06 |
 | 깨진 JSON, 필드 누락 | F02-E02, F03-E08 |
 | 예외 발생, 지연 응답 | F02-E03, F03-E07 |
-| 받은 프롬프트 기록(테스트 전용) | F03-03 |
-| 원문에 없는 키워드 포함 | F02-03 |
+| 받은 프롬프트 기록 → 시나리오 아님, JUnit으로만 판정(D-79 v3.1) | F03-03 |
+| 원문에 없는 키워드 포함 → `summary-unknown-keyword`(D-79 v3.1) | F02-03 |
 
 ## 7. 진입·종료 기준
 
@@ -106,7 +106,7 @@ F-03 검증 예외는 AI가 "틀린 응답"을 내야 재현된다. 실제 모�
 |---|---|
 | 기능 테스트 진입 | CODE_REPORT에 해당 기능 완료 보고 + QA가 직접 `./gradlew build`, 프론트 `npm run build` 성공 확인 |
 | AI 평가 진입 | 모델 확정(D-50), QUESTIONS·SCORING 사용자 확정, F-03 기능 테스트에서 Critical·High 결함 없음 |
-| 종료 | 63건 전부 실행(또는 사유가 적힌 BLOCKED·해당 없음), Critical·High 결함 0건(또는 사용자 승인한 예외), 평가 결과 기록 |
+| 종료 | 64건 전부 실행(또는 사유가 적힌 BLOCKED·해당 없음), Critical·High 결함 0건(또는 사용자 승인한 예외), 평가 결과 기록 |
 
 ## 8. 결함 관리
 

@@ -1,0 +1,3 @@
+49:2026-12-03T22:09:37.126+09:00 ERROR 28932 --- [documind] [nio-8080-exec-4] o.h.engine.jdbc.spi.SqlExceptionHelper   : Duplicate entry '20' for key 'summary.UK3ua7f7in1s6k3umvvu93wkr6a'
+50:2026-12-03T22:09:37.138+09:00 ERROR 28932 --- [documind] [nio-8080-exec-4] c.d.exception.GlobalExceptionHandler     : 처리되지 않은 오류
+52:org.springframework.dao.DataIntegrityViolationException: could not execute statement [Duplicate entry '20' for key 'summary.UK3ua7f7in1s6k3umvvu93wkr6a'] [insert into summary (document_id,keywords_json,model,text) values (?,cas

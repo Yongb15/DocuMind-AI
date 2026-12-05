@@ -1,0 +1,24 @@
+QA-DB {qid=12, d=4, qlen=22, aid=12, st=VERIFIED, m=mock, atext=[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다., ev=1}
+QA-DB {qid=13, d=null, qlen=19, aid=13, st=NO_EVIDENCE, m=null, atext=문서에서 찾을 수 없습니다., ev=0}
+QA-DB {qid=14, d=null, qlen=17, aid=14, st=VERIFIED, m=mock, atext=[Mock] 문서 조각 #16의 내용을 근거로 만든 테스트용 답변입니다., ev=1}
+QA-DB {qid=15, d=null, qlen=18, aid=15, st=VERIFIED, m=mock, atext=[Mock] 문서 조각 #37942의 내용을 근거로 만든 테스트용 답변입, ev=1}
+QA-DB {qid=16, d=null, qlen=17, aid=16, st=VERIFIED, m=mock, atext=[Mock] 문서 조각 #37942의 내용을 근거로 만든 테스트용 답변입, ev=1}
+QA-DB {qid=17, d=null, qlen=1000, aid=17, st=VERIFIED, m=mock, atext=[Mock] 문서 조각 #9의 내용을 근거로 만든 테스트용 답변입니다., ev=1}
+QA-DB {qid=18, d=null, qlen=1000, aid=18, st=VERIFIED, m=mock, atext=[Mock] 문서 조각 #9의 내용을 근거로 만든 테스트용 답변입니다., ev=1}
+QA-DB {qid=19, d=4, qlen=22, aid=19, st=NO_EVIDENCE, m=mock, atext=문서에서 찾을 수 없습니다., ev=0}
+QA-DB {qid=20, d=4, qlen=22, aid=20, st=NO_EVIDENCE, m=mock, atext=문서에서 찾을 수 없습니다., ev=0}
+QA-DB {qid=21, d=4, qlen=22, aid=21, st=INVALID_EVIDENCE, m=mock, atext=[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다., ev=0}
+QA-DB {qid=22, d=4, qlen=22, aid=22, st=INVALID_EVIDENCE, m=mock, atext=[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다., ev=0}
+QA-DB {qid=23, d=4, qlen=22, aid=23, st=INVALID_EVIDENCE, m=mock, atext=[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다., ev=0}
+QA-DB {qid=24, d=4, qlen=22, aid=24, st=AI_ERROR, m=mock, atext=AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요., ev=0}
+QA-DB {qid=25, d=4, qlen=22, aid=25, st=AI_ERROR, m=mock, atext=AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요., ev=0}
+QA-DB {qid=26, d=4, qlen=22, aid=26, st=AI_ERROR, m=mock, atext=AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요., ev=0}
+QA-DB {qid=27, d=4, qlen=22, aid=27, st=VERIFIED, m=mock, atext=[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다., ev=1}
+QA-DB {orphan=0}
+QA-DB {a=12, c=17, qt=제4조(대출 권수와 기간) ① 일반 회원은 1인당 5권}
+QA-DB {a=14, c=16, qt=한빛시립도서관 자료 이용 및 대출 규정
+QA-DB {a=15, c=37942, qt=2. 이용 요금
+QA-DB {a=16, c=37942, qt=2. 이용 요금
+QA-DB {a=17, c=9, qt=가람구청 유연근무 운영 매뉴얼
+QA-DB {a=18, c=9, qt=가람구청 유연근무 운영 매뉴얼
+QA-DB {a=27, c=17, qt=제4조(대출 권수와 기간) ① 일반 회원은 1인당 5권}

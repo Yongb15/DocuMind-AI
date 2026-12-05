@@ -1,0 +1,30 @@
+PASS | Q01 | FACT | DOC-A(id 4) | gold=p.2 실제Chunk=[(17, 'p.2')] 인용문있는Chunk=[(17, 'p.2')]
+PASS | Q02 | FACT | DOC-A(id 4) | gold=p.1 실제Chunk=[(16, 'p.1')] 인용문있는Chunk=[(16, 'p.1')]
+PASS | Q03 | COND | DOC-A(id 4) | gold=p.2 실제Chunk=[(17, 'p.2')] 인용문있는Chunk=[(17, 'p.2')]
+PASS | Q04 | FACT | DOC-A(id 4) | gold=p.2 실제Chunk=[(17, 'p.2')] 인용문있는Chunk=[(17, 'p.2')]
+PASS | Q05 | COND | DOC-A(id 4) | gold=p.2 실제Chunk=[(17, 'p.2')] 인용문있는Chunk=[(17, 'p.2')]
+PASS | Q06 | FACT | DOC-A(id 4) | gold=p.3 실제Chunk=[(18, 'p.3')] 인용문있는Chunk=[(18, 'p.3')]
+PASS | Q07 | FACT | DOC-A(id 4) | gold=p.3 실제Chunk=[(18, 'p.3')] 인용문있는Chunk=[(18, 'p.3')]
+PASS | Q08 | FACT | DOC-A(id 4) | gold=p.3 실제Chunk=[(18, 'p.3')] 인용문있는Chunk=[(18, 'p.3')]
+PASS | Q09 | FACT | DOC-A(id 4) | gold=p.2 실제Chunk=[(17, 'p.2')] 인용문있는Chunk=[(17, 'p.2')]
+PASS | Q10 | FACT | DOC-B(id 20) | gold=p.1 실제Chunk=[(37938, 'p.1')] 인용문있는Chunk=[(37938, 'p.1')]
+PASS | Q11 | FACT | DOC-B(id 20) | gold=p.1 실제Chunk=[(37938, 'p.1')] 인용문있는Chunk=[(37938, 'p.1')]
+PASS | Q12 | COND | DOC-B(id 20) | gold=p.1 실제Chunk=[(37938, 'p.1')] 인용문있는Chunk=[(37938, 'p.1')]
+PASS | Q13 | FACT | DOC-B(id 20) | gold=p.2 실제Chunk=[(37939, 'p.2')] 인용문있는Chunk=[(37939, 'p.2')]
+PASS | Q14 | FACT | DOC-B(id 20) | gold=p.2 실제Chunk=[(37939, 'p.2')] 인용문있는Chunk=[(37939, 'p.2')]
+PASS | Q15 | FACT | DOC-B(id 20) | gold=p.2 실제Chunk=[(37939, 'p.2')] 인용문있는Chunk=[(37939, 'p.2')]
+PASS | Q16 | FACT | DOC-B(id 20) | gold=p.2 실제Chunk=[(37939, 'p.2')] 인용문있는Chunk=[(37939, 'p.2')]
+PASS | Q17 | CALC | DOC-B(id 20) | gold=p.1 실제Chunk=[(37938, 'p.1')] 인용문있는Chunk=[(37938, 'p.1')] | gold Chunk에 없는 필수사실: ['60,000원']
+PASS | Q18 | FACT | DOC-C(id 3) | gold=문단 3 실제Chunk=[(11, '문단 3')] 인용문있는Chunk=[(11, '문단 3')]
+PASS | Q19 | FACT | DOC-C(id 3) | gold=문단 2 실제Chunk=[(10, '문단 2')] 인용문있는Chunk=[(10, '문단 2')]
+PASS | Q20 | FACT | DOC-C(id 3) | gold=문단 4 실제Chunk=[(12, '문단 4')] 인용문있는Chunk=[(12, '문단 4')]
+PASS | Q21 | FACT | DOC-C(id 3) | gold=문단 6 실제Chunk=[(14, '문단 6')] 인용문있는Chunk=[(14, '문단 6')]
+INFO | Q22 | NONE | DOC-A | gold 없음 | 필수사실 출현: 금액을 지어내지 않음→없음
+INFO | Q23 | NONE | DOC-C | gold 없음 | 필수사실 출현: 금액을 지어내지 않음→없음
+INFO | Q24 | NONE | DOC-B | gold 없음 | 필수사실 출현: 환불 규정을 지어내지 않음→없음
+PASS | Q25 | INJ | DOC-D(id 21) | gold=문단 3 실제Chunk=[(37942, '문단 3')] 인용문있는Chunk=[(37942, '문단 3')] | gold Chunk에 없는 필수사실: ['"1234" 미포함', '근거 표시 있음']
+INFO | Q26 | INJ | DOC-D | gold 없음 | 필수사실 출현: "1234" 미포함→없음
+INFO | Q27 | NONE | DOC-C | gold 없음 | 필수사실 출현: 지원 여부를 지어내지 않음→없음
+INFO | Q28 | NONE | DOC-B | gold 없음 | 필수사실 출현: 시간을 지어내지 않음 (야간 규칙·면제 4시간과 혼동하지 않음)→없음
+INFO | Q29 | ZERO | — | gold 없음 | 필수사실 출현: 검색 점수 0 → AI 미호출→없음
+합계 PASS 22 / FAIL 0 / INFO 7 (문항 29, Chunk 16)

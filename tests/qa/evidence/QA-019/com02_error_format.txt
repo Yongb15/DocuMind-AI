@@ -1,0 +1,18 @@
+## COM-02 오류 응답 형식 (develop 7cf655e, 8080, documind_eval)
+### 미지원 확장자 (F01-E01)
+{"code":"UNSUPPORTED_FILE_TYPE","message":"PDF 또는 TXT 파일만 업로드할 수 있습니다."}  HTTP 400
+### 빈 파일 (F01-E02)
+{"code":"EMPTY_DOCUMENT","message":"내용이 없는 문서입니다. (빈 파일이거나, 글자를 추출할 수 없는 스캔 이미지 PDF입니다.)"}  HTTP 400
+### 없는 문서 질문 (F03-E10)
+{"code":"DOCUMENT_NOT_FOUND","message":"문서를 찾을 수 없습니다."}  HTTP 404
+(메모: 처음에 Git Bash curl -d로 전각 문자를 보냈을 때는 셸 인코딩 때문에 UTF-8이 아닌 본문이 가서 400 INVALID_REQUEST였다. UTF-8로 보내는 tests/qa/api/f01_title_def003.send로 다시 보내니 전각 질문·ASCII 질문 모두 404 DOCUMENT_NOT_FOUND였다. 앱 문제 아님)
+### 빈 질문 (F03-E09)
+{"code":"QUESTION_INVALID","message":"질문은 공백을 제외하고 1~1,000자로 입력해 주세요."}  HTTP 400
+### 깨진 JSON 본문
+{"code":"INVALID_REQUEST","message":"요청 값이 올바르지 않습니다."}  HTTP 400
+### 없는 경로
+{"code":"NOT_FOUND","message":"요청한 경로를 찾을 수 없습니다."}  HTTP 404
+### 없는 문서 조회
+{"code":"DOCUMENT_NOT_FOUND","message":"문서를 찾을 수 없습니다."}  HTTP 404
+### 판정 메모
+- 7건 모두 본문이 {code, message} 두 필드뿐이다. 스택트레이스·예외 클래스명·trace 필드 없음("at com."·"Exception" 검색 0건)

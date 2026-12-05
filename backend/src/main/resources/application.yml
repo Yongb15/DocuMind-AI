@@ -12,6 +12,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
+    properties:
+      hibernate:
+        # 목록에서 문서마다 분류·태그를 따로 읽는 N+1 조회를 IN 쿼리 묶음으로 줄인다
+        default_batch_fetch_size: 100
   servlet:
     multipart:
       max-file-size: ${documind.upload.max-file-size}
@@ -38,3 +42,6 @@ documind:
     model: ${DOCUMIND_AI_MODEL:}
     base-url: ${DOCUMIND_AI_BASE_URL:http://localhost:11434}
     timeout: 60s
+    # provider=mock일 때 응답 시나리오 (D-79): normal, not-answerable, forged-chunk-id, quote-not-in-source,
+    # partial-forged, empty-evidence, broken-json, exception, timeout, summary-unknown-keyword
+    mock-scenario: ${DOCUMIND_AI_MOCK_SCENARIO:normal}

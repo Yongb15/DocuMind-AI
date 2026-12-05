@@ -1,0 +1,23 @@
+## A_default
+PASS | A_default | 질문 응답(500 없음) | 201 qid=85 status=VERIFIED model=mock display='[Mock] 문서 조각 #17의 내용을 근거로 만든 테스트용 답변입니다.'
+PASS | A_default | 이력 저장 = 응답 | 200 status=VERIFIED
+PASS | A_default | 요약 200 | 200 model=mock
+소계 A_default: PASS 3 / FAIL 0
+## C_no_server
+PASS | C_no_server | 질문 응답(500 없음) | 201 qid=86 status=AI_ERROR model=qa-dummy display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+PASS | C_no_server | 이력 저장 = 응답 | 200 status=AI_ERROR
+PASS | C_no_server | 요약 실패 502 AI_ERROR | 502 {'code': 'AI_ERROR', 'message': 'Ollama 서버에 연결할 수 없습니다.'}
+PASS | C_no_server | 요약 실패 시 기존 요약 유지(D-41) | 같음=True
+소계 C_no_server: PASS 4 / FAIL 0
+## D_model_missing
+PASS | D_model_missing | 질문 응답(500 없음) | 201 qid=87 status=AI_ERROR model=qa-nonexistent-model display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+PASS | D_model_missing | 이력 저장 = 응답 | 200 status=AI_ERROR
+PASS | D_model_missing | 요약 실패 502 AI_ERROR | 502 {'code': 'AI_ERROR', 'message': 'Ollama가 오류를 응답했습니다. (HTTP 404)'}
+PASS | D_model_missing | 요약 실패 시 기존 요약 유지(D-41) | 같음=True
+소계 D_model_missing: PASS 4 / FAIL 0
+## E_timeout
+PASS | E_timeout | 질문 응답(500 없음) | 201 qid=88 status=AI_ERROR model=qa-dummy display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+PASS | E_timeout | 이력 저장 = 응답 | 200 status=AI_ERROR
+FAIL | E_timeout | 요약 실패 504 AI_TIMEOUT | 502 {'code': 'AI_ERROR', 'message': 'Ollama 응답을 읽지 못했습니다.'}
+PASS | E_timeout | 요약 실패 시 기존 요약 유지(D-41) | 같음=True
+소계 E_timeout: PASS 3 / FAIL 1

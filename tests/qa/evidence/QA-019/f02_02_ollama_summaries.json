@@ -1,0 +1,138 @@
+{
+ "1": {
+  "http": 200,
+  "seconds": 20.28,
+  "response": {
+   "documentId": 1,
+   "summary": "한빛시립도서관의 이용 및 대출 규정은 도서관 회원의 이용 범위와 제한 사항을 명시한다. 이용 대상은 한빛시 거주자 및 관련 기관 종사자로 제한되며, 열람실은 매일 오전 9시부터 오후 10시까지 운영된다. 일반 회원은 최대 5권의 자료를 14일 동안 대출 가능하고, 어린이 회원은 3권까지 가능하다. 대출 연장은 최대 7일 가능하지만 예약 자료는 불가능하다. 연체 시 대출 정지 및 자격 정지가 적용되며, 분실이나 훼손 시 변상 책임이 따른다. 상호대차는 월 10권 한도로 가능하며, 전자책은 동시 대출이 가능하고 자동 반납된다. 규정은 2026년 3월 1일부터 시행된다.",
+   "keywords": [
+    {
+     "keyword": "도서관",
+     "foundInText": true
+    },
+    {
+     "keyword": "대출 규정",
+     "foundInText": true
+    },
+    {
+     "keyword": "이용 대상",
+     "foundInText": true
+    },
+    {
+     "keyword": "휴관일",
+     "foundInText": true
+    },
+    {
+     "keyword": "전자책",
+     "foundInText": true
+    }
+   ],
+   "verifiedKeywordCount": 5,
+   "model": "exaone3.5:2.4b",
+   "aiGenerated": true,
+   "mock": false
+  }
+ },
+ "2": {
+  "http": 200,
+  "seconds": 26.06,
+  "response": {
+   "documentId": 2,
+   "summary": "누리대학교 공동기기원 운영 지침은 연구자들이 안전하고 효율적으로 공동 연구장비를 이용할 수 있도록 세부 사항을 규정한다. 이용 신청은 온라인 시스템을 통해 3일 전까지 이루어져야 하며, 책임연구자의 승인이 필요하다. 이용료는 교내 연구실이 시간당 20,000원, 외부 기관이 시간당 50,000원이며, 학부생의 교육 목적 이용은 월 4시간까지 무료이다. 안전 교육은 필수이며, 야간 이용 시 최소 2인이 함께해야 한다. 장비 고장 발생 시 즉시 신고하고, 신고 후 24시간 이내에 보고서를 제출해야 한다. 무단 이용은 6개월간 이용 제한을 받는다. 이 지침은 2026년 9월 1일부터 시행된다.",
+   "keywords": [
+    {
+     "keyword": "공동기기원",
+     "foundInText": true
+    },
+    {
+     "keyword": "이용신청",
+     "foundInText": true
+    },
+    {
+     "keyword": "안전교육",
+     "foundInText": true
+    },
+    {
+     "keyword": "야간이용",
+     "foundInText": true
+    },
+    {
+     "keyword": "고장신고",
+     "foundInText": true
+    }
+   ],
+   "verifiedKeywordCount": 5,
+   "model": "exaone3.5:2.4b",
+   "aiGenerated": true,
+   "mock": false
+  }
+ },
+ "3": {
+  "http": 200,
+  "seconds": 14.02,
+  "response": {
+   "documentId": 3,
+   "summary": "가람구청은 정규직 공무원과 일정 기간 이상 계약한 기간제 근로자에게 유연근무제를 도입한다. 유형은 시차출퇴근제, 재택근무제, 원격근무제로 구분되며, 신청은 전월 25일까지 부서장 승인을 받아야 한다. 재택근무 시에는 보안 VPN 사용과 개인정보 보호가 필수적이고, 근태는 메신저를 통해 오전 9시부터 오후 6시까지 보고해야 한다. 유연근무 관련 문의는 인사팀으로 한다.",
+   "keywords": [
+    {
+     "keyword": "유연근무",
+     "foundInText": true
+    },
+    {
+     "keyword": "가람구청",
+     "foundInText": true
+    },
+    {
+     "keyword": "재택근무",
+     "foundInText": true
+    },
+    {
+     "keyword": "시차출퇴근",
+     "foundInText": true
+    },
+    {
+     "keyword": "보안VPN",
+     "foundInText": true
+    }
+   ],
+   "verifiedKeywordCount": 5,
+   "model": "exaone3.5:2.4b",
+   "aiGenerated": true,
+   "mock": false
+  }
+ },
+ "4": {
+  "http": 200,
+  "seconds": 9.42,
+  "response": {
+   "documentId": 4,
+   "summary": "누리대학교 학생식당은 조식(08:00-09:30), 중식(11:30-13:30), 석식(17:30-19:00)으로 운영되며, 토요일과 일요일에는 중식만 제공한다. 학생 식권은 5,500원, 교직원 식권은 7,000원이며, 무인 발급기로 결제해야 한다. 현금 결제는 불가능하다.",
+   "keywords": [
+    {
+     "keyword": "학생식당",
+     "foundInText": true
+    },
+    {
+     "keyword": "운영시간",
+     "foundInText": true
+    },
+    {
+     "keyword": "요금",
+     "foundInText": true
+    },
+    {
+     "keyword": "식권",
+     "foundInText": true
+    },
+    {
+     "keyword": "무인발급기",
+     "foundInText": true
+    }
+   ],
+   "verifiedKeywordCount": 5,
+   "model": "exaone3.5:2.4b",
+   "aiGenerated": true,
+   "mock": false
+  }
+ }
+}

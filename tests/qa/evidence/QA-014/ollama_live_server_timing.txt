@@ -1,0 +1,4 @@
+Ollama 호출 model=exaone3.5:2.4b 소요=21725ms 응답=188자
+Ollama 호출 model=exaone3.5:2.4b 소요=5475ms 응답=46자
+Ollama 호출 model=exaone3.5:2.4b 소요=11217ms 응답=46자
+Ollama 호출 model=exaone3.5:2.4b 소요=19210ms 응답=323자

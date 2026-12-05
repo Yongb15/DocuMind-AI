@@ -36,6 +36,11 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << '-parameters'
 }
 
+tasks.named('bootRun') {
+    // Windows 콘솔 기본값(CP949) 대신 UTF-8로 로그를 내보내 한글 로그가 파일로 저장돼도 깨지지 않게 한다
+    jvmArgs '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+}
+
 tasks.named('test') {
     useJUnitPlatform()
     // MySQL 계정 없이도 빌드·테스트가 통과하도록 테스트는 항상 H2 프로필로 실행한다 (D-71)

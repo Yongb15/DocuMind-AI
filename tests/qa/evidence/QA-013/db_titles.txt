@@ -1,0 +1,17 @@
+QA-DB >>> SELECT id, title, HEX(title), file_type FROM document WHERE id BETWEEN 22 AND 33 ORDER BY id
+QA-DB {id=22, title=[QA]evil, HEX(title)=5B51415D6576696C, file_type=TXT}
+QA-DB {id=23, title=[QA]abs, HEX(title)=5B51415D616273, file_type=TXT}
+QA-DB {id=24, title=[QA]c, HEX(title)=5B51415D63, file_type=TXT}
+QA-DB {id=25, title=[QA]esc, HEX(title)=5B51415D657363, file_type=TXT}
+QA-DB {id=26, title=[QA]win, HEX(title)=5B51415D77696E, file_type=TXT}
+QA-DB {id=27, title=[QA]mix, HEX(title)=5B51415D6D6978, file_type=TXT}
+QA-DB {id=28, title=[QA]a.b.c, HEX(title)=5B51415D612E622E63, file_type=TXT}
+QA-DB {id=29, title=제목 없음, HEX(title)=ECA09CEBAAA920EC9786EC9D8C, file_type=TXT}
+QA-DB {id=30, title=제목 없음, HEX(title)=ECA09CEBAAA920EC9786EC9D8C, file_type=TXT}
+QA-DB {id=31, title=제목 없음, HEX(title)=ECA09CEBAAA920EC9786EC9D8C, file_type=TXT}
+QA-DB {id=32, title=[QA] 명시 제목, HEX(title)=5B51415D20EBAA85EC8B9C20ECA09CEBAAA9, file_type=TXT}
+QA-DB {id=33, title=[QA]fallback, HEX(title)=5B51415D66616C6C6261636B, file_type=TXT}
+QA-DB <<< rows=12
+QA-DB >>> SELECT id, title FROM document WHERE id = 7
+QA-DB {id=7, title=../../evil}
+QA-DB <<< rows=1

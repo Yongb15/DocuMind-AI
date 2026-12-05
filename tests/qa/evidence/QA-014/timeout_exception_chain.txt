@@ -1,0 +1,4 @@
+com.documind.ai.AiProviderException: Ollama 응답을 읽지 못했습니다.
+Caused by: org.springframework.web.client.RestClientException: Error while extracting response for type [com.documind.ai.OllamaAdapter$GenerateResponse] and content type [application/octet-stream]
+Caused by: java.net.SocketTimeoutException: Read timed out
+Caused by: java.net.SocketTimeoutException: Read timed out
