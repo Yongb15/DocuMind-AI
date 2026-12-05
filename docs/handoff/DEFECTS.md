@@ -30,7 +30,7 @@
 | DEF-001 | F-01-03, F-02, F-03 | Medium (커밋에서 빠지면 High) | 커밋 acfa037 `domain/Chunk.java`, `Summary.java`, `Answer.java` | CODE_REPORT F-1(LONGTEXT 명시) 수정과 회귀 테스트가 커밋 acfa037에 없음. 작업 트리에만 있음(미커밋) | Closed | 2026-12-02 |
 | DEF-002 | F-01-03 | Low | 작업 트리 `DomainMappingTest` "조각원문은_800자를_넘어도_잘리지않고_저장된다" | F-1 회귀 테스트가 H2에서 실행되어 수정 전 코드에서도 통과함. MySQL tinytext 결함을 잡지 못함 | Closed (D-89: MySQL 수동 확인 TC-COM-05로 대체) | 2026-12-02 |
 | DOC-015 | F-01-03 | Low | DECISIONS D-22, 03 docx 6절 | 800자 분할 시 자르는 위치 규칙(문장 끝→공백→강제)과 경계 공백 제거가 문서에 없음. 구현은 CODE 자체 결정 | Closed | 2026-12-02 |
-| DEF-003 | F-01-01, NFR-03 | Low | `DocumentService` 제목 결정(파일명 사용) | 업로드 파일명에 경로가 들어 있으면 경로 그대로 제목이 됨(`../../evil.txt` → 제목 `../../evil`) | Open | 2026-12-02 |
+| DEF-003 | F-01-01, NFR-03 | Low | `DocumentService` 제목 결정(파일명 사용) | 업로드 파일명에 경로가 들어 있으면 경로 그대로 제목이 됨(`../../evil.txt` → 제목 `../../evil`) | Closed (PR #20, QA-013) | 2026-12-02 |
 | DEF-004 | F-03-03, D-35 | Low | `EvidenceVerifier.containsIgnoringWhitespace` (`\s+`) | Java `\s`는 ASCII 공백만 지움. 원문·인용문에 NBSP(U+00A0)·전각 공백(U+3000)이 있으면 맞는 인용도 INVALID_EVIDENCE | Closed (PR #17, QA-012) | 2026-12-03 |
 | DEF-005 | F-02-01, D-40 | Low | `SummaryService.generate` 저장(요약이 없는 문서의 첫 INSERT) | 같은 문서에 요약 생성 요청 2건이 동시에 오면 한 건은 summary.document_id UNIQUE 위반으로 500 `INTERNAL_ERROR`(데이터는 1행으로 정상) | Open | 2026-12-03 |
 | DOC-016 | F-02-01, D-52 | Low | QA_TASK [QA-010] 5번 vs 설계(class-diagram `Summary`, 화면 S-03) | 요약에 "모델명·생성 시각 표시"를 요구하지만 Summary에 생성·수정 시각 필드가 없고, 화면은 Mock 배지만 보여 주며 모델명은 표시하지 않음 | Open | 2026-12-03 |
@@ -228,6 +228,7 @@
 - 수정 제안: 제목을 만들 때 마지막 `/`·`\` 뒤의 이름만 쓴다. 단위 테스트 1개 추가.
 - 처리 내역:
   - 2026-12-02 Open (QA)
+  - 2026-12-05 재검증 통과 → Closed (QA, QA-013). PR #20(83a09a6) `baseNameWithoutExtension`이 마지막 `/`·`\` 뒤 이름만 쓰고, 비면 "제목 없음". 상대·절대·백슬래시(raw·이스케이프)·윈도우 경로 5종, 확장자만·공백만·경로+확장자만 3종, title 파라미터 2종 모두 기대대로(`tests/qa/evidence/QA-013/`). 수정 전에 저장된 문서 7의 제목 `../../evil`은 그대로다(데이터 이전 없음, QA 데이터라 영향 없음)
 
 ---
 

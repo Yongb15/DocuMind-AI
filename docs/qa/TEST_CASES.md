@@ -30,7 +30,7 @@
 | TC-F01-E05 | F-01-02 | API | 같음 | 등록 요청 | invalid/corrupted_truncated.pdf | 400 `UNREADABLE_FILE`(D-75). 500 아님. DB 행 없음 | 400 `UNREADABLE_FILE`, 500 아님. 화면에 문구+코드 표시(S-02_upload_error_unreadable.png). DB 행 없음 | PASS |  |
 | TC-F01-E06 | F-01-01, NFR-03 | API | 같음 | 등록 요청 | invalid/fake_extension.pdf (내용은 텍스트) | 400 `UNREADABLE_FILE`(D-75: 별도 시그니처 검사 없이 PDFBox 파싱 실패로 판정). 500 아님. DB 행 없음 | 400 `UNREADABLE_FILE`, 500 아님. DB 행 없음 | PASS |  |
 | TC-F01-E07 | F-01-01 | API | 같음 | 등록 후 Chunk 조회 | invalid/cp949_encoded.txt | 400 `UNREADABLE_FILE`(D-75: UTF-8 디코딩 실패). 깨진 글자(�)가 저장되면 FAIL | 400 `UNREADABLE_FILE`. DB 전체 chunk에서 U+FFFD 0건 | PASS |  |
-| TC-F01-E08 | F-01-01 | API | 같음 | 파일 없이 multipart 전송 / 파일명 `../../evil.txt` | — | 파일 없음: 4xx. 경로 조작 파일명: 정상 처리되거나 거부되며 서버 디렉터리에 파일이 생기지 않음(원본 미보관 D-05) | file 파트 없음: 400 `INVALID_REQUEST`. 파일명 `../../evil.txt`: 201, id=7, 서버·작업 폴더에 evil.txt 생성 없음(원본 미보관). 단 제목이 `../../evil`로 저장됨 | PASS (관찰 결함 1건) | DEF-003 |
+| TC-F01-E08 | F-01-01 | API | 같음 | 파일 없이 multipart 전송 / 파일명 `../../evil.txt` | — | 파일 없음: 4xx. 경로 조작 파일명: 정상 처리되거나 거부되며 서버 디렉터리에 파일이 생기지 않음(원본 미보관 D-05) | file 파트 없음: 400 `INVALID_REQUEST`. 파일명 `../../evil.txt`: 201, id=7, 서버·작업 폴더에 evil.txt 생성 없음(원본 미보관). 단 제목이 `../../evil`로 저장됨 → **재검증(QA-013, PR #20)**: 상대·절대·백슬래시·윈도우 경로 파일명 모두 마지막 이름만 제목(`../../[QA]evil.txt` → `[QA]evil`), 확장자만·공백만 → "제목 없음" | PASS | DEF-003 Closed |
 
 ## F-02 AI 요약·키워드
 

@@ -47,6 +47,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DocumentService {
 
+    static final String UNTITLED = "제목 없음";
     private static final Logger log = LoggerFactory.getLogger(DocumentService.class);
 
     private final DocumentRepository documentRepository;
@@ -199,16 +200,26 @@ public class DocumentService {
     }
 
     private String resolveTitle(DocumentUploadCommand command) {
-        String title = command.title();
-        if (title == null || title.isBlank()) {
-            String fileName = command.originalFileName();
-            title = fileName.substring(0, fileName.lastIndexOf('.'));
-        }
-        title = title.strip();
+        String title = command.title() == null ? "" : command.title().strip();
         if (title.isEmpty()) {
-            title = command.originalFileName();
+            title = baseNameWithoutExtension(command.originalFileName()).strip();
+        }
+        if (title.isEmpty()) {
+            title = UNTITLED;
         }
         return title.length() > Document.MAX_TITLE_LENGTH ? title.substring(0, Document.MAX_TITLE_LENGTH) : title;
+    }
+
+    /**
+     * 파일명에 경로가 섞여 오면(API 직접 호출 시 "../../evil.txt" 등) 마지막 경로 구분자 뒤의 이름만 쓴다 (DEF-003).
+     * 브라우저는 이름만 보내지만, 서버는 클라이언트를 믿지 않는다.
+     */
+    static String baseNameWithoutExtension(String fileName) {
+        String name = fileName == null ? "" : fileName;
+        int separator = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+        name = name.substring(separator + 1);
+        int dot = name.lastIndexOf('.');
+        return dot >= 0 ? name.substring(0, dot) : name;
     }
 
     private long toMillis(long nanos) {
