@@ -8,9 +8,11 @@ import com.documind.dto.DocumentSearchCondition;
 import com.documind.dto.DocumentUploadCommand;
 import com.documind.dto.PageQuery;
 import com.documind.dto.PageResponse;
+import com.documind.dto.SummaryResponse;
 import com.documind.exception.DocuMindException;
 import com.documind.exception.ErrorCode;
 import com.documind.service.DocumentService;
+import com.documind.service.SummaryService;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.net.URI;
@@ -33,9 +35,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class DocumentController {
 
     private final DocumentService documentService;
+    private final SummaryService summaryService;
 
-    public DocumentController(DocumentService documentService) {
+    public DocumentController(DocumentService documentService, SummaryService summaryService) {
         this.documentService = documentService;
+        this.summaryService = summaryService;
     }
 
     /** F-01: PDF·TXT 등록 및 텍스트 추출·분할 저장. */
@@ -72,6 +76,15 @@ public class DocumentController {
     public DocumentResponse updateMetadata(
             @PathVariable("id") Long id, @Valid @RequestBody DocumentMetadataRequest request) {
         return documentService.updateMetadata(id, request);
+    }
+
+    /**
+     * F-02: 요약·키워드 생성 또는 재생성(덮어쓰기, D-40). 동기 호출이며
+     * AI 실패는 502(AI_ERROR)·504(AI_TIMEOUT)로 응답하고 기존 요약은 그대로 둔다 (D-41).
+     */
+    @PostMapping("/{id}/summary")
+    public SummaryResponse generateSummary(@PathVariable("id") Long id) {
+        return summaryService.generate(id);
     }
 
     private byte[] readBytes(MultipartFile file) {

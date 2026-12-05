@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { getDocument } from "../api/documents.js";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import MetadataEditor from "../components/MetadataEditor.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import SummaryPanel from "../components/SummaryPanel.jsx";
 import { formatDateTime, formatLocation } from "../utils/format.js";
 
 function DocumentDetailPage() {
   const { id } = useParams();
+  const { hash } = useLocation();
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -33,6 +35,13 @@ function DocumentDetailPage() {
       ignore = true;
     };
   }, [id]);
+
+  // 질의응답 근거 카드에서 #chunk-{id}로 들어오면 해당 조각으로 스크롤한다 (F-03-02 원문 확인)
+  useEffect(() => {
+    if (detail && hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "center" });
+    }
+  }, [detail, hash]);
 
   if (error) {
     return (
@@ -99,6 +108,12 @@ function DocumentDetailPage() {
         </div>
       </dl>
 
+      <SummaryPanel
+        documentId={detail.id}
+        summary={detail.summary}
+        onGenerated={(summary) => setDetail((previous) => ({ ...previous, summary }))}
+      />
+
       <div className="section-header">
         <h2>원문 조각 ({detail.chunks.length}개)</h2>
         <Link to={`/qna?documentId=${detail.id}`} className="button">
@@ -107,7 +122,11 @@ function DocumentDetailPage() {
       </div>
       <ol className="chunk-list">
         {detail.chunks.map((chunk) => (
-          <li key={chunk.id} className="chunk">
+          <li
+            key={chunk.id}
+            id={`chunk-${chunk.id}`}
+            className={hash === `#chunk-${chunk.id}` ? "chunk chunk-highlight" : "chunk"}
+          >
             <div className="chunk-location">{formatLocation(chunk)}</div>
             <p className="chunk-text">{chunk.text}</p>
           </li>

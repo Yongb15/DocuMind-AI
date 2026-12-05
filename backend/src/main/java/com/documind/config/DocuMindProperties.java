@@ -38,7 +38,15 @@ public record DocuMindProperties(
     public record Summary(@Positive int maxInputLength) {
     }
 
-    /** D-51: AI 제공자 설정. model은 D-50 확정 전까지 비어 있을 수 있다. */
-    public record Ai(@NotBlank String provider, String model, @NotBlank String baseUrl, @NotNull Duration timeout) {
+    /**
+     * D-51: AI 제공자 설정. model은 D-50 확정 전까지 비어 있을 수 있다.
+     * mockScenario는 provider=mock일 때만 쓰며 QA 예외 시나리오 재현용이다 (D-79).
+     */
+    public record Ai(
+            @NotBlank String provider,
+            String model,
+            @NotBlank String baseUrl,
+            @NotNull Duration timeout,
+            String mockScenario) {
     }
 }

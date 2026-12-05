@@ -409,3 +409,132 @@ a {
   align-items: center;
   gap: 4px;
 }
+
+.textarea {
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.counter {
+  align-self: flex-end;
+}
+
+.chunk-highlight {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px #d6e0fa;
+}
+
+.answer-card {
+  border-width: 2px;
+}
+
+.answer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.answer-time {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.answer-question {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.answer-text {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer-guide {
+  color: var(--color-muted);
+}
+
+.status-badge {
+  padding: 1px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.status-verified {
+  color: var(--color-success);
+  background: #ebfbee;
+}
+
+.status-no_evidence {
+  color: var(--color-muted);
+  background: #f1f3f5;
+}
+
+.status-invalid_evidence {
+  color: var(--color-warning);
+  background: #fff4e6;
+}
+
+.status-ai_error {
+  color: var(--color-danger);
+  background: #fff5f5;
+}
+
+.badge-mock {
+  color: var(--color-warning);
+  border-color: #ffd8a8;
+  background: #fff9db;
+}
+
+.evidence-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.evidence-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--color-bg);
+  border-radius: 6px;
+}
+
+.evidence-location {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.evidence-quote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--color-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.history-filter {
+  grid-template-columns: minmax(200px, 360px);
+}
+
+.summary-panel .section-header h2 {
+  font-size: 1.1rem;
+}
+
+.tag-unverified {
+  color: var(--color-warning);
+  background: #fff4e6;
+  border: 1px dashed #ffc078;
+}

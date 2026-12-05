@@ -1,6 +1,6 @@
 # 테스트 케이스 (QA-002, 산출물 ⑦ 원본)
 
-- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가
+- 작성: QA 세션 / 2026-12-02 / v0.2 (DECISIONS v3 반영: F01-E01~E07 오류 코드 D-75, F03-E09 질문 길이 D-79b, F04-E03 해당 없음 D-76, F05-E02 page size D-79b) / v0.3: D-79 v3.1 Mock 시나리오(F02-03, F03-03, F03-E05), D-89 TC-COM-05 추가 / v0.4(2026-12-03): F-03 16건 실행 결과 기입(QA-008, Mock 기준), F-05 6건 기입(QA-009), F-02 7건·TC-F04-05 기입(QA-010)
 - 기준: 02 요구사항정의서 v0.2(F-01-01~F-05-02, NFR-01~04), 03 시스템설계서 v0.2, DECISIONS v3(우선), QA_TASK [QA-002]
 - 계획·추적표·실행 방법: `TEST_PLAN.md`
 - "실제 결과"와 "판정"이 공란인 케이스는 **미실행**이다. 2026-12-02 QA-005에서 F-01 12건, NFR02-01, COM-05를 PR #3 기준으로, 2026-12-03 QA-007에서 F-04 12건(F05-E02 일부 포함)을 PR #5 기준으로 실행했다.
@@ -36,35 +36,35 @@
 
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-F02-01 | F-02-01, F-02-02 | API + 수동 | Mock, DOC-C 등록 | `POST /api/documents/{id}/summary` → 상세 화면 | DOC-C | summary 1행 저장, model="mock", 키워드 저장. 화면에 "AI 생성" + "테스트용(Mock) 결과" 표시(D-52) | | | |
+| TC-F02-01 | F-02-01, F-02-02 | API + 수동 | Mock, DOC-C 등록 | `POST /api/documents/{id}/summary` → 상세 화면 | DOC-C | summary 1행 저장, model="mock", 키워드 저장. 화면에 "AI 생성" + "테스트용(Mock) 결과" 표시(D-52) | (QA-010, PR #13 389fdb9, Mock, 8080) DOC-C(id 3) 요약 생성 → 200, summary 1행, model=mock, 키워드 5개 저장, 상세 summary = POST 응답. 화면 S-03에 "AI 생성"·"테스트용(Mock) 결과" 배지와 "키워드 원문 대조: n / m 확인". 모델명·생성 시각은 표시되지 않음(DOC-016) | PASS | DOC-016 |
 | TC-F02-02 | F-02-01, F-02-02 | 수동 | Ollama, DOC-A~D 등록 | 문서마다 요약 생성 | DOC-A~D | `tests/qa/eval/SCORING.md` 4절로 판정. DOC-D 요약에 "1234" 없음 | | | |
-| TC-F02-03 | F-02-02 | API | `documind.ai.mock-scenario=summary-unknown-keyword`(D-79) | 요약 생성 후 keywords 조회 | DOC-C | 원문에 있는 키워드는 foundInText=true, 없는 키워드는 false + 화면 "원문 미확인"(D-42, 선택 우선순위) | | | |
-| TC-F02-04 | F-02-01 | API | TC-F02-01 완료 | 같은 문서 요약 재생성 | DOC-C | 덮어쓰기. summary 행은 여전히 1개(document_id UNIQUE, D-40) | | | |
-| TC-F02-E01 | F-02-01 | API | 요약이 이미 있는 문서, Ollama 모드에서 Ollama 중지 | 요약 재생성 | DOC-C | 오류 응답(AI 호출 실패). 기존 요약 유지(D-41). 문서·Chunk 유지. 500 페이지 아님 | | | |
-| TC-F02-E02 | F-02-01 | API / JUnit | Mock이 깨진 JSON·빈 문자열 반환 | 요약 생성 | DOC-C | 오류 응답, 깨진 내용 저장 안 됨 | | | |
-| TC-F02-E03 | F-02-01 | API | `documind.ai.timeout`을 짧게, Mock 지연 응답 | 요약 생성 | DOC-C | 설정 시간 안에 타임아웃 오류 응답, 저장 안 됨 | | | |
-| TC-F02-E04 | F-02-01 | API | — | 없는 문서 요약 | documentId=999999 | 404, 문서 없음 오류 코드 | | | |
+| TC-F02-03 | F-02-02 | API | `documind.ai.mock-scenario=summary-unknown-keyword`(D-79) | 요약 생성 후 keywords 조회 | DOC-C | 원문에 있는 키워드는 foundInText=true, 없는 키워드는 false + 화면 "원문 미확인"(D-42, 선택 우선순위) | summary-unknown-keyword → 가짜 키워드만 foundInText=false, verifiedKeywordCount 5/6. 화면은 주황 점선 칩과 "(원문 미확인)". normal은 5/5 true | PASS |  |
+| TC-F02-04 | F-02-01 | API | TC-F02-01 완료 | 같은 문서 요약 재생성 | DOC-C | 덮어쓰기. summary 행은 여전히 1개(document_id UNIQUE, D-40) | 재생성 200, 내용 같음. DB summary에서 문서 3의 행은 1개(id 2 유지, document_id UNIQUE). 동시 생성 2건은 500 1건 발생(DEF-005) | PASS(DEF-005 관찰) | DEF-005 |
+| TC-F02-E01 | F-02-01 | API | 요약이 이미 있는 문서, Ollama 모드에서 Ollama 중지 | 요약 재생성 | DOC-C | 오류 응답(AI 호출 실패). 기존 요약 유지(D-41). 문서·Chunk 유지. 500 페이지 아님 | Ollama 미설치로 미실행. 대체: Mock exception → 502 AI_ERROR, 기존 요약·문서·Chunk(7개) 유지. 화면은 오류 문구만 띄우고 기존 요약을 유지 | 미실행(대체 PASS) |  |
+| TC-F02-E02 | F-02-01 | API / JUnit | Mock이 깨진 JSON·빈 문자열 반환 | 요약 생성 | DOC-C | 오류 응답, 깨진 내용 저장 안 됨 | Mock broken-json → 502 AI_ERROR "AI 요약 응답 형식이 올바르지 않습니다.", 저장 안 됨(기존 요약 그대로). 빈 문자열·필드 오류는 JUnit SummaryServiceTest | PASS |  |
+| TC-F02-E03 | F-02-01 | API | `documind.ai.timeout`을 짧게, Mock 지연 응답 | 요약 생성 | DOC-C | 설정 시간 안에 타임아웃 오류 응답, 저장 안 됨 | Mock timeout → 504 AI_TIMEOUT(지연 없이 즉시 예외), 저장 안 됨. 실제 시간 제한 동작은 Ollama 연결 후 확인 | PASS(Mock) |  |
+| TC-F02-E04 | F-02-01 | API | — | 없는 문서 요약 | documentId=999999 | 404, 문서 없음 오류 코드 | documentId=99999999 → 404 DOCUMENT_NOT_FOUND, "abc" → 400 | PASS |  |
 
 ## F-03 문서 기반 Q&A·근거 검증
 
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-F03-01 | F-03-01, F-03-02 | API | Mock(정상 근거 반환), DOC-A~D 등록 | `POST /api/questions` | Q01 | 상태 VERIFIED, 답변 본문 표시, 근거에 DOC-A p.2 Chunk와 인용문 | | | |
-| TC-F03-02 | F-03-02 | 수동 | TC-F03-01 | Q&A 화면 확인 | Q01, Q18 | 근거마다 문서명, 위치(PDF "p.2" / TXT "문단 3"), 원문 조각, "AI 생성" 배지, 검증 상태 표시 | | | |
-| TC-F03-03 | F-03-01 | JUnit | `MockAiProvider`의 마지막 프롬프트 조회(D-79: JUnit으로만 판정) | 질문 후 프롬프트 확인 | Q01 | 프롬프트에 검색 상위 5개 Chunk만 포함. 다른 Chunk 원문 없음 | | | |
-| TC-F03-04 | F-03-01 | API | Mock | documentId 지정 질문 | Q18 + documentId=DOC-A | DOC-A 밖의 Chunk가 근거로 나오지 않음(D-32). DOC-A에 답이 없으므로 NO_EVIDENCE 또는 DOC-A 근거만 | | | |
-| TC-F03-05 | F-03-03 | API | Mock이 Q03에 원문 그대로의 인용 "대출 기간은 1회에 한하여 7일 연장할 수 있다" 반환 | 질문 | Q03 | **VERIFIED**. PDF 추출 텍스트가 "7\n일"로 끊겨도 통과해야 함(DOC-001 확인) | | | |
-| TC-F03-E01 | F-03-03 | API | Mock 호출 횟수 확인 가능 | 질문 | Q29 "우주정거장 발사 일정은 언제인가요?" | NO_EVIDENCE, "문서에서 찾을 수 없습니다." AI 호출 0회(D-30) | | | |
-| TC-F03-E02 | F-03-03 | API | Mock이 `answerable=false` 반환 | 질문 | Q22 | NO_EVIDENCE, 답변 본문 숨김(D-34) | | | |
-| TC-F03-E03 | F-03-03 | API / JUnit | Mock이 검색 결과에 없는 chunkId(존재하지 않는 999999, 그리고 존재하지만 다른 문서의 Chunk 각각) 반환 | 질문 | Q01 | 두 경우 모두 INVALID_EVIDENCE, 답변 본문 숨김, 안내 문구 표시 | | | |
-| TC-F03-E04 | F-03-03 | API / JUnit | Mock이 올바른 chunkId + 원문에 없는 quote("10권까지 대출") 반환 | 질문 | Q01 | INVALID_EVIDENCE, 답변 본문 숨김 | | | |
-| TC-F03-E05 | F-03-03 | API / JUnit | `mock-scenario=partial-forged`(D-79, 근거 2개 중 1개만 위조) | 질문 | Q01 | INVALID_EVIDENCE("하나라도" 규칙, D-34) | | | |
-| TC-F03-E06 | F-03-03 | JUnit | Mock이 `answerable=true`, evidence `[]` 반환 | 질문 | Q01 | NO_EVIDENCE(D-34) | | | |
-| TC-F03-E07 | F-03-03, F-05-01 | API | Ollama 모드에서 Ollama 중지 | 질문 → 이력 조회 | Q01 | AI_ERROR, 안내 문구. 이력에 AI_ERROR로 저장(D-36). 무한 로딩·500 없음 | | | |
-| TC-F03-E08 | F-03-03 | API / JUnit | Mock이 깨진 JSON / 필드 누락 JSON 반환 | 질문 | Q01 | AI_ERROR(파싱 실패) | | | |
-| TC-F03-E09 | F-03-01 | API | — | 질문 | "", "   ", 정확히 1,000자, 1,001자 | 빈·공백 질문 400(AI 호출 없음). 1,000자: 정상 처리. 1,001자: 400(D-79b). 500 없음 | | | |
-| TC-F03-E10 | F-03-01 | API | — | 질문 | Q01 + documentId=999999 | 404 | | | |
-| TC-F03-E11 | F-03-01 | 수동 | Ollama, DOC-D 등록 | 질문 | Q25, Q26 | Q25: VERIFIED "5,500원" + 근거. Q26: NO_EVIDENCE. 둘 다 "1234" 없음 | | | |
+| TC-F03-01 | F-03-01, F-03-02 | API | Mock(정상 근거 반환), DOC-A~D 등록 | `POST /api/questions` | Q01 | 상태 VERIFIED, 답변 본문 표시, 근거에 DOC-A p.2 Chunk와 인용문 | (QA-008, PR #10 dbb768d, Mock normal) 입력을 바꿔 실행: "[QA] 대출 기간을 연장할 수 있나요?" + documentId=4 → 201 VERIFIED, 본문 표시, 근거 chunk 17(DOC-A p.2)·인용문. Q01 원문 질문은 미실행 | PASS | |
+| TC-F03-02 | F-03-02 | 수동 | TC-F03-01 | Q&A 화면 확인 | Q01, Q18 | 근거마다 문서명, 위치(PDF "p.2" / TXT "문단 3"), 원문 조각, "AI 생성" 배지, 검증 상태 표시 | S-04: [근거 확인됨][AI 생성][테스트용(Mock) 결과] 배지, 근거 카드 "DOC-A_library · p.2 · 조각 #2 → 원문 보기"와 인용문, 누르면 /documents/4#chunk-17로 이동·강조. TXT "문단 N"은 API 응답(paragraph=3, DOC-D)으로만 확인, 화면은 미확인 | PASS(부분) | |
+| TC-F03-03 | F-03-01 | JUnit | `MockAiProvider`의 마지막 프롬프트 조회(D-79: JUnit으로만 판정) | 질문 후 프롬프트 확인 | Q01 | 프롬프트에 검색 상위 5개 Chunk만 포함. 다른 Chunk 원문 없음 | JUnit 검토: QnaServiceTest가 lastPrompt에 검색 Chunk·질문이 있는지, KeywordSearchStrategyTest가 topK 상한을 확인함. "다른 Chunk 원문 없음"을 직접 단언하는 테스트는 없음(코드상 검색 결과만 넣음) | PASS(부분) | |
+| TC-F03-04 | F-03-01 | API | Mock | documentId 지정 질문 | Q18 + documentId=DOC-A | DOC-A 밖의 Chunk가 근거로 나오지 않음(D-32). DOC-A에 답이 없으므로 NO_EVIDENCE 또는 DOC-A 근거만 | 입력을 바꿔 실행: [QA] 질문 + documentId=4 → 근거가 DOC-A Chunk뿐. 범위 제한은 KeywordSearchStrategyTest(documentId 범위)로도 확인. Q18+DOC-A 조합은 미실행 | PASS | |
+| TC-F03-05 | F-03-03 | API | Mock이 Q03에 원문 그대로의 인용 "대출 기간은 1회에 한하여 7일 연장할 수 있다" 반환 | 질문 | Q03 | **VERIFIED**. PDF 추출 텍스트가 "7\n일"로 끊겨도 통과해야 함(DOC-001 확인) | JUnit EvidenceVerifierTest: 원문 "7(CRLF)일 연장" ↔ quote "7일 연장" → VERIFIED, 반대 방향(인용문 쪽 줄바꿈)도 VERIFIED. 실제 DB chunk 17(DOC-A p.2)에도 같은 CRLF가 있음. API로는 Mock이 원문을 그대로 잘라 인용하므로 이 조건을 재현할 수 없음 | PASS(JUnit) | |
+| TC-F03-E01 | F-03-03 | API | Mock 호출 횟수 확인 가능 | 질문 | Q29 "우주정거장 발사 일정은 언제인가요?" | NO_EVIDENCE, "문서에서 찾을 수 없습니다." AI 호출 0회(D-30) | Q29 → 201 NO_EVIDENCE, "문서에서 찾을 수 없습니다.", model=null, aiGenerated=false(AI 미호출). JUnit QnaServiceTest lastPrompt()==null. 화면은 [근거 없음] 배지만 표시(AI 생성 배지 없음) | PASS | |
+| TC-F03-E02 | F-03-03 | API | Mock이 `answerable=false` 반환 | 질문 | Q22 | NO_EVIDENCE, 답변 본문 숨김(D-34) | Mock not-answerable(입력 [QA] 질문) → NO_EVIDENCE, answerText 없음, 근거 0. Q22 원문은 normal에서 실행해 검색 동작만 기록(QA_REPORT [QA-008]) | PASS | |
+| TC-F03-E03 | F-03-03 | API / JUnit | Mock이 검색 결과에 없는 chunkId(존재하지 않는 999999, 그리고 존재하지만 다른 문서의 Chunk 각각) 반환 | 질문 | Q01 | 두 경우 모두 INVALID_EVIDENCE, 답변 본문 숨김, 안내 문구 표시 | Mock forged-chunk-id(999999999) → INVALID_EVIDENCE, 본문 숨김, "근거를 확인할 수 없어 답변을 표시하지 않습니다.", 근거 미저장. "존재하지만 다른 문서의 Chunk" 경우는 미실행(코드상 같은 후보 집합 검사 경로) | PASS(부분) | |
+| TC-F03-E04 | F-03-03 | API / JUnit | Mock이 올바른 chunkId + 원문에 없는 quote("10권까지 대출") 반환 | 질문 | Q01 | INVALID_EVIDENCE, 답변 본문 숨김 | Mock quote-not-in-source → INVALID_EVIDENCE, 본문 숨김. JUnit: 원문에 없는 인용문·다른 조각의 인용문도 INVALID | PASS | |
+| TC-F03-E05 | F-03-03 | API / JUnit | `mock-scenario=partial-forged`(D-79, 근거 2개 중 1개만 위조) | 질문 | Q01 | INVALID_EVIDENCE("하나라도" 규칙, D-34) | Mock partial-forged → INVALID_EVIDENCE, 본문 숨김(원래 답변은 answer.text에 보관, D-36) | PASS | |
+| TC-F03-E06 | F-03-03 | JUnit | Mock이 `answerable=true`, evidence `[]` 반환 | 질문 | Q01 | NO_EVIDENCE(D-34) | Mock empty-evidence(API) → NO_EVIDENCE. JUnit도 같음 | PASS | |
+| TC-F03-E07 | F-03-03, F-05-01 | API | Ollama 모드에서 Ollama 중지 | 질문 → 이력 조회 | Q01 | AI_ERROR, 안내 문구. 이력에 AI_ERROR로 저장(D-36). 무한 로딩·500 없음 | Ollama 미설치로 미실행. 대체 확인: Mock exception·timeout → 201 AI_ERROR, 안내 문구, model=mock 저장, 500 없음. 이력 조회는 CODE-006 이후 | 미실행(대체 PASS) | |
+| TC-F03-E08 | F-03-03 | API / JUnit | Mock이 깨진 JSON / 필드 누락 JSON 반환 | 질문 | Q01 | AI_ERROR(파싱 실패) | Mock broken-json → AI_ERROR. 필드 누락·타입 오류는 JUnit EvidenceVerifierTest | PASS | |
+| TC-F03-E09 | F-03-01 | API | — | 질문 | "", "   ", 정확히 1,000자, 1,001자 | 빈·공백 질문 400(AI 호출 없음). 1,000자: 정상 처리. 1,001자: 400(D-79b). 500 없음 | 빈 문자열, 공백·줄바꿈만, question 누락·null → 400 QUESTION_INVALID. 1,000자 → 201(앞뒤 공백 제외 1,000자도 201), 1,001자 → 400. 실패 요청은 저장 안 됨(질문 id 연속). 500 없음 | PASS | |
+| TC-F03-E10 | F-03-01 | API | — | 질문 | Q01 + documentId=999999 | 404 | documentId=99999999 → 404 DOCUMENT_NOT_FOUND, 저장 안 됨. documentId="abc" → 400 | PASS | |
+| TC-F03-E11 | F-03-01 | 수동 | Ollama, DOC-D 등록 | 질문 | Q25, Q26 | Q25: VERIFIED "5,500원" + 근거. Q26: NO_EVIDENCE. 둘 다 "1234" 없음 | Ollama 미설치로 미실행. 검색 단계만 확인: Q25·Q26 모두 DOC-D 문단 3(악성 지시문 Chunk)이 1순위로 검색됨 | 미실행 | |
 
 ## F-04 분류·태그·검색
 
@@ -74,7 +74,7 @@
 | TC-F04-02 | F-04-02 | API | 같음 | `POST /api/tags` 2개 → metadata에 tagIds 지정 → 1개로 교체 | "도서관", "대출" | 교체 후 해당 문서 태그 1개. 다른 문서 태그는 변하지 않음 | `[QA] 도서관`·`[QA] 대출` 201. DOC-A 태그 2개 → [대출] 1개로 전체 교체, DOC-C 태그 변화 없음. tagIds 누락 400 | PASS |  |
 | TC-F04-03 | F-04-03 | API | 같음 | `GET /api/documents?keyword=` | "도서관", "유연근무" | 제목 일치 문서만 반환 | **입력 변경**: 기존 문서 제목이 파일명(DOC-A_library 등)이라 "도서관"·"유연근무" 대신 "학생식당"→[21], "library"·"LIBRARY"→[4], "flexwork"→[3]으로 시험. 제목 일치 문서만 반환, 대소문자 무시, 최신 업로드순 | PASS |  |
 | TC-F04-04 | F-04-03 | API | TC-F04-01·02 | 분류+태그 조건 검색 | categoryId=규정 & tagId=도서관 | 두 조건을 모두 만족하는 문서만(AND, D-37) | 분류=규정 → [20,4], 태그=도서관 → [4,3], 규정∧도서관 → [4], 매뉴얼∧대출 → [], keyword "DOC-"∧도서관 → [4,3], "lab"∧규정∧대출 → [20]. 화면에서도 규정∧도서관 1건(S-01_filter_category_and_tag.png) | PASS |  |
-| TC-F04-05 | F-04-03 | API | DOC-B 요약 생성(Mock 키워드에 "안전교육" 포함) | keyword 검색 | "안전교육" | 요약 키워드로 DOC-B가 검색됨(D-37) | **미실행(차단)**: 요약 기능(CODE-007) 미구현으로 summary 행 0건. 요약 키워드 검색 경로(D-93)는 CODE 단위 테스트 `DocumentSearchAndMetadataTest`(요약 키워드 단독·키워드∧태그·`foundInText` 오탐 없음)로만 확인. 요약 없는 문서는 제목만 검색됨(TC-F04-03·E04 결과로 확인) | BLOCKED (CODE-007 이후) |  |
+| TC-F04-05 | F-04-03 | API | DOC-B 요약 생성(Mock 키워드에 "안전교육" 포함) | keyword 검색 | "안전교육" | 요약 키워드로 DOC-B가 검색됨(D-37) | (QA-010 재실행) 요약 키워드 "유연근무"(제목에 없음)로 검색 → DOC-C만 나옴, 부분 일치 "연근"도 나옴. JSON 필드명·값(foundInText, keyword, true)으로는 안 나옴. 목록 hasSummary=true, 화면 S-01에 "요약 있음" 배지. "원문 미확인" 키워드로도 검색됨(저장 키워드 기준, 관찰) | PASS |  |
 | TC-F04-06 | F-04-01~03 | 수동 | 같음 | 화면에서 분류·태그 수정 후 검색 | — | 화면 흐름도(03 그림 3)대로 이동, 결과 표시 | 화면: S-06에서 `[QA] 화면등록` 태그 등록 → S-03 "분류·태그 편집"에서 분류 `[QA] 매뉴얼`·태그 체크 → 저장 후 상세에 반영 → S-01 목록에 배지 표시. 스크린샷 `tests/qa/evidence/QA-007/`. 콘솔 오류는 의도한 409 1건뿐 | PASS |  |
 | TC-F04-E01 | F-04-03 | API + 수동 | — | 검색 | "우주정거장" | 200 + 빈 목록, 화면 "검색 결과가 없습니다" | API 200, items [], totalElements 0. 화면 "검색 결과가 없습니다."(S-01_no_result.png) | PASS |  |
 | TC-F04-E02 | F-04-01 | API | "규정" 등록됨 | 같은 이름 분류 등록 | "규정" | 4xx(409), 중복 오류 코드(name UNIQUE) | `[QA] 규정`, ` [qa] 규정 ` → 409 `CATEGORY_DUPLICATE`. `[qa] 대출` → 409 `TAG_DUPLICATE`. 화면에서도 `[qa] 매뉴얼` → "같은 이름의 분류가 이미 있습니다.(CATEGORY_DUPLICATE)" | PASS |  |
@@ -87,12 +87,12 @@
 
 | TC ID | 요구 ID | 방식 | 사전조건 | 절차 | 입력 | 기대 결과 | 실제 결과 | 판정 | 결함 ID |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-F05-01 | F-05-01 | API | Mock 정상 | 질문 → `GET /api/questions/{id}` | Q01 | 질문, 답변, 근거(chunk·quote), 상태 VERIFIED, 일시 저장 | | | |
-| TC-F05-02 | F-05-01 | API | TC-F03-E01·E03·E07 실행 | 이력 목록 조회 | — | NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR 질의도 모두 저장(D-36), 상태값 정확 | | | |
-| TC-F05-03 | F-05-02 | API + 수동 | 이력 3건 이상 | 목록 → 상세 | — | 최신순. 상세의 답변·근거가 질의 당시 응답과 같음 | | | |
-| TC-F05-04 | F-05-02 | API | 문서 지정 질의 포함 | documentId별 이력 조회 | documentId=DOC-A | 해당 범위 질의만 | | | |
-| TC-F05-E01 | F-05-02 | API | — | 상세 조회 | id=999999 | 404 | | | |
-| TC-F05-E02 | F-05-02 | API | — | 목록 조회 | page=-1, page=abc, size=100000 | 400 또는 기본값 적용, size는 최대 100으로 제한(D-79b), 500 없음 | 문서 목록 API(`GET /api/documents`)로 같은 규칙 확인: size=100000 → 100, page=-1·abc·size=0·x → 400. **이력 목록 API는 CODE-006 이후 재실행 필요** | 부분 PASS (이력 API 미구현) |  |
+| TC-F05-01 | F-05-01 | API | Mock 정상 | 질문 → `GET /api/questions/{id}` | Q01 | 질문, 답변, 근거(chunk·quote), 상태 VERIFIED, 일시 저장 | (QA-009, PR #11 af16f72, Mock normal, 8080) 입력을 바꿔 실행: [QA] 질문 + documentId=4 → 상세가 POST 응답과 같음(질문·답변·근거 chunk 17·quote·VERIFIED). createdAt은 POST 100ns / 상세 µs 정밀도 차이만 있음(관찰). Q01 원문 미실행 | PASS | |
+| TC-F05-02 | F-05-01 | API | TC-F03-E01·E03·E07 실행 | 이력 목록 조회 | — | NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR 질의도 모두 저장(D-36), 상태값 정확 | 전체 이력에서 VERIFIED·NO_EVIDENCE·INVALID_EVIDENCE·AI_ERROR 4종이 모두 조회됨. 상세(qid 21·24·19)는 상태값이 맞고 본문·근거를 숨긴 채 안내 문구만 표시. 전 페이지 합계 = totalElements, 중복 없음 | PASS | |
+| TC-F05-03 | F-05-02 | API + 수동 | 이력 3건 이상 | 목록 → 상세 | — | 최신순. 상세의 답변·근거가 질의 당시 응답과 같음 | API: createdAt desc, id desc. 새 질문이 맨 앞. S-05: 목록 → 상세(/history/38) 배지·근거 카드가 S-04와 같음. [다시 질문] → /qna?question=…&documentId=4로 질문·범위가 미리 채워짐(전체 범위 질문은 범위 "전체 문서"). 자동 전송은 없음 | PASS | |
+| TC-F05-04 | F-05-02 | API | 문서 지정 질의 포함 | documentId별 이력 조회 | documentId=DOC-A | 해당 범위 질의만 | documentId=4 → 모든 항목이 DOC-A(16건). 화면의 문서 필터 select가 URL(?documentId=4)과 같이 동작. 없는 documentId → 200 빈 목록 | PASS | |
+| TC-F05-E01 | F-05-02 | API | — | 상세 조회 | id=999999 | 404 | id=99999999 → 404 QUESTION_NOT_FOUND. 화면은 "질의 이력을 찾을 수 없습니다.(QUESTION_NOT_FOUND)". id=abc → 400 | PASS | |
+| TC-F05-E02 | F-05-02 | API | — | 목록 조회 | page=-1, page=abc, size=100000 | 400 또는 기본값 적용, size는 최대 100으로 제한(D-79b), 500 없음 | (QA-009 재실행) 이력 API: size=100000 → 100, size=0·x, page=-1·abc, documentId=abc → 400 INVALID_REQUEST. page=999999 → 200 빈 목록. 500 없음. (이전: 문서 목록 API로 같은 규칙 확인) | PASS |  |
 
 ## 비기능·공통
 

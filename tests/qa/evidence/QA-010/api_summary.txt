@@ -1,0 +1,36 @@
+## scenario=normal
+PASS | normal | TC-F02-01 | 요약 생성 200, model=mock, aiGenerated·mock=true | 200 키워드=[('유연근무', True), ('근무한다', True), ('업무', True), ('가람구청', True), ('문서는', True)] verified=5
+PASS | normal | TC-F02-01 | 상세의 summary = POST 응답 | 200
+PASS | normal | TC-F02-03 | normal: 키워드 모두 foundInText=true | 5/5
+PASS | normal | TC-F02-04 | 재생성 200(덮어쓰기, 행 수는 DB로 확인) | 200 같은 내용=True
+PASS | normal | TC-F04-05 | 요약 키워드 '유연근무'로 검색 → 문서 3 포함(제목에는 없음) | 200 [3]
+PASS | normal | TC-F04-05 | 키워드 부분 일치 '연근' → 포함 | 200 [3]
+PASS | normal | TC-F04-05 | JSON 필드명·값 'foundInText'로는 안 걸림 | 200 []
+PASS | normal | TC-F04-05 | JSON 필드명·값 'keyword'로는 안 걸림 | 200 []
+PASS | normal | TC-F04-05 | JSON 필드명·값 'true'로는 안 걸림 | 200 []
+PASS | normal | TC-F04-05 | 목록 hasSummary=true | True
+PASS | normal | TC-F02-E04 | 없는 문서 → 404 DOCUMENT_NOT_FOUND | 404 {'code': 'DOCUMENT_NOT_FOUND', 'message': '문서를 찾을 수 없습니다.'}
+PASS | normal | TC-F02-E04 | 문서 id 문자 → 400 | 400
+FAIL | normal | 관찰 | 요약 없는 문서 20에 동시 생성 2건 | 응답 [200, 500]
+소계 normal: PASS 12 / FAIL 1
+## scenario=summary-unknown-keyword
+PASS | summary-unknown-keyword | TC-F02-01 | 요약 생성 200, model=mock, aiGenerated·mock=true | 200 키워드=[('유연근무', True), ('근무한다', True), ('업무', True), ('가람구청', True), ('문서는', True), ('원문에없는Mock키워드', False)] verified=5
+PASS | summary-unknown-keyword | TC-F02-01 | 상세의 summary = POST 응답 | 200
+PASS | summary-unknown-keyword | TC-F02-03 | 가짜 키워드 foundInText=false, 나머지 true | 5/6
+INFO | summary-unknown-keyword | TC-F04-05 | 원문 미확인 키워드로도 검색되는지 | 200 [3, 2] (D-93은 저장 키워드 기준)
+소계 summary-unknown-keyword: PASS 3 / FAIL 0
+## scenario=exception
+PASS | exception | TC-F02-E01~E03 | 실패 응답 (502, 'AI_ERROR') | 502 {'code': 'AI_ERROR', 'message': '[Mock] AI 호출 실패 시나리오'}
+PASS | exception | TC-F02-E01~E03 | 기존 요약 유지(D-41) | 같음=True
+PASS | exception | TC-F02-E01~E03 | 문서·Chunk 유지 | chunks 7 → 7
+소계 exception: PASS 3 / FAIL 0
+## scenario=timeout
+PASS | timeout | TC-F02-E01~E03 | 실패 응답 (504, 'AI_TIMEOUT') | 504 {'code': 'AI_TIMEOUT', 'message': '[Mock] AI 응답 시간 초과 시나리오'}
+PASS | timeout | TC-F02-E01~E03 | 기존 요약 유지(D-41) | 같음=True
+PASS | timeout | TC-F02-E01~E03 | 문서·Chunk 유지 | chunks 7 → 7
+소계 timeout: PASS 3 / FAIL 0
+## scenario=broken-json
+PASS | broken-json | TC-F02-E01~E03 | 실패 응답 (502, 'AI_ERROR') | 502 {'code': 'AI_ERROR', 'message': 'AI 요약 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.'}
+PASS | broken-json | TC-F02-E01~E03 | 기존 요약 유지(D-41) | 같음=True
+PASS | broken-json | TC-F02-E01~E03 | 문서·Chunk 유지 | chunks 7 → 7
+소계 broken-json: PASS 3 / FAIL 0

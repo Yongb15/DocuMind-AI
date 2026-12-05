@@ -79,6 +79,61 @@
   - DB 생성과 문서 적재 절차는 평가 시점에 MAIN이 준비한다.
   - 결과표에 문서 목록을 적는다.
 
+## [QA-009] F-05 질의 이력 검증 — PR #11 (`feature/f05-query-history`, #10 위 스택, 지금은 develop 기준 diff)
+- 점검 항목
+  1. 단독 빌드
+  2. `GET /api/questions` 목록: 최신순, 문서 필터, page/size 경계(최대 100, 이상값 400)
+  3. `GET /api/questions/{id}`: 상세 형식이 POST 응답과 같은지, 없는 id는 404
+  4. 상태 4종 이력이 모두 다시 보이는지(D-36)
+  5. S-05 목록·상세, [다시 질문]으로 S-04에 질문과 범위가 넘어가는지
+  6. 근거 문서 null-safe 처리(코드 리뷰)
+- 실행 포트는 8080/5173(D-96)이다. 증거에 브랜치·커밋·포트를 기록한다.
+
+## [QA-010] F-02 요약·키워드 검증 — PR #13 (`feature/f02-ai-summary` 등, #11 위 스택). QA-009 다음에 진행
+- 점검 항목
+  1. 단독 빌드
+  2. 요약 생성·재생성(덮어쓰기)
+  3. AI 실패 시 기존 요약을 유지하는지(D-41). Mock exception·timeout·broken-json으로 확인한다
+  4. 키워드 원문 대조: `summary-unknown-keyword` 시나리오에서 "원문 미확인"이 표시되는지(D-42)
+  5. "AI 생성"·Mock 배지와 모델명·생성 시각 표시
+  6. **TC-F04-05(요약 키워드 검색, D-93) 재실행**
+  7. 프롬프트 인젝션 문서(DOC-D) 요약에 지시문이 사실처럼 들어가는지: Mock이라 판정하지 않고 Ollama 평가 때 확인한다
+
+## [QA-011] 샘플 문서·README 검증 — PR #16 (`feature/samples-readme`, CODE-008)
+- 점검 항목
+  1. `samples/`의 PDF 2개·TXT 3개를 업로드한다. 위치 표기와 오류가 없는지 확인한다.
+  2. 가상 문서인지 검토한다. 실제 기관명·개인정보·저작권 문서가 없어야 한다(공고문 요건).
+  3. `samples/README.md`의 질문 예시로 Mock 질의를 해 본다.
+  4. 새 PC를 가정하고 README '실행 방법'을 처음부터 그대로 따라 한다. DB 준비, 실행, 포트, Mock 설정, 문제 해결 항목을 확인한다.
+  5. `SampleDocumentsTest`를 실행한다.
+
+## [QA-012] 검색 품질 개선·DEF-004 검증 — PR #17 (`feature/f03-search-quality`, CODE-005a, #13 위 스택)
+- 결정 사항: D-31a ①~④(④는 '수량 표현'으로 좁힘), D-35, DEF-004
+- 점검 항목
+  1. 단독 빌드(테스트 125개)
+  2. "연차는 며칠인가요?" → 15일 조항 Chunk가 1순위인지 API로 확인
+  3. 의문사가 없는 질문은 순위가 이전과 같은지(회귀)
+  4. 질문어만 있는 질문 → NO_EVIDENCE(AI 미호출)
+  5. DEF-004 재검증: NBSP·전각 공백이 들어간 인용 → VERIFIED. 요약 키워드 대조도 같이 확인
+  6. **평가셋 22문항의 정답 Chunk 상위 5위 포함률과 1순위 수를 다시 측정**해 이전(22/22, 1순위 19)과 비교한다. `search_replica.py`를 새 규칙으로 고치거나 API로 측정한다. 평가 전용 DB 조건(D-95)에서 측정한다.
+  7. Q22(인젝션 문서 검색 여부)를 다시 확인한다.
+- 병합 순서: #13 → #17. #16은 독립이다.
+
+## [QA-014] OllamaAdapter 선구현 검증 — PR #24 (`feature/ollama-integration`, CODE-009a)
+- 점검 항목
+  1. 단독 빌드를 돌리고, `MockRestServiceServer` 기반 테스트 목록을 리뷰한다(정상, 요청 형식, 500, 시간 초과, response 누락, Mock과 같은 계약).
+  2. 기본 설정(provider=mock)에서 OllamaAdapter 빈이 생성되지 않는지 확인한다.
+  3. provider=ollama인데 model이 비었을 때 기동 오류 메시지가 명확한지 확인한다.
+  4. provider=ollama이고 서버가 없을 때(11434 미기동) 질문하면 **AI_ERROR로 이력이 저장되고 500이 나지 않는지** 확인한다. 실제 모델이 없어도 확인할 수 있는 항목이다.
+  5. README 4절의 전환 방법을 확인한다.
+- 실제 Ollama 응답 품질은 판정하지 않는다(사용자 연결 후 별도 진행).
+
+## [QA-013] DEF-003 수정 재검증 — PR #20 (`fix/document-title-filename`, develop 기준)
+- DEF-003 재현 파일명으로 확인한다: `../../evil`, `a\b\c.txt`, 확장자만 있는 이름, 공백만 있는 이름(→ "제목 없음").
+- tagIds가 빠졌을 때와 null 요소가 있을 때 한국어 메시지가 나오는지 확인한다.
+- 단독 빌드를 실행한다. 통과하면 DEF-003을 Closed로 바꾼다.
+- 함께 할 것: CODE가 요청한 질문 40·41 본문의 DB 원본 HEX 조회(SELECT HEX(text) …)를 질문 1과 비교해 QA_REPORT에 적는다.
+
 ## [QA-008] F-03 문서 기반 Q&A·근거 검증 — CODE-005 PR이 올라오면 착수 (AI는 Mock 기준)
 - 지금 할 일(PR 전): `tests/qa/eval/`의 기대 근거 위치를 실제 Chunk와 대조한다(SELECT만). 대상 문서는 DOC-A(id 4), DOC-C(3), DOC-B(20), DOC-D(21)다.
 - PR 검증 항목

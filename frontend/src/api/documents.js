@@ -1,4 +1,4 @@
-import { getJson, sendForm, sendJson } from "./client.js";
+import { getJson, request, sendForm, sendJson } from "./client.js";
 
 export function uploadDocument({ file, title }) {
   const formData = new FormData();
@@ -30,6 +30,10 @@ export function searchDocuments({ keyword, categoryId, tagId, page, size }) {
     params.set("size", String(size));
   }
   return getJson(`/documents?${params.toString()}`);
+}
+
+export function generateSummary(id) {
+  return request(`/documents/${id}/summary`, { method: "POST" });
 }
 
 export function updateDocumentMetadata(id, { categoryId, tagIds }) {

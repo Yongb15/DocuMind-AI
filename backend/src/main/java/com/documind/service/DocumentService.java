@@ -105,7 +105,7 @@ public class DocumentService {
     public DocumentDetailResponse getDetail(Long documentId) {
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new DocuMindException(ErrorCode.DOCUMENT_NOT_FOUND));
-        return DocumentDetailResponse.from(document);
+        return DocumentDetailResponse.from(document, summaryRepository.findByDocumentId(documentId).orElse(null));
     }
 
     /** F-04-03: 제목·요약 키워드·분류·태그 조건을 AND로 결합해 최신 업로드순으로 찾는다 (D-37, D-92). */

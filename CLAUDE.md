@@ -109,3 +109,5 @@
 - 서버를 띄우기 전에 그 포트가 비어 있는지 확인한다. 남의 포트에서 실행 중인 서버는 종료하지 않고, 소유 세션에 알린다.
 - MySQL `documind`는 공유 DB다. 테스트 데이터에는 `[QA]`/`[CODE]` 접두사를 붙이고, 남의 데이터는 수정하거나 삭제하지 않는다.
 - 검증 증거에는 실행한 서버의 브랜치·커밋·포트를 함께 기록한다.
+- Vite proxy 대상은 환경변수 `DOCUMIND_API_TARGET`(기본 http://localhost:8080)으로 바꾼다. CODE는 `DOCUMIND_API_TARGET=http://localhost:18080 npm run dev -- --port 15173`.
+- **Chrome 디버깅 포트 9222는 공유한다**(chrome-devtools MCP 고정). 각 세션은 자기가 연 페이지(new_page)에서만 작업한다. 다른 세션의 탭과 브라우저는 닫지 않는다. 시작 전 `list_pages`로 현재 페이지를 확인하고, 작업 탭의 URL 포트로 내 서버인지 확인한다.
