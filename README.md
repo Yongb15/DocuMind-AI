@@ -92,7 +92,7 @@ PowerShell의 `$env:` 설정은 그 창을 닫을 때까지 유지된다. 기본
 저장소 최상위 폴더에서 한 터미널로 차례로 실행한다.
 ```bash
 cd backend && ./gradlew build && cd ..     # 컴파일 + JUnit 테스트(H2, MySQL·Ollama 불필요)
-cd frontend && npm run build && cd ..      # 프로덕션 번들 → frontend/dist
+cd frontend && npm test && npm run build && cd ..   # 프론트 단위 테스트(Node 내장 node:test) + 프로덕션 번들 → frontend/dist
 ```
 테스트 결과 보고서는 `backend/build/reports/tests/test/index.html`에 생긴다.
 
@@ -101,8 +101,7 @@ cd frontend && npm run build && cd ..      # 프로덕션 번들 → frontend/di
 |---|---|
 | 백엔드가 시작되지 않고 로그에 `Access denied for user '${DB_USERNAME}'@'localhost'` | `application-local.yml`이 없고 환경변수 `DB_USERNAME`·`DB_PASSWORD`도 없다 → 2절 |
 | 백엔드 로그에 `Access denied for user 'documind'@'localhost'` | 계정은 읽었지만 비밀번호가 틀리거나 계정이 없다 → 2절의 SQL과 `application-local.yml` 값 확인 |
-| 화면에 `요청에 실패했습니다. (HTTP 502)` | 프론트(Vite)는 켜져 있지만 백엔드가 꺼져 있거나 포트가 다르다 → 터미널 1의 백엔드 실행, 3절 포트 설정 확인 |
-| 화면에 `서버에 연결할 수 없습니다. 백엔드가 실행 중인지 확인해 주세요.` | 프론트 서버(Vite) 자체에 연결되지 않았다 → 터미널 2의 `npm run dev`가 켜져 있는지 확인 |
+| 화면에 `서버에 연결할 수 없습니다. 백엔드 실행 상태를 확인해 주세요. (SERVER_UNREACHABLE)` | 백엔드가 꺼져 있거나 포트가 다르다 → 터미널 1의 백엔드 실행, 3절 포트 설정 확인. (프론트 서버까지 꺼져 있으면 페이지 자체가 열리지 않는다 → 터미널 2의 `npm run dev` 확인) |
 | TXT 업로드 시 `파일을 읽을 수 없습니다. 손상된 파일인지 확인하고, TXT는 UTF-8로 저장해 주세요. (UNREADABLE_FILE)` | 파일이 UTF-8이 아니다(예: 메모장의 ANSI). UTF-8로 다시 저장 |
 | PDF 업로드 시 `내용이 없는 문서입니다. (빈 파일이거나, 글자를 추출할 수 없는 스캔 이미지 PDF입니다.) (EMPTY_DOCUMENT)` | 글자 레이어가 없는 스캔 이미지 PDF다(OCR은 범위 밖) |
 | 백엔드 로그에 `Web server failed to start. Port 8080 was already in use.` | 이미 8080을 쓰는 프로그램이 있다. `bootRun`을 멈춘 뒤 Gradle만 종료되고 java 프로세스가 남은 경우가 많다 → 작업 관리자에서 해당 java를 종료하거나 3절처럼 포트를 바꿔 실행 |
