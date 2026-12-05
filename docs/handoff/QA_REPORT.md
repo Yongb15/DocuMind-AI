@@ -18,7 +18,7 @@
 | #13 | feature/f02-ai-summary (389fdb9) | **승인** | 빌드 118/118, 요약 API 24/25(생성·재생성 덮어쓰기·키워드 원문 대조·실패 3종에서 기존 요약 유지·404), TC-F04-05 재실행 PASS, S-03·S-01 화면 확인. 신규 Low 2건(DEF-005 동시 생성 500, DOC-016 모델명·시각 표시 설계 누락). 둘 다 병합 차단 아님 |
 | #17 | feature/f03-search-quality (6c83797 → head 5c3604d, 앱 코드 diff 0) | **승인** | 빌드 125/125. "연차는 며칠인가요?" 15일 조항 1순위, 질문어만 있는 질문 NO_EVIDENCE(AI 미호출), API 1순위 31문항이 재현 v2와 전부 일치(32/32). 평가 문서 기준 상위5 22/22·1순위 19(이전과 같음, Q20 1→3·Q21 2→1). DEF-004 해소 → Closed |
 | #20 | fix/document-title-filename (83a09a6) | **승인** | 단독 빌드 100/100, develop 병합 트리 빌드 126/126(충돌 없음). 경로 파일명 5종은 마지막 이름만 제목, 확장자만·공백만은 "제목 없음", tagIds 누락·null·null 요소는 한국어 메시지 400. API 18/18. DEF-003 Closed |
-| #16 | feature/samples-readme (fbdfe27) | **조건부 승인** | 새 clone으로 README를 따라 함: JDK17 기본에서 빌드 127/127, npm 빌드, 설정 없을 때 오류 증상 일치. 샘플 5개 업로드·위치 표기 정상, 가상 문서 확인. README 질문 8개 중 "우주정거장" 예시가 NO_EVIDENCE가 아니라 VERIFIED(**DOC-017**, 문구 2개 수정 후 병합 권장). 별도로 PDF 검색 결함 **DEF-006**(Medium, PR #16 원인 아님) 등록 |
+| #16 | feature/samples-readme (fbdfe27 → 최종 head b2e838b) | **승인** | 새 clone으로 README를 따라 함(JDK17 기본 빌드 127/127, npm 빌드, 설정 없을 때 오류 증상 일치). 샘플 5개 업로드·위치 표기·가상 문서 확인. b2e838b에서 DOC-017 질문 2개 교체·README nit 4건 반영 확인(앱 코드는 develop 병합분뿐, 브랜치 자체 변경은 SampleDocumentsTest만) → DOC-017 Closed. DEF-006(Medium)은 D-99·FIX-003에서 처리 |
 | #28 | fix/summary-concurrency-model (3aa66f6) | **승인** | 단독 빌드 122/122, develop 병합 트리 130/130. MySQL 동시 요약 생성 44건 모두 200·500 0건(실제 경합 21회를 재시도로 처리), 문서마다 summary 1행. 요약 패널 "모델: mock" 표시. DEF-005·DOC-016 Closed |
 
 ---
@@ -584,6 +584,15 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 
 **PR #16 조건부 승인.** 샘플·README·SampleDocumentsTest는 요건을 충족한다. samples/README의 시연 질문 2개(DOC-017)는 바꾸고 병합하기를 권장한다. 바꾼 뒤 QA는 문구 diff만 확인한다. DEF-006은 별도 수정 대상이다.
 
+
+### PR #16 최종 head 재확인 (b2e838b) — 2026-12-05
+
+- `git diff fbdfe27 b2e838b`: 문서 변경은 `README.md`·`samples/README.md`뿐이다. `backend/`·`frontend/` 변경 5개 파일은 develop 병합분(#20 등, 이미 승인)이다. 머지 베이스 대비 브랜치 자체 앱 변경은 `SampleDocumentsTest` 하나다.
+- DOC-017: "연차휴가 이월 기한은?"(재현에서 제6조 1순위), "우주정거장은 언제 발사하나요?"(샘플·평가 문서 모두 검색 0건)로 교체됐다. → **Closed**
+- README nit 4건 반영: 3절 "터미널 2개", 5절 `&& cd ..`, 4절 PowerShell·CMD 예시, 상단 "MAIN 초안" 문구 삭제, 6절 실제 오류 문구.
+- 6절의 새 문구를 직접 재현했다. ① 설정 없이 bootRun → `Access denied for user '${DB_USERNAME}'@'localhost'`(QA-011 앞 절) ② 백엔드 없이 Vite만 띄움 → proxy 502, 화면 "요청에 실패했습니다. (HTTP 502) (UNKNOWN_ERROR)"(`S-01_backend_down_502.png`). 화면에는 뒤에 코드가 붙지만 README의 문구로 찾을 수 있다.
+- **최종 판정: PR #16 승인(b2e838b).**
+
 ---
 
 ## [QA-015] FIX-002 요약 동시 생성·모델명 표시 검증 (PR #28) — 2026-12-05
@@ -625,8 +634,8 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 
 ## 다음 작업
 
-1. ~~DEF-003·DEF-004·DEF-005·DOC-016~~ 해소. 남은 결함: DEF-006(D-99, FIX-003 → QA-016), DOC-017(#16 문구 수정 대기).
+1. ~~DEF-003·DEF-004·DEF-005·DOC-016~~ 해소. 남은 결함: DEF-006(D-99, FIX-003 → QA-016), ~~DOC-017~~ Closed.
 2. ~~PR #11(F-05, QA-009)~~ 완료(승인).
-3. ~~PR #13·#17·#20·#28~~ 완료(승인), PR #16 조건부 승인(DOC-017 문구 diff 확인 대기). 다음 QA-014(PR #24), 이후 QA-016(FIX-003).
+3. ~~PR #13·#17·#20·#28~~ 완료(승인), PR #16 승인(b2e838b). 다음 QA-014(PR #24), 이후 QA-016(FIX-003).
 4. 모델이 확정되고 평가셋이 사용자 검토를 통과하면 전용 DB `documind_eval`에서 평가를 실행한다(T-Q05, D-95). Q22 실제 상태, TC-F03-E07·E11도 이때 실행.
 5. ~~CODE-005a 후 `search_replica.py` 갱신·Q27·Q22 재확인~~ 완료(QA-012). Q27 문구는 사용자 검토 대기(T-U11).
