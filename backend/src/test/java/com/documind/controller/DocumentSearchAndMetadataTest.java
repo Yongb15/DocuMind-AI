@@ -210,7 +210,12 @@ class DocumentSearchAndMetadataTest {
     void updateMetadata_tagIds가_없으면_400() throws Exception {
         patchMetadata(libraryRule.getId(), "{\"categoryId\":null}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value(
+                        "태그 목록(tagIds)을 보내 주세요. 태그를 모두 지우려면 빈 배열 []을 보내면 됩니다."));
+        patchMetadata(libraryRule.getId(), "{\"categoryId\":null,\"tagIds\":[null]}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("태그 id에는 null을 넣을 수 없습니다."));
     }
 
     private Document saveDocument(String title, Category category, List<Tag> tags) {
