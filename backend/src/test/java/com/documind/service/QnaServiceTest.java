@@ -64,6 +64,15 @@ class QnaServiceTest {
     }
 
     @Test
+    void ask_질문어만있으면_AI를호출하지않고_NO_EVIDENCE_CODE005a() {
+        // 필수 ③: 불용어(며칠·언제·어디)만 남으면 검색 토큰이 없어 검색 0건
+        QuestionAnswerResponse response = qnaService.ask("며칠? 언제? 어디인가요?", null);
+
+        assertThat(mockAiProvider.lastPrompt()).isNull();
+        assertThat(response.status()).isEqualTo(AnswerStatus.NO_EVIDENCE);
+    }
+
+    @Test
     void ask_정상이면_VERIFIED와_근거를저장하고_Mock표시() {
         QuestionAnswerResponse response = qnaService.ask("연차는 며칠인가요?", leaveRule.getId());
 

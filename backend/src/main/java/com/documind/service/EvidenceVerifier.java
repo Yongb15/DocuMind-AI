@@ -20,7 +20,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class EvidenceVerifier {
 
-    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    // \s는 NBSP(U+00A0)·전각 공백(U+3000)을 포함하지 않아 유니코드 공백 문자(\p{Z})도 함께 지운다 (DEF-004)
+    static final Pattern WHITESPACE = Pattern.compile("[\\s\\p{Z}]+");
 
     private final ObjectMapper objectMapper;
 

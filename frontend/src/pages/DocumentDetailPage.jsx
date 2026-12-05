@@ -4,6 +4,7 @@ import { getDocument } from "../api/documents.js";
 import ErrorMessage from "../components/ErrorMessage.jsx";
 import MetadataEditor from "../components/MetadataEditor.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import SummaryPanel from "../components/SummaryPanel.jsx";
 import { formatDateTime, formatLocation } from "../utils/format.js";
 
 function DocumentDetailPage() {
@@ -106,6 +107,12 @@ function DocumentDetailPage() {
           </dd>
         </div>
       </dl>
+
+      <SummaryPanel
+        documentId={detail.id}
+        summary={detail.summary}
+        onGenerated={(summary) => setDetail((previous) => ({ ...previous, summary }))}
+      />
 
       <div className="section-header">
         <h2>원문 조각 ({detail.chunks.length}개)</h2>

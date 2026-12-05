@@ -31,7 +31,9 @@
 | DEF-002 | F-01-03 | Low | 작업 트리 `DomainMappingTest` "조각원문은_800자를_넘어도_잘리지않고_저장된다" | F-1 회귀 테스트가 H2에서 실행되어 수정 전 코드에서도 통과함. MySQL tinytext 결함을 잡지 못함 | Closed (D-89: MySQL 수동 확인 TC-COM-05로 대체) | 2026-12-02 |
 | DOC-015 | F-01-03 | Low | DECISIONS D-22, 03 docx 6절 | 800자 분할 시 자르는 위치 규칙(문장 끝→공백→강제)과 경계 공백 제거가 문서에 없음. 구현은 CODE 자체 결정 | Closed | 2026-12-02 |
 | DEF-003 | F-01-01, NFR-03 | Low | `DocumentService` 제목 결정(파일명 사용) | 업로드 파일명에 경로가 들어 있으면 경로 그대로 제목이 됨(`../../evil.txt` → 제목 `../../evil`) | Open | 2026-12-02 |
-| DEF-004 | F-03-03, D-35 | Low | `EvidenceVerifier.containsIgnoringWhitespace` (`\s+`) | Java `\s`는 ASCII 공백만 지움. 원문·인용문에 NBSP(U+00A0)·전각 공백(U+3000)이 있으면 맞는 인용도 INVALID_EVIDENCE | Open | 2026-12-03 |
+| DEF-004 | F-03-03, D-35 | Low | `EvidenceVerifier.containsIgnoringWhitespace` (`\s+`) | Java `\s`는 ASCII 공백만 지움. 원문·인용문에 NBSP(U+00A0)·전각 공백(U+3000)이 있으면 맞는 인용도 INVALID_EVIDENCE | Closed (PR #17, QA-012) | 2026-12-03 |
+| DEF-005 | F-02-01, D-40 | Low | `SummaryService.generate` 저장(요약이 없는 문서의 첫 INSERT) | 같은 문서에 요약 생성 요청 2건이 동시에 오면 한 건은 summary.document_id UNIQUE 위반으로 500 `INTERNAL_ERROR`(데이터는 1행으로 정상) | Open | 2026-12-03 |
+| DOC-016 | F-02-01, D-52 | Low | QA_TASK [QA-010] 5번 vs 설계(class-diagram `Summary`, 화면 S-03) | 요약에 "모델명·생성 시각 표시"를 요구하지만 Summary에 생성·수정 시각 필드가 없고, 화면은 Mock 배지만 보여 주며 모델명은 표시하지 않음 | Open | 2026-12-03 |
 
 ---
 
@@ -241,6 +243,37 @@
 - 원인: Java 정규식 `\s`는 `UNICODE_CHARACTER_CLASS` 없이는 `[ 	
 ]`만 뜻함
 - 수정 제안: `Pattern.compile("\s+", Pattern.UNICODE_CHARACTER_CLASS)` 또는 `[\s\p{Z}]+`. EvidenceVerifierTest에 U+00A0·U+3000 케이스 추가
+- 같은 패턴 추가 위치(QA-010): PR #13 `SummaryService.appearsInText`도 `\s+`를 써서, 키워드 원문 대조(D-42)에서 NBSP·전각 공백이 있으면 원문에 있는 키워드도 "원문 미확인"이 될 수 있음. 함께 수정 권장
+- 처리 내역:
+  - 2026-12-03 Open (QA)
+  - 2026-12-03 수정 배정: CODE-005a (MAIN)
+  - 2026-12-05 재검증 통과 → Closed (QA, QA-012). PR #17(6c83797, 판정 head 5c3604d)의 `EvidenceVerifier.WHITESPACE = [\s\p{Z}]+`를 SummaryService도 같이 씀. PR #17 jar 클래스 직접 호출로 원문 NBSP·원문 전각 공백·인용문 NBSP·CRLF 모두 true, 음성 2건 false(`tests/qa/evidence/QA-012/def004_output.txt`). 단위 테스트 DEF-004 케이스 포함 125/125
+
+---
+
+### DEF-005 요약이 없는 문서에 동시 생성하면 한 건이 500
+
+- 관련 요구 / 관련 TC: F-02-01, D-40(문서당 요약 1개) / TC-F02-04
+- 심각도: Low (데이터는 1행으로 정상이고, 화면은 생성 중 버튼을 비활성화하므로 일반 사용에서는 드묾. API를 동시에 호출하거나 두 탭에서 누를 때 발생. CODE-004의 분류·태그 등록은 같은 상황을 409로 처리하므로 일관성 문제)
+- 위치: `SummaryService.generate` — `findByDocumentId`가 비었을 때 `new Summary(...)` 후 `save`
+- 환경: PR #13 feature/f02-ai-summary (389fdb9), MySQL, Mock normal, 포트 8080
+- 재현 절차: 요약이 없는 문서(id 20)에 `POST /api/documents/20/summary`를 스레드 2개로 동시에 보냄(`tests/qa/api/f02_summary.py` normal 단계)
+- 기대 결과: 두 요청 모두 200(나중 것이 덮어씀), 또는 하나는 명확한 4xx/재시도 안내. 500 없음
+- 실제 결과: 200 1건, 500 1건. 서버 로그 `Duplicate entry '20' for key 'summary.UK…'` → GlobalExceptionHandler "처리되지 않은 오류" (`tests/qa/evidence/QA-010/def005_server_log.txt`). DB는 summary 1행(id 4), 실패한 INSERT가 auto_increment 3을 소비
+- 원인: 조회와 INSERT 사이에 잠금이나 UNIQUE 위반 처리가 없음(AI 호출 동안 트랜잭션을 잡지 않는 설계라 경쟁 구간이 김)
+- 수정 제안: `DataIntegrityViolationException`을 잡아 기존 행을 다시 읽어 덮어쓰거나 409로 응답. 동시 요청 테스트 1개 추가
+- 처리 내역:
+  - 2026-12-03 Open (QA)
+
+---
+
+### DOC-016 요약의 모델명·생성 시각 표시가 설계에 없음
+
+- 관련 요구: F-02-01, D-52(AI 결과 표시), QA_TASK [QA-010] 5번
+- 심각도: Low (문서·설계 간 불일치. 기능 동작에는 영향 없음)
+- 위치: `docs/design/diagrams/class-diagram.puml`의 `Summary`(id·text·keywords·model만 있음), PR #13 `SummaryResponse`·`SummaryPanel`
+- 내용: QA_TASK는 요약에 모델명과 생성 시각을 표시하라고 하지만, Summary에는 시각 컬럼이 없고 응답에도 시각이 없음. 화면은 "AI 생성"과 "테스트용(Mock) 결과" 배지만 보여 주고, 실제 모델이면 어떤 모델인지 화면에 나오지 않음(응답의 `model` 필드에는 있음)
+- 제안: MAIN이 ① 요구를 유지하면 `summary.updated_at`(재생성 시 갱신)과 화면의 모델명·시각 표시를 CODE에 지시하고, ② 범위 밖이면 QA_TASK 5번을 "모델명(Mock 배지)"으로 좁힘
 - 처리 내역:
   - 2026-12-03 Open (QA)
 

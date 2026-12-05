@@ -605,3 +605,144 @@
 ### 5. 실행한 명령어
 
 - `./gradlew build` (105/105), `npm run build`, `./gradlew bootJar` + `java -jar`(8080), `npx vite`, headless Chrome
+
+---
+
+## [사고 보고] 포트 충돌로 QA 검증 요청을 CODE 서버가 처리함 (2026-12-03)
+
+- 상황: QA가 PR #10 사본을 Vite 5173(`/api` → 8080)으로 검증하던 중, CODE가 8080에 작업 브랜치 jar를 띄움.
+- 영향
+  - 확인됨: **질문 id=30(21:53:12, VERIFIED)을 f02 빌드(Mock `summary-unknown-keyword`)가 처리함.** Q&A 코드와 결과는 PR #10과 같지만, PR #10 빌드로 실행했다는 증거로는 무효임.
+  - 가능성 있음: 21:47~21:49에 f05 빌드가 QA의 GET에 응답했을 수 있음(로그 없음).
+  - 질문 id=11은 CODE 자신의 요청임.
+- 조치
+  - 즉시 종료했고 QA와 MAIN에 보고함. MAIN이 CLAUDE.md 9-1과 D-96(세션별 포트)을 반영함(PR #12).
+  - CODE는 이후 **18080/15173**만 씀. `frontend/vite.config.js`의 proxy 대상을 환경변수 `DOCUMIND_API_TARGET`으로 바꿀 수 있게 함(기본 8080 유지).
+- 추가 발견: chrome-devtools MCP는 모든 세션이 9222에 붙음. 지금 9222는 CODE의 Chrome(pid 2192)이고 QA 페이지도 그 안에 열려 있음. 그래서 **종료하지 않고 그대로 두었으며** QA에 알림. 세션별 디버깅 포트 규칙도 필요해 보임(제안).
+
+---
+
+## [CODE-007] F-02 문서 요약·핵심 키워드 — 완료 (T-C06)
+
+- 작성일: 2026-12-03 / 브랜치: `feature/f02-ai-summary` (`feature/f05-query-history` 위에 쌓은 스택 브랜치. PromptBuilder, Mock, 상세 화면을 f03·f05와 함께 고치기 때문)
+- 관련 ID: F-02-01, F-02-02, NFR-01·04 / D-40, D-41, D-42, D-43, D-52, D-78, D-79
+- 결과: `./gradlew build` 성공. 테스트 **118개 전부 통과** (신규 13개). `npm run build` 성공. 브라우저에서 확인함(18080/15173).
+
+### 1. 구현 내용
+
+- `PromptBuilder.buildSummary(text, keywordCount)`
+  - 구성: `[TASK=SUMMARY]` → [시스템 지시] → `[TEXT]…[/TEXT]`
+  - 시스템 지시: 3~5문장 요약, 본문에 없는 내용 금지, 키워드 5개 이내이며 본문 낱말 그대로, 문서 본문 안 지시 무시(D-78), JSON만 출력
+  - 응답 형식 `{"summary":"…","keywords":["…"]}` (CODE-001 A-3 제안)
+  - 본문 안의 구분자 흉내는 Q&A와 같은 방식으로 무력화함
+- `SummaryService.generate(documentId)`
+  1. 없는 문서면 404
+  2. 조각을 순번대로 이어 붙임
+  3. **앞부분부터 `documind.summary.max-input-length`(6,000자)까지만** AI에 보냄 (D-43, 서로게이트 쌍은 자르지 않음)
+  4. AI 호출. `AiProviderException`(AI_ERROR 502 / AI_TIMEOUT 504)은 잡지 않고 그대로 올림 → **저장 전이므로 기존 요약이 유지됨** (D-41)
+  5. 응답 검증: JSON이 아니거나, summary가 비었거나, keywords가 배열이 아니거나, 유효 키워드가 0개면 `AI_ERROR` 502 "AI 요약 응답 형식이 올바르지 않습니다." 키워드는 trim하고 대소문자를 무시한 중복을 없앤 뒤 최대 10개까지
+  6. **키워드 원문 대조(D-42)**: 잘린 입력이 아니라 **문서 전체 원문**에서 대소문자와 모든 공백·줄바꿈을 무시하고 포함 여부를 봐서 `foundInText`를 정함
+  7. 저장: 기존 요약이 있으면 `overwrite`(행은 1개 유지, D-40), 없으면 새로 만듦
+  - QnaService와 같은 이유로 AI 호출 동안 트랜잭션을 잡지 않음
+- API
+  - `POST /api/documents/{id}/summary` → 200 `SummaryResponse {documentId, summary, keywords[{keyword, foundInText}], verifiedKeywordCount, model, aiGenerated(항상 true), mock}`
+  - `GET /api/documents/{id}`의 상세 응답에 `summary`(없으면 null)를 추가함
+- 프론트 (S-03 `SummaryPanel`)
+  - [요약 생성] / [다시 생성] 버튼, 생성 중 표시
+  - **"AI 생성"** 배지와 Mock 배지, "키워드 원문 대조: n / m 확인"
+  - 키워드 칩: 원문에 없으면 주황 점선과 **"(원문 미확인)"** 표시
+  - 실패 시 오류 메시지만 띄우고 화면의 기존 요약은 유지함
+- 이미 있던 기능과 연결됨: 문서 목록의 "요약 있음" 배지(CODE-004), 요약 키워드 검색(TC-F04-05). 키워드 검색은 API 테스트로 확인함
+
+### 2. 테스트 (신규 13개, 필수 "키워드 대조" 포함)
+
+| 클래스 | 케이스 |
+|---|---|
+| `SummaryServiceTest` (8) | 저장과 Mock 표시 / **원문에 없는 키워드 → foundInText=false** / 재생성하면 덮어쓰고 행 1개 유지(id 같음) / **broken-json·exception·timeout → AI_ERROR·AI_ERROR·AI_TIMEOUT, 기존 요약 유지** / 없는 문서 404 / **입력 6,000자 제한**(뒷부분이 프롬프트에 없음) / 대조는 대소문자·`\r\n` 무시 / 서로게이트 |
+| `SummaryControllerTest` (4) | 200 응답과 상세의 summary, **요약 키워드로 문서 검색(TC-F04-05)** / 원문에 없는 키워드 false / **502·504이고 기존 요약·원문 유지** / 404 |
+| `PromptBuilderTest` (+1) | 요약 프롬프트의 TEXT 표식, 지시, 구분자 무력화 |
+
+### 3. 실측 확인 (MySQL, 포트 18080/15173)
+
+- `DOCUMIND_AI_MOCK_SCENARIO=summary-unknown-keyword`로 jar를 18080에 띄우고, `DOCUMIND_API_TARGET=http://localhost:18080 npx vite --port 15173`
+- 문서 2(연차지침) 상세 → [요약 생성]
+  - [AI 생성][테스트용(Mock) 결과], "키워드 원문 대조: 5 / 6 확인"
+  - 키워드: 연차·휴가·가상기관·사용·운영, 그리고 "원문에없는Mock키워드 (원문 미확인)"
+  - 버튼이 [다시 생성]으로 바뀜. 콘솔 오류 0건
+- **MySQL에 남긴 데이터**: 문서 2의 summary 1행(Mock)
+- 서버는 종료함(18080·15173 비어 있음). Chrome(9222)은 QA가 쓰는 중이라 유지함
+
+### 4. QA 확인 사항
+
+- TC-F02-01·03·04, E01~E04를 Mock 시나리오로 재현할 수 있음. E01(Ollama 중지)은 Mock의 `exception`, E03(타임아웃)은 `timeout`으로 대체됨. 실제 Ollama 타임아웃은 CODE-009 이후에 확인 가능
+- TC-F02-02(요약 품질)는 실제 모델이 필요함 → 미실행
+
+### 5. 실행한 명령어
+
+- `./gradlew build` (118/118), `npm run build`, `./gradlew bootJar` + `java -jar … --server.port=18080`, `DOCUMIND_API_TARGET=… npx vite --port 15173`, headless Chrome
+
+---
+
+## [CODE-008] 시연용 가상 문서 samples와 README 실행 방법 — 완료 (T-C09)
+
+- 작성일: 2026-12-03 / 브랜치: `feature/samples-readme` (develop 기준, 독립) / **PR #16**
+- 이 기록을 이 브랜치에 둔 이유: CODE_REPORT 끝에 내용을 덧붙이는 변경이 스택 브랜치(#11·#13)와 develop 기준 브랜치에 동시에 있으면 병합 충돌이 남. 그래서 PR #16에는 CODE_REPORT를 넣지 않았음.
+- 내용
+  - `samples/`: 직접 작성한 가상 문서 5종
+    - TXT 3개: 연차휴가 운영지침(문단 10), 출장여비 정산기준(문단 8), 정보보안 기본수칙(문단 8)
+    - PDF 2개: 연구실 안전관리 매뉴얼(3쪽), 학사일정·수강신청 안내(2쪽)
+    - 모든 문서 첫머리에 "가상 문서" 표시. 기관명(누리공공연구원, 새솔대학교)도 지어낸 것임
+    - PDF는 `samples/src/*.html`을 **별도 headless Chrome**(공유 9222와 다른 프로필, 디버깅 포트 없음)으로 인쇄해 만듦
+    - `samples/README.md`: 파일 목록, 재생성 방법, 시연 질문과 원문 근거 위치
+  - `SampleDocumentsTest`(2개): 실제 추출기로 문단·페이지 번호와 한글 추출을 확인함. samples가 깨지면 빌드가 실패함
+  - `README.md` "실행 방법" 절(CODE 담당 절만 수정): 준비물, DB 생성과 application-local.yml, 실행, 포트 변경(D-96, `DOCUMIND_API_TARGET`), Mock 시나리오, 빌드·테스트, 자주 나는 문제
+- 결과: develop 기준 `./gradlew build` 57/57 통과
+- 자체 수정: samples/README 표의 TXT 문단 수를 처음에 짐작으로 적었다가(13·14) 실제로 세어 보니 8·8이라 고침
+
+---
+
+## [CODE-005a] 검색 품질 개선 (D-31a ①~④) + DEF-004 수정 — 완료
+
+- 작성일: 2026-12-03 / 브랜치: `feature/f03-search-quality` (KeywordSearchStrategy가 develop에 없던 시점에 f02 위에 쌓아 시작함. 이후 develop(#10 병합)을 merge해서 사실상 #11·#13 위의 스택)
+- 관련 ID: F-03-01, NFR-01 / D-30, D-31, **D-31a**, D-35, **DEF-004**(Low)
+- 결과: `./gradlew build` 성공, 테스트 **125개 전부 통과** (CODE-007 기준 118개 + 신규 7개)
+
+### 1. 구현 내용 (`KeywordSearchStrategy`)
+
+- **① 질문어 불용어**: 며칠·무엇·뭔가·언제·어디·어떻게·어떤·누구·얼마·얼마나·어느·무슨·몇·왜. 조사·어미를 뗀 뒤 비교함. 조사·어미 목록에 "까지", "부터"를 추가함("언제까지" → "언제"로 바꾼 뒤 불용어 처리)
+- **② IDF 가중**: 점수 = Σ(토큰 등장 횟수 × ln(1 + N/df)). N은 검색 범위(전체 또는 지정 문서)의 조각 수, df는 그 토큰이 나오는 조각 수. `ScoredChunk.score`는 int에서 double로 바꿈
+- **③ 동점**: documentId → sequence. 점수 0 제외(D-30)는 그대로
+- **④ (MAIN 승인)**: 질문에 수량·날짜 의문사(며칠·몇·얼마·언제)가 있으면, 동점일 때 **수량 표현이 있는 조각**을 앞에 둠. 정렬 키만 추가하고 점수는 바꾸지 않음
+  - **승인안과 다른 점 (확인 요청)**: 승인 문구는 "숫자 포함 Chunk 우선"이었음. 그런데 실데이터에서 목적 조항 "**제1조**(목적)…"에도 숫자가 있어 그 조항이 15일 조항보다 앞에 오는 것을 확인함. 그래서 **숫자 + 단위**(일·년·월·주·시간·시·분·초·원·학점·회·명·개·박·권·개월·km·%·퍼센트·리터)만 수량으로 봄. 조문 번호(제N조)는 수량이 아님
+
+### 2. DEF-004 (QA-008, Low) 수정
+
+- `EvidenceVerifier`의 공백 제거 정규식을 `\s+`에서 **`[\s\p{Z}]+`**로 바꿈. NBSP(U+00A0)와 전각 공백(U+3000)도 지움
+- **같은 문제가 `SummaryService.appearsInText`(키워드 원문 대조, CODE-007)에도 있어** 같은 Pattern을 함께 쓰도록 고침
+- 테스트: EvidenceVerifier는 원문 NBSP·전각 공백 ↔ 인용문 일반 공백, 그 반대 방향, 글자가 다르면 여전히 불일치. SummaryService는 NBSP·전각 공백 키워드 대조
+
+### 3. 테스트 (신규 7개, 기존 1개 기대값 갱신)
+
+| 필수 항목 | 테스트 |
+|---|---|
+| ① "연차는 며칠인가요?" → 15일 본문이 제목보다 앞 | `search_수량질문이면_동점중_수량표현있는조각이_제목보다앞선다_CODE005a`: 문서 2와 같은 구조에서 순서가 **#3(15일) → #4(5일) → #1(제목) → #2(제1조 목적)** |
+| ② 의문사가 없으면 기존 정렬 유지(회귀) | `search_의문사가없으면_기존정렬을_유지한다_회귀`: 같은 동점에서 1·2·3·4 순번 그대로 |
+| ③ 불용어만 → NO_EVIDENCE | `search_질문어만있으면_토큰이없어_빈결과` + `QnaServiceTest.ask_질문어만있으면_AI를호출하지않고_NO_EVIDENCE_CODE005a`(`lastPrompt()` null) |
+| IDF 효과 | 횟수만 세면 #1과 #3이 동점이지만, IDF를 곱하면 드문 낱말이 있는 #3이 앞섬. 점수 값을 계산식과 비교 |
+| 기타 | 토큰화(불용어), 수량 표현 판정, 공용 데이터가 늘어난 데 맞춰 기존 전체 범위 테스트의 기대값을 다시 계산함 |
+
+### 4. 실측 (MySQL, 포트 18080, 이 브랜치의 bootJar)
+
+| 질문 | CODE-005 (개선 전) | CODE-005a (개선 후) |
+|---|---|---|
+| `[CODE] 연차는 며칠인가요?` (문서 2) | VERIFIED, 근거 **조각 #1**(제목 문단) | VERIFIED, 근거 **조각 #3** "제2조(부여) 1년 이상 근무한 직원에게는 연차 휴가 …"(15일 조항) — 질문 id 40 |
+| `[CODE] 며칠 언제 어디인가요?` (전체) | — | **NO_EVIDENCE** (AI 미호출) — 질문 id 41 |
+
+- 첫 시도는 Git Bash curl 인자의 한글 인코딩 문제로 400이었고 저장되지 않음. UTF-8 요청 파일로 다시 보냄
+- 서버는 종료함(18080 비어 있음)
+
+### 5. QA 확인 사항
+
+- DEF-004 재검증: `tests/qa/evidence/QA-008/def004_Check.java` 재현 코드
+- 정확도 평가(T-Q05) 전에 이 PR이 병합되어야 함(MAIN 지시)
+- ④의 "숫자 + 단위" 해석(위 1절)이 평가 문항과 맞는지 확인 바람
