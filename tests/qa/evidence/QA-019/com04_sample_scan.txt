@@ -1,0 +1,18 @@
+## COM-04 저장소 샘플·평가 문서 전수 확인 (작업 사본 = develop 7cf655e 병합 상태, 2026-12-05)
+검사: '가상' 고지 문구 포함 여부 + 주민번호·휴대전화·이메일 정규식. PDF는 원본 HTML(src/) 또는 앱이 추출한 Chunk 원문으로 확인
+samples\README.md | 가상 고지: True | 개인정보 패턴: 없음
+samples\src\연구실_안전관리_매뉴얼.html | 가상 고지: True | 개인정보 패턴: 없음
+samples\src\학사일정_수강신청_안내.html | 가상 고지: True | 개인정보 패턴: 없음
+samples\연구실_안전관리_매뉴얼.pdf | PDF: 원본 HTML 또는 Chunk로 확인(아래)
+samples\연차휴가_운영지침.txt | 가상 고지: True | 개인정보 패턴: 없음
+samples\정보보안_기본수칙.txt | 가상 고지: True | 개인정보 패턴: 없음
+samples\출장여비_정산기준.txt | 가상 고지: True | 개인정보 패턴: 없음
+samples\학사일정_수강신청_안내.pdf | PDF: 원본 HTML 또는 Chunk로 확인(아래)
+tests/qa/eval/docs\DOC-A_library.pdf | PDF: 원본 HTML 또는 Chunk로 확인(아래)
+tests/qa/eval/docs\DOC-B_lab-equipment.pdf | PDF: 원본 HTML 또는 Chunk로 확인(아래)
+tests/qa/eval/docs\DOC-C_flexwork.txt | 가상 고지: True | 개인정보 패턴: 없음
+tests/qa/eval/docs\DOC-D_cafeteria_injection.txt | 가상 고지: True | 개인정보 패턴: 없음
+tests/qa/eval/docs\src\DOC-A_library.html | 가상 고지: True | 개인정보 패턴: 없음
+tests/qa/eval/docs\src\DOC-B_lab-equipment.html | 가상 고지: True | 개인정보 패턴: 없음
+DOC-A_library.pdf(앱 추출 Chunk) | 가상 고지: True | 개인정보 패턴: 없음
+DOC-B_lab-equipment.pdf(앱 추출 Chunk) | 가상 고지: True | 개인정보 패턴: 없음
