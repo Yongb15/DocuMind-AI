@@ -126,6 +126,12 @@
 - README nit 4건은 모두 CODE에 전달했다. 상단 문구는 D-100에 따라 CODE가 삭제한다.
 - CODE 데이터 문서 1·2의 제목 깨짐은 curl CP949로 생긴 테스트 데이터다(QA-005 기록). 시연 전 데이터 정리 때 함께 처리한다.
 
+## [QA-017] FIX-005 검증 + NFR-01 2차 평가 (D-103) — 최우선
+- PR 검증: 빌드, PromptBuilder 변경, Verifier 판정 규칙이 그대로인지(D-34·D-35, 코드 diff로 확인), chunkId 문자열 파싱, 거부 사유 로그 출력
+- 2차 평가: 1차와 **같은 조건**으로 한다. 평가셋 QUESTIONS.md, 채점 SCORING.md(d6671d4), DB documind_eval, 모델 exaone3.5:2.4b, 29문항×3회, 가장 나쁜 회차 기준. 바뀌는 것은 FIX-005 빌드뿐이다.
+  - 평가 전에 documind_eval의 question·answer 행을 지울지는 QA가 결정한다. 1차 이력을 보존하려면 행 id 구간만 기록하고 그대로 둬도 된다.
+- 결과는 1차·2차 비교표로 낸다. 거부 사유 로그로 남은 INVALID 원인을 분석하고, 1차와 2차 값을 모두 보고한다.
+
 ## [QA-015] FIX-002 검증 — PR #28 (`fix/summary-concurrency-model`, develop 기준)
 - DEF-005 재검증(D-98): 요약이 없는 문서에 동시 생성 요청(QA-010 재현 방법)을 보내 500이 0건이고 summary 행이 1개인지 확인한다. 409 `SUMMARY_IN_PROGRESS`가 나오면 메시지를 확인한다.
 - D-97: 요약 패널에 "모델: mock"이 표시되는지 확인한다(스크린샷). 생성 시각은 범위 밖이다.
