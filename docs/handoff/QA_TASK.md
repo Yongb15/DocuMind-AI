@@ -119,6 +119,15 @@
   7. Q22(인젝션 문서 검색 여부)를 다시 확인한다.
 - 병합 순서: #13 → #17. #16은 독립이다.
 
+## [QA-014] OllamaAdapter 선구현 검증 — PR #24 (`feature/ollama-integration`, CODE-009a)
+- 점검 항목
+  1. 단독 빌드를 돌리고, `MockRestServiceServer` 기반 테스트 목록을 리뷰한다(정상, 요청 형식, 500, 시간 초과, response 누락, Mock과 같은 계약).
+  2. 기본 설정(provider=mock)에서 OllamaAdapter 빈이 생성되지 않는지 확인한다.
+  3. provider=ollama인데 model이 비었을 때 기동 오류 메시지가 명확한지 확인한다.
+  4. provider=ollama이고 서버가 없을 때(11434 미기동) 질문하면 **AI_ERROR로 이력이 저장되고 500이 나지 않는지** 확인한다. 실제 모델이 없어도 확인할 수 있는 항목이다.
+  5. README 4절의 전환 방법을 확인한다.
+- 실제 Ollama 응답 품질은 판정하지 않는다(사용자 연결 후 별도 진행).
+
 ## [QA-013] DEF-003 수정 재검증 — PR #20 (`fix/document-title-filename`, develop 기준)
 - DEF-003 재현 파일명으로 확인한다: `../../evil`, `a\b\c.txt`, 확장자만 있는 이름, 공백만 있는 이름(→ "제목 없음").
 - tagIds가 빠졌을 때와 null 요소가 있을 때 한국어 메시지가 나오는지 확인한다.
