@@ -55,6 +55,21 @@ class EvidenceVerifierTest {
     }
 
     @Test
+    void verify_NBSP와_전각공백도_공백으로보고_VERIFIED_DEF004() {
+        // 원문에 NBSP(U+00A0)·전각 공백(U+3000), 인용문은 일반 공백
+        ReflectionTestUtils.setField(leave, "text", "연차 휴가는　1년 이상 근무한 직원에게 15일을 부여한다.");
+        VerificationResult sourceHasNbsp = verify(answer(11, "연차 휴가는 1년 이상"));
+        // 반대로 인용문에 NBSP·전각 공백
+        VerificationResult quoteHasNbsp = verify(answer(12, "승인 시　7일 연장"));
+
+        assertThat(sourceHasNbsp.status()).isEqualTo(AnswerStatus.VERIFIED);
+        assertThat(quoteHasNbsp.status()).isEqualTo(AnswerStatus.VERIFIED);
+        assertThat(EvidenceVerifier.containsIgnoringWhitespace("가 나　다", "가나다")).isTrue();
+        // 공백만 다른 게 아니라 글자가 다르면 여전히 불일치
+        assertThat(EvidenceVerifier.containsIgnoringWhitespace("가 나", "가다")).isFalse();
+    }
+
+    @Test
     void verify_후보에없는chunkId면_INVALID_EVIDENCE() {
         assertThat(verify(answer(999, "연차 휴가는")).status()).isEqualTo(AnswerStatus.INVALID_EVIDENCE);
     }
