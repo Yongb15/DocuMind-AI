@@ -1,0 +1,12 @@
+## E_timeout_pr40
+PASS | E_timeout_pr40 | 질문 응답(500 없음) | 201 qid=125 status=AI_ERROR model=qa-dummy display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+PASS | E_timeout_pr40 | 이력 저장 = 응답 | 200 status=AI_ERROR
+PASS | E_timeout_pr40 | 요약 실패 504 AI_TIMEOUT | 504 {'code': 'AI_TIMEOUT', 'message': 'Ollama 응답 시간이 초과되었습니다.'}
+PASS | E_timeout_pr40 | 요약 실패 시 기존 요약 유지(D-41) | 같음=True
+소계 E_timeout_pr40: PASS 4 / FAIL 0
+## C_no_server_pr40
+PASS | C_no_server_pr40 | 질문 응답(500 없음) | 201 qid=127 status=AI_ERROR model=qa-dummy display='AI 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+PASS | C_no_server_pr40 | 이력 저장 = 응답 | 200 status=AI_ERROR
+PASS | C_no_server_pr40 | 요약 실패 502 AI_ERROR | 502 {'code': 'AI_ERROR', 'message': 'Ollama 서버에 연결할 수 없습니다.'}
+PASS | C_no_server_pr40 | 요약 실패 시 기존 요약 유지(D-41) | 같음=True
+소계 C_no_server_pr40: PASS 4 / FAIL 0

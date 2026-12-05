@@ -1,0 +1,4 @@
+2026-12-05T13:05:23.490+09:00  WARN 38500 --- [documind] [nio-8080-exec-8] c.d.exception.GlobalExceptionHandler     : 업무 오류 AI_TIMEOUT: Ollama 응답 시간이 초과되었습니다.
+com.documind.ai.AiProviderException: Ollama 응답 시간이 초과되었습니다.
+Caused by: org.springframework.web.client.RestClientException: Error while extracting response for type [com.documind.ai.OllamaAdapter$GenerateResponse] and content type [application/octet-stream]
+Caused by: java.net.SocketTimeoutException: Read timed out
