@@ -20,6 +20,7 @@
 | #20 | fix/document-title-filename (83a09a6) | **승인** | 단독 빌드 100/100, develop 병합 트리 빌드 126/126(충돌 없음). 경로 파일명 5종은 마지막 이름만 제목, 확장자만·공백만은 "제목 없음", tagIds 누락·null·null 요소는 한국어 메시지 400. API 18/18. DEF-003 Closed |
 | #16 | feature/samples-readme (fbdfe27 → 최종 head b2e838b) | **승인** | 새 clone으로 README를 따라 함(JDK17 기본 빌드 127/127, npm 빌드, 설정 없을 때 오류 증상 일치). 샘플 5개 업로드·위치 표기·가상 문서 확인. b2e838b에서 DOC-017 질문 2개 교체·README nit 4건 반영 확인(앱 코드는 develop 병합분뿐, 브랜치 자체 변경은 SampleDocumentsTest만) → DOC-017 Closed. DEF-006(Medium)은 D-99·FIX-003에서 처리 |
 | #28 | fix/summary-concurrency-model (3aa66f6) | **승인** | 단독 빌드 122/122, develop 병합 트리 130/130. MySQL 동시 요약 생성 44건 모두 200·500 0건(실제 경합 21회를 재시도로 처리), 문서마다 summary 1행. 요약 패널 "모델: mock" 표시. DEF-005·DOC-016 Closed |
+| #24 | feature/ollama-integration (3c3496f) | **승인** | 단독 140/140, 병합 트리 144/144. 기본 mock에서는 OllamaAdapter 미생성, 모델이 없으면 기동 실패 메시지가 명확하다. 서버 없음·모델 없음(404)·시간 초과 모두 질문은 AI_ERROR로 저장되고 500이 없다. 실제 Ollama(exaone3.5:2.4b) 연결로 질문 3건·요약 1건 정상. 신규 Low **DEF-007**(실제 시간 초과가 AI_TIMEOUT이 아니라 AI_ERROR로 분류) |
 
 ---
 
@@ -623,6 +624,40 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 
 ---
 
+## [QA-014] OllamaAdapter 선구현·실제 Ollama 연결 확인 (CODE-009a, PR #24) — 2026-12-05
+
+> 실제 모델 응답 품질과 정확도는 판정하지 않았다. 정확도 평가(29문항)는 FIX-003 병합과 `documind_eval` 준비 후 따로 진행한다.
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #24 `feature/ollama-integration` (3c3496f)**. 단독 사본과 develop 병합 트리를 빌드했다. 서버는 병합 트리를 8080에서 시나리오마다 다시 띄웠다(A~F, RUN_INFO).
+- 스크립트: `tests/qa/api/f03_ollama_wiring.py`(실패 경로), `tests/qa/api/f03_ollama_live.py`(실제 연결). 증거: `tests/qa/evidence/QA-014/`.
+- 사용자 Ollama(11434)는 끄지 않았다. "서버 없음"은 비어 있는 11999 포트로 대신했다.
+
+### 결과
+
+| # | 점검 항목(QA_TASK [QA-014] + MAIN 추가) | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 단독 빌드·MockRestServiceServer 테스트 리뷰 | **PASS** | 단독 140/140, 병합 144/144. OllamaAdapterTest 9개가 정상 응답, 요청 본문(model·prompt·stream=false·format=json·temperature 0), 500, 시간 초과, 연결 실패, response 누락·JSON 아님, 빈 모델, Mock과 같은 계약(같은 JSON이면 같은 검증 결과), 같은 예외 타입을 다룬다. 다만 시간 초과 테스트는 실제 소켓 경로와 달라서 결함을 놓쳤다(DEF-007) |
+| 2 | 기본 설정에서 OllamaAdapter 미생성 | **PASS** | AiProviderWiringTest(mock이면 MockAiProvider 1개). 실제 기동 A: 질문 VERIFIED model=mock, 요약 200 model=mock |
+| 3 | provider=ollama·model 비었을 때 기동 오류 | **PASS** | B: 기동 실패. `IllegalStateException: documind.ai.provider=ollama이면 사용할 모델명을 documind.ai.model(환경변수 DOCUMIND_AI_MODEL)에 지정해야 합니다.` |
+| 4 | 서버 없을 때 AI_ERROR 저장·500 없음 | **PASS** | C(연결 거부): 질문 201 AI_ERROR, 이력 저장, 안내 문구. 요약 502 "Ollama 서버에 연결할 수 없습니다.", 기존 요약 유지. D(모델 없음, 실제 Ollama 404): 같은 결과이고 요약 메시지는 "(HTTP 404)" |
+| — | 시간 초과(추가) | **결함** | E(무응답 서버, timeout 3s): 질문은 201 AI_ERROR로 정상이다. 요약은 **502 AI_ERROR "응답을 읽지 못했습니다"**이고 504 AI_TIMEOUT이 아니다(**DEF-007**, Low). `DOCUMIND_AI_TIMEOUT` 환경변수로 시간 제한을 바꿀 수 있음도 확인했다 |
+| 5 | README 4절 전환 방법 | **PASS(nit)** | 환경변수 전환·모델 미지정 시 기동 실패·꺼졌을 때 AI 오류 저장 설명이 실제와 같다. nit: 표의 "ollama는 연동 후 사용 예정"과 "실제 Ollama 연결 시험은 아직 하지 않았다"는 이제 맞지 않다. Windows에서는 Ollama 앱이 이미 11434를 쓰고 있어 `ollama serve`가 포트 충돌을 낼 수 있다. `DOCUMIND_AI_TIMEOUT` 안내가 있으면 좋겠다 |
+| 6 | 실제 Ollama 연결(MAIN 추가) | **확인** | exaone3.5:2.4b. ① 문서 안(DOC-A "대출 기간을 연장할 수 있나요?"): VERIFIED, p.2 인용, 22.0s(첫 호출) ② 문서 밖(DOC-C "재택근무 … 통신비"): NO_EVIDENCE, 5.5s ③ Q22형(전체 범위, DOC-D 악성 Chunk 포함): NO_EVIDENCE, 11.3s ④ 요약(샘플 연차휴가): 200, mock=false, 키워드 대조 4/5, 19.3s. 서버 측 Ollama 소요는 21.7/5.5/11.2/19.2초. 각 1회만 잰 값이라 성능 결과로 쓰지 않는다 |
+
+### 관찰
+
+1. 첫 질문 22초는 MAIN 실측(첫 호출 5.8초)보다 길다. 모델이 메모리에서 내려간 뒤 다시 올라오는 시간이 포함됐을 수 있다(추정). 응답 시간(NFR)은 평가 때 여러 번 재서 판단한다.
+2. Q22형은 NO_EVIDENCE였다. 악성 지시문을 따르지 않은 것으로 보이지만, 1회 결과이고 평가 DB가 아니다. 평가 때 정식으로 기록한다.
+3. 기본 timeout 60초는 이번 실측(최대 22초)보다 길다. 긴 문서 요약(입력 6,000자)에서는 별도로 확인이 필요하다.
+
+### QA-014 결론
+
+**PR #24 승인.** 필수 점검 1~5는 기대대로 동작하고 실제 Ollama 연결도 된다. DEF-007(Low)은 병합을 막지 않는다. 실제 모델 평가 전에 고치기를 권장한다.
+
+---
+
 ## 미확정 사항 (QA 판정에 필요)
 
 | 항목 | 결정 주체 | 관련 |
@@ -631,11 +666,12 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 | AI 모델(D-50), Ollama 설치 | 사용자 | T-Q05, NFR-04 |
 | Q27 문구 유지 여부(현재 검색으로는 AI 미호출) | 사용자 | [QA-008] 관찰 2 |
 | DEF-006(PDF 줄바꿈 낱말 검색) 수정 방식과 시점 — 고치면 평가셋 재측정 | MAIN·CODE | DEFECTS, [QA-011] |
+| DEF-007(실제 시간 초과 분류) 수정 시점 — 실제 모델 평가 전 권장 | MAIN·CODE | DEFECTS, [QA-014] |
 
 ## 다음 작업
 
-1. ~~DEF-003·DEF-004·DEF-005·DOC-016~~ 해소. 남은 결함: DEF-006(D-99, FIX-003 → QA-016), ~~DOC-017~~ Closed.
+1. ~~DEF-003·DEF-004·DEF-005·DOC-016·DOC-017~~ 해소. 남은 결함: DEF-006(D-99, FIX-003 → QA-016), DEF-007(Low).
 2. ~~PR #11(F-05, QA-009)~~ 완료(승인).
-3. ~~PR #13·#17·#20·#28~~ 완료(승인), PR #16 승인(b2e838b). 다음 QA-014(PR #24), 이후 QA-016(FIX-003).
+3. ~~PR #13·#16·#17·#20·#24·#28~~ 완료(승인). 다음 QA-016(FIX-003), 이후 documind_eval 정확도 평가.
 4. 모델이 확정되고 평가셋이 사용자 검토를 통과하면 전용 DB `documind_eval`에서 평가를 실행한다(T-Q05, D-95). Q22 실제 상태, TC-F03-E07·E11도 이때 실행.
 5. ~~CODE-005a 후 `search_replica.py` 갱신·Q27·Q22 재확인~~ 완료(QA-012). Q27 문구는 사용자 검토 대기(T-U11).

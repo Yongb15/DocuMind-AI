@@ -1,0 +1,1 @@
+Caused by: java.lang.IllegalStateException: documind.ai.provider=ollama이면 사용할 모델명을 documind.ai.model(환경변수 DOCUMIND_AI_MODEL)에 지정해야 합니다.
