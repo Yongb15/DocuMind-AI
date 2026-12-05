@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 /**
@@ -85,17 +86,40 @@ public class SummaryService {
                 .map(keyword -> new KeywordItem(keyword, appearsInText(fullText, keyword)))
                 .toList();
 
-        Summary summary = summaryRepository.findByDocumentId(documentId)
-                .map(existing -> {
-                    existing.overwrite(parsed.summary(), keywords, aiProvider.modelName());
-                    return existing;
-                })
-                .orElseGet(() -> new Summary(document, parsed.summary(), keywords, aiProvider.modelName()));
-        Summary saved = summaryRepository.save(summary);
+        Summary saved = saveOrOverwrite(document, parsed.summary(), keywords);
         log.info("요약 생성 documentId={} model={} 입력={}자/{}자 키워드={}개(원문 확인 {}개)", documentId,
                 saved.getModel(), Math.min(fullText.length(), maxInputLength), fullText.length(), keywords.size(),
                 keywords.stream().filter(KeywordItem::foundInText).count());
         return SummaryResponse.from(documentId, saved);
+    }
+
+    /**
+     * 요약이 없는 문서에 생성 요청이 동시에 두 번 오면 둘 다 "기존 요약 없음"으로 보고 INSERT해
+     * summary.document_id UNIQUE에 걸린다 (DEF-005). 그때는 먼저 저장된 행을 다시 읽어 덮어쓰고,
+     * 그래도 실패하면 500 대신 409로 알린다 (D-98).
+     */
+    private Summary saveOrOverwrite(Document document, String text, List<KeywordItem> keywords) {
+        try {
+            return summaryRepository.save(prepare(document, text, keywords));
+        } catch (DataIntegrityViolationException firstFailure) {
+            log.info("요약 동시 생성 감지 documentId={}, 먼저 저장된 요약을 덮어씁니다", document.getId());
+            try {
+                return summaryRepository.save(prepare(document, text, keywords));
+            } catch (DataIntegrityViolationException retryFailure) {
+                throw new DocuMindException(ErrorCode.SUMMARY_IN_PROGRESS,
+                        ErrorCode.SUMMARY_IN_PROGRESS.getDefaultMessage(), retryFailure);
+            }
+        }
+    }
+
+    /** 기존 요약이 있으면 덮어쓰고(D-40: 문서당 1행), 없으면 새로 만든다. */
+    private Summary prepare(Document document, String text, List<KeywordItem> keywords) {
+        return summaryRepository.findByDocumentId(document.getId())
+                .map(existing -> {
+                    existing.overwrite(text, keywords, aiProvider.modelName());
+                    return existing;
+                })
+                .orElseGet(() -> new Summary(document, text, keywords, aiProvider.modelName()));
     }
 
     /** D-43: 모델 컨텍스트가 정해지지 않아 앞부분부터 설정 길이까지만 보낸다. 서로게이트 쌍은 쪼개지 않는다. */
