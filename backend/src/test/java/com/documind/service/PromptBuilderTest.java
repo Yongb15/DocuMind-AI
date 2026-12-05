@@ -28,6 +28,30 @@ class PromptBuilderTest {
     }
 
     @Test
+    void buildQna_인용규칙과_chunkId규칙과_예시1개를_포함한다_FIX005() {
+        String prompt = promptBuilder.buildQna("연차는 며칠?", List.of(chunk(5L, "연차는 15일이다.")));
+
+        assertThat(prompt).contains(PromptBuilder.QUOTE_RULE, PromptBuilder.CHUNK_ID_RULE, PromptBuilder.QNA_EXAMPLE);
+        assertThat(PromptBuilder.QUOTE_RULE).contains("연속된 구절", "한 글자도 바꾸지 말고", "80자", "의역");
+        // 예시는 시스템 지시 쪽에 있고, 실제 문서 조각보다 앞에 온다
+        assertThat(prompt.indexOf(PromptBuilder.QNA_EXAMPLE)).isLessThan(prompt.indexOf(PromptBuilder.CHUNKS_START));
+        // 예시의 응답 JSON 자체가 검증 규칙을 지키는지(인용문이 예시 조각 안의 연속 구절인지) 확인한다
+        assertThat(PromptBuilder.QNA_EXAMPLE).contains("분양 기간은 3월부터 11월까지다");
+        assertThat(PromptBuilder.QNA_EXAMPLE.split("예시 조각 번호 901: ")[1]).contains("분양 기간은 3월부터 11월까지다");
+    }
+
+    @Test
+    void buildQna_예시는_실제구분자를쓰지않아_Mock과검증대상에_섞이지않는다() {
+        String prompt = promptBuilder.buildQna("질문", List.of(chunk(5L, "첫 조각")));
+
+        Matcher matcher = PromptMarkers.CHUNK_PATTERN.matcher(prompt);
+        assertThat(matcher.find()).isTrue();
+        assertThat(matcher.group(1)).isEqualTo("5");
+        assertThat(matcher.find()).isFalse();
+        assertThat(PromptBuilder.QNA_EXAMPLE).doesNotContain("[CHUNK", "[/CHUNK]");
+    }
+
+    @Test
     void buildQna_Chunk는_표식으로감싸고_Mock이_id와원문을_읽을수있다() {
         String prompt = promptBuilder.buildQna("질문", List.of(chunk(5L, "첫 조각"), chunk(9L, "둘째\n조각")));
 

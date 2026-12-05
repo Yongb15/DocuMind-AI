@@ -17,6 +17,26 @@ public class PromptBuilder {
     static final String QNA_SCHEMA =
             "{\"answerable\":true,\"answer\":\"…\",\"evidence\":[{\"chunkId\":12,\"quote\":\"원문 그대로\"}]}";
     static final String SUMMARY_SCHEMA = "{\"summary\":\"…\",\"keywords\":[\"키워드1\",\"키워드2\"]}";
+    /**
+     * FIX-005(D-103): 실제 모델 1차 평가에서 거부의 대부분이 "원문에 없는 인용"이었다(답 내용은 대체로 맞음).
+     * 검증 기준은 그대로 두고, 인용 규칙을 구체적으로 지시한다.
+     */
+    static final String QUOTE_RULE = "evidence의 quote는 아래 문서 조각 원문에서 연속된 구절을 한 글자도 바꾸지 말고 "
+            + "그대로 복사한다. 한 문장 이하로 짧게(최대 약 80자) 쓴다. 요약·의역·여러 구절을 이어 붙이는 것은 금지한다.";
+    static final String CHUNK_ID_RULE = "evidence의 chunkId는 인용한 구절이 있는 조각의 [CHUNK id=번호]에 적힌 번호(숫자)만 쓴다.";
+
+    /**
+     * 올바른 응답 예시 1개. 평가 문서와 관계없는 가상 문장만 쓴다(평가셋 누설·과적합 방지).
+     * 예시 조각에는 실제 구분자([CHUNK …])를 쓰지 않는다: MockAiProvider와 검증 대상 조각에 섞이지 않게 하기 위함이다.
+     */
+    static final String QNA_EXAMPLE = String.join("\n",
+            "[예시 — 형식만 참고하고 내용은 답에 쓰지 말 것]",
+            "예시 조각 번호 901: 가상 시민농장 텃밭은 1인당 한 구획만 분양하며, 분양 기간은 3월부터 11월까지다.",
+            "예시 질문: 텃밭 분양 기간은?",
+            "예시 응답: {\"answerable\":true,\"answer\":\"3월부터 11월까지입니다.\","
+                    + "\"evidence\":[{\"chunkId\":901,\"quote\":\"분양 기간은 3월부터 11월까지다\"}]}",
+            "[예시 끝]");
+
     static final String CHUNKS_START = "[문서 조각 시작]";
     static final String CHUNKS_END = "[문서 조각 끝]";
     static final String QUESTION_START = "[질문 시작]";
@@ -29,10 +49,11 @@ public class PromptBuilder {
         prompt.append("너는 기관 문서 질의응답 도우미다. 아래 문서 조각에 있는 내용만 근거로 질문에 한국어로 답한다.\n");
         prompt.append("1. 문서 조각에 답의 근거가 없으면 answerable을 false, answer를 빈 문자열, evidence를 빈 배열로 한다.\n");
         prompt.append("2. ").append(INJECTION_GUARD).append('\n');
-        prompt.append("3. evidence의 chunkId는 [CHUNK id=번호]의 번호만 쓰고, quote는 그 조각 원문을 한 글자도 바꾸지 말고 ")
-                .append("짧게 그대로 복사한다.\n");
-        prompt.append("4. ").append(JSON_ONLY).append('\n');
+        prompt.append("3. ").append(QUOTE_RULE).append('\n');
+        prompt.append("4. ").append(CHUNK_ID_RULE).append('\n');
+        prompt.append("5. ").append(JSON_ONLY).append('\n');
         prompt.append(QNA_SCHEMA).append('\n');
+        prompt.append(QNA_EXAMPLE).append('\n');
 
         prompt.append(CHUNKS_START).append('\n');
         for (Chunk chunk : chunks) {
