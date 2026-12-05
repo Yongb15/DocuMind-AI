@@ -64,18 +64,32 @@ public class OllamaAdapter implements AiProvider {
             log.info("Ollama 호출 model={} 소요={}ms 응답={}자", model, (System.nanoTime() - startedAt) / 1_000_000,
                     body.response().length());
             return body.response();
-        } catch (ResourceAccessException exception) {
-            // 연결 실패와 읽기 시간 초과는 둘 다 I/O 예외로 오므로 원인으로 구분한다
-            if (exception.getCause() instanceof SocketTimeoutException) {
-                throw new AiProviderException(ErrorCode.AI_TIMEOUT, "Ollama 응답 시간이 초과되었습니다.", exception);
-            }
-            throw new AiProviderException(ErrorCode.AI_ERROR, "Ollama 서버에 연결할 수 없습니다.", exception);
         } catch (RestClientResponseException exception) {
             throw new AiProviderException(ErrorCode.AI_ERROR,
                     "Ollama가 오류를 응답했습니다. (HTTP " + exception.getStatusCode().value() + ")", exception);
         } catch (RestClientException exception) {
+            // 시간 초과는 연결 단계면 ResourceAccessException, 응답 본문을 읽는 중이면 다른 RestClientException으로
+            // 감싸여 온다(DEF-007). 예외 종류가 아니라 원인 사슬로 판단한다.
+            if (causedByTimeout(exception)) {
+                throw new AiProviderException(ErrorCode.AI_TIMEOUT, "Ollama 응답 시간이 초과되었습니다.", exception);
+            }
+            if (exception instanceof ResourceAccessException) {
+                throw new AiProviderException(ErrorCode.AI_ERROR, "Ollama 서버에 연결할 수 없습니다.", exception);
+            }
             throw new AiProviderException(ErrorCode.AI_ERROR, "Ollama 응답을 읽지 못했습니다.", exception);
         }
+    }
+
+    static boolean causedByTimeout(Throwable exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SocketTimeoutException) {
+                return true;
+            }
+            if (cause.getCause() == cause) {
+                return false;
+            }
+        }
+        return false;
     }
 
     @Override
