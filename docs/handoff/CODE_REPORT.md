@@ -746,3 +746,120 @@
 - DEF-004 재검증: `tests/qa/evidence/QA-008/def004_Check.java` 재현 코드
 - 정확도 평가(T-Q05) 전에 이 PR이 병합되어야 함(MAIN 지시)
 - ④의 "숫자 + 단위" 해석(위 1절)이 평가 문항과 맞는지 확인 바람
+
+---
+
+## [일괄 기록] 2026-12-03~05 CODE 작업 (PR #16·#20·#24·#28·#35·#37·#40, 질문 40·41 인코딩 확인)
+
+> 같은 파일 끝에 덧붙이는 변경이 여러 PR에 동시에 있으면 병합 충돌이 나서, 각 PR에는 기록을 넣지 않고 병합 후 한 번에 적는다(MAIN 승인 방식). 각 PR 본문과 코멘트에도 같은 내용이 있다.
+
+### A. DEF-003 + QA-007 nit — PR #20 (fix/document-title-filename) — QA 승인·병합 완료
+
+- 관련: F-01-01, NFR-03 / TC-F01-E08
+- `DocumentService`: 제목이 비면 파일명의 **마지막 `/`·`\` 뒤 이름**에서 확장자를 뗀 값을 쓴다. 그래도 비면 "제목 없음". 직접 입력한 제목은 trim만 한다.
+  - 예: `../../evil.txt` → `evil`, `C:\Users\user\보고서.v2.txt` → `보고서.v2`, `dir/.txt` → `제목 없음`
+- `DocumentMetadataRequest`: `tagIds`가 빠지거나 null 요소가 있으면 한국어 메시지를 낸다. `GlobalExceptionHandler`는 검증 메시지 앞에 필드명을 붙이지 않는다.
+- 테스트: develop 기준 100/100 (신규 1개, 보강 1개)
+
+### B. 질문 40·41 한글 깨짐 관찰 — 결론: 서버 결함 아님
+
+- 관찰(QA): `[CODE]` 질문 40·41의 본문이 DB에서 깨져 보임
+- CODE 확인
+  - 요청 본문 파일의 바이트가 정상 UTF-8임을 확인함
+  - 18080 API로 다시 조회하면 정상 한글이고, 정상인 질문 1과 바이트가 같음(`연차` = `EC 97 B0 EC B0 A8`)
+- QA 확인: `SELECT HEX(text)` 결과 40·41 모두 정상 UTF-8. 깨져 보인 원인은 QA가 응답을 CP949 콘솔 파이프로 읽은 것(QA_REPORT 정정됨)
+- 참고: 그 전 시도(Git Bash curl 인자로 한글 전달)는 인코딩이 깨져 400이었고 저장되지 않음 → CODE는 이후 UTF-8 요청 파일(`--data-binary @file`)만 씀
+
+### C. CODE-009a OllamaAdapter 선구현 — PR #24 (feature/ollama-integration, #16 위 스택) — QA 승인(실제 Ollama 연결 확인)·병합 완료
+
+- 관련: D-12, D-50(미확정), D-51, NFR-04
+- `OllamaAdapter implements AiProvider`
+  - `documind.ai.provider=ollama`일 때만 등록됨
+  - `RestClient`로 `POST {base-url}/api/generate` `{model, prompt, stream:false, format:"json", options:{temperature:0}}` → `response` 반환
+  - 연결 실패·5xx·형식 오류·`response` 누락 → `AI_ERROR`, 읽기 시간 초과 → `AI_TIMEOUT`
+  - `model`이 비면 기동 실패와 안내 메시지(`DOCUMIND_AI_MODEL`)
+- README 4절: Ollama 전환 방법(모델명은 `<사용자 확정 후>`)
+- 테스트: 단독 빌드 119/119 (신규 12개)
+  - `OllamaAdapterTest` 9개: MockRestServiceServer로 정상, 요청 형식, 500, 시간 초과, 연결 실패, 누락, Mock과 같은 계약
+  - `AiProviderWiringTest` 3개: 설정에 따른 빈 선택, model이 없으면 기동 실패
+- jar 실측(18080)
+  - model 없음 → exit 1과 안내 메시지
+  - model은 있고 Ollama 미설치 → 질문 id 42가 `AI_ERROR`(model=test-model)로 저장됨
+- 실제 Ollama 연결: CODE는 미실행. **QA-014가 `exaone3.5:2.4b`로 실제 연결을 확인했다**(MAIN 실측: Q&A JSON 약 3.0초, 형식 정확)
+- 테스트 환경 주의: ApplicationContextRunner에는 application.yml 기본값이 없어 `provider`(@NotBlank)를 직접 넣어야 함
+
+### D. FIX-002 — PR #28 (fix/summary-concurrency-model) — QA 승인(동시 요청 44건 중 500 0건)·병합 완료
+
+- **DEF-005 / D-98**: 요약 저장 중 `DataIntegrityViolationException`(document_id UNIQUE)이 나면 먼저 저장된 행을 다시 읽어 덮어쓰고 1회 재시도함. 그래도 실패하면 **409 `SUMMARY_IN_PROGRESS`**. 500은 나지 않음
+  - `SummaryServiceConcurrencyTest`(저장소 대역, 결정적): 위반 후 덮어쓰기 / 재시도 실패 시 409 / 정상이면 저장 1회
+  - `SummaryConcurrentRequestTest`(실제 H2, 2개 스레드 × 5회, AI 응답 뒤 장벽 대기): 예외 없음, 요약 1행. **5회 모두 "동시 생성 감지" 경로가 실행 로그에 남음**(실제 경합이 발생했음)
+- **D-97**: 요약 패널에 "모델: {model}" 표시. 브라우저(18080/15173)에서 "모델: mock" 확인, 콘솔 오류 0건
+- README 안내("원문 미확인 키워드도 검색에 사용된다")는 충돌을 피하려고 #16 브랜치에 추가함(fbdfe27). #24에도 merge함
+- `SummaryService.appearsInText`의 `\s` 문제는 #17(DEF-004)에서 이미 고침
+- 단독 빌드(push 전) 122/122
+
+### E. 병합 상태 정리 작업 (2026-12-05)
+
+- #13: GitHub CONFLICTING → develop을 merge했고 충돌 없음(새 head 3862569). 승인 head(389fdb9)와 비교해 코드 변경 0건 → MAIN 병합
+- #17: develop과 #13 새 head를 merge했고 충돌 없음(새 head 5c3604d). 코드 변경 0건, 125/125. **push를 먼저 하고 단독 빌드를 나중에 확인한 순서 실수가 있었음**(결과는 정상, PR 코멘트에 적음)
+- 원인 추정: 병합 기준점이 2개(criss-cross merge)라 GitHub 판정과 로컬 merge-tree 결과가 달랐던 것으로 봄
+
+### F. QA-011 반영 — PR #16 (병합 완료)
+
+- DOC-017: 시연 질문 2개 교체("우주정거장은 언제 발사하나요?", "연차휴가 이월 기한은?")
+- README 수정
+  - 3절: 터미널 2개 명시. 5절: `cd ..` 추가
+  - Mock 예시에 PowerShell·CMD 문법 병기
+  - 상단 "MAIN 초안" 삭제(D-100)
+- 6절 오류 문구는 **직접 재현해서** 실제 문구로 바꿈
+  - DB 계정 없음 → `Access denied for user '${DB_USERNAME}'@'localhost'`(처음에 짐작한 "placeholder 미해결"이 아니었음)
+  - 백엔드 꺼짐 → Vite proxy가 본문 없는 502를 돌려줘 화면에 "요청에 실패했습니다. (HTTP 502)"가 나옴. 처음 적은 "서버에 연결할 수 없습니다"는 사실과 달랐음 → 이 차이가 FIX-004의 출발점
+
+### G. FIX-003 / DEF-006 (Medium) — PR #35 (fix/pdf-linebreak-search) — QA 승인·병합 완료
+
+- D-99: 검색 점수와 IDF의 df를 셀 때만 Chunk 원문을 소문자로 바꾸고 `[\s\p{Z}]`를 모두 지운 문자열로 셈. 저장·화면 원문과 수량 표현 판정(원문 기준)은 그대로
+- 테스트(`KeywordSearchLinebreakTest` 5개): "화학물\r\n질이" ↔ "화학물질", df 계산, NBSP·전각 공백, 영문 띄어쓰기/붙여쓰기, 알려진 한계
+- **알려진 한계**: 공백을 지우기 때문에 낱말 경계를 넘는 부분 일치가 생김(예: "출장 비용" → "출장비용"이라 "장비" 질문에 걸림). D-99 채택 시 감수한 범위로 테스트로 기록함
+- 단독 빌드(push 전) 137/137. MySQL 실측(18080): "화학물질 피부 접촉" → VERIFIED, 근거는 연구실 안전관리 매뉴얼 p.3(질문 id 92)
+
+### H. FIX-004 — PR #37 (fix/client-unreachable-message)
+
+- 처음에는 MAIN 지시로 보류해 로컬 커밋으로만 두었다. 이후 MAIN이 push를 요청해 PR #37로 올렸다(QA 검증은 정확도 평가 다음)
+- `client.js`: 네트워크 오류, 본문에 오류 코드가 없는 502·503·504, 빈 본문 오류 → "서버에 연결할 수 없습니다. 백엔드 실행 상태를 확인해 주세요."(SERVER_UNREACHABLE). 백엔드의 AI_ERROR·AI_TIMEOUT JSON은 그대로 보여 줌
+- 테스트: Node 내장 `node:test`로 10개 통과(새 의존성 없음, `npm test`). 브라우저(15173, 백엔드 꺼짐)에서 안내 문구 확인함. README 5·6절 반영본 포함
+
+### I. DEF-007 (Low) — PR #40 (fix/ollama-timeout)
+
+- 현상(QA-014): 실제 Ollama의 읽기 시간 초과가 `AI_ERROR`로 분류됨(요약은 504 대신 502)
+- 원인: 응답 본문을 읽는 중의 시간 초과는 `ResourceAccessException`이 아닌 `RestClientException`으로 감싸여 왔는데, 예외 종류로 분기했음
+- 수정: `causedByTimeout()`이 원인 사슬 전체에서 `SocketTimeoutException`을 찾아 `AI_TIMEOUT`으로 분류
+- 테스트(`OllamaTimeoutTest` 4개)
+  - **응답하지 않는 소켓 서버로 실제 시간 초과를 재현**함: 헤더 미수신, 본문 도중 정지
+  - 서버가 없으면 연결 실패로 보고 `AI_ERROR` 유지
+  - 원인 사슬 탐지
+- 회귀 확인: 수정 전 코드로 돌리면 시간 초과 2건이 모두 `AI_ERROR`로 실패함 → **헤더 미수신 경우도 원래 오분류였음**(보고된 범위보다 넓었음)
+- 단독 빌드 148/148
+
+### J. README 4절 정리 — 이 PR (chore/code-report-final)
+
+- "ollama는 연동 후 사용 예정", "실제 연결 시험 아직 안 함" → 실제 연결 확인으로 바꿈. 응답 시간은 MAIN 실측 약 3초(CODE는 측정하지 않음)
+- 모델명 `exaone3.5:2.4b`(D-50 잠정)를 적고, `ollama pull`과 연결 확인용 `curl /api/tags` 안내
+- Windows: Ollama 앱이 이미 백그라운드에서 실행 중일 때 `ollama serve`를 실행하면 나오는 **실제 오류 문구**를 재현해 적음: `Error: listen tcp 127.0.0.1:11434: bind: Only one usage of each socket address ... is normally permitted.` 재현 후에도 기존 Ollama는 계속 응답함(API 200)
+- `DOCUMIND_AI_TIMEOUT`(기본 60s, `documind.ai.timeout`을 환경변수로 덮어씀) 설명 추가
+- 시간 초과 시 요약 오류 코드(504/502) 문구 정리
+
+### K. 정리
+
+| PR | 내용 | 상태(이 기록 작성 시점) |
+|---|---|---|
+| #16 | samples·README 실행 방법(+ QA-011, D-97 안내) | 병합 |
+| #17 | 검색 품질(D-31a) + DEF-004 | 병합 |
+| #20 | DEF-003 + tagIds 메시지 | 병합 |
+| #24 | OllamaAdapter(CODE-009a) | 병합 |
+| #28 | FIX-002(DEF-005, D-97) | 병합 |
+| #35 | FIX-003(DEF-006) | 병합 |
+| #37 | FIX-004 | 정확도 평가 다음에 QA |
+| #40 | DEF-007 | QA 대기 |
+
+- 알려진 한계: 검색에서 공백을 지우기 때문에 낱말 경계를 넘는 부분 일치가 생길 수 있음(G). 키워드 검색 방식이라 의미가 같은 다른 낱말("며칠" ↔ "15일")은 찾지 못하며, 수량 질문은 정렬 규칙으로만 보완함(D-31a ④)
+- CODE 세션의 운영 실수와 교훈: 포트 충돌로 QA 요청을 처리한 사고(CODE-007 직전 기록) → D-96. push를 먼저 하고 단독 빌드를 나중에 확인한 순서 실수 1회(E) → 이후 push 전 단독 빌드를 지킴. README 오류 문구를 짐작으로 적었던 것(F) → 이후 재현해서 적음
