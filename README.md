@@ -2,8 +2,6 @@
 
 공공·연구·교육기관용 문서 요약 및 Q&A 지식베이스 (융합 SW 모델설계 기말 대체 PBL, 과제 10)
 
-> 이 README는 MAIN이 만든 초안이다. "실행 방법" 절은 CODE가 구현 후 작성한다.
-
 ## 기능
 - F-01 PDF·TXT 업로드, 텍스트 추출·분할 저장
 - F-02 문서별 AI 요약·핵심 키워드
@@ -51,12 +49,13 @@ GRANT ALL PRIVILEGES ON documind.* TO 'documind'@'localhost';
 테이블은 앱이 처음 실행될 때 자동으로 만든다(`ddl-auto: update`).
 
 ### 3. 실행
+백엔드와 프론트엔드는 **터미널을 2개** 열어 각각 실행한다(둘 다 계속 켜 두어야 한다). 명령은 저장소 최상위 폴더에서 시작한다.
 ```bash
-# 백엔드 (http://localhost:8080)
+# 터미널 1 — 백엔드 (http://localhost:8080)
 cd backend
 ./gradlew bootRun          # Windows CMD: gradlew.bat bootRun
 
-# 프론트엔드 (http://localhost:5173, /api 요청은 8080으로 전달)
+# 터미널 2 — 프론트엔드 (http://localhost:5173, /api 요청은 8080으로 전달)
 cd frontend
 npm install
 npm run dev
@@ -80,7 +79,14 @@ AI 모델을 정하기 전까지는 테스트 대역인 **Mock AI**가 기본값
 | `DOCUMIND_AI_MOCK_SCENARIO` | `normal` | 검증 장치 시연·시험용 응답. `not-answerable`, `forged-chunk-id`, `quote-not-in-source`, `partial-forged`, `empty-evidence`, `broken-json`, `exception`, `timeout`, `summary-unknown-keyword` |
 | `DOCUMIND_AI_MODEL`, `DOCUMIND_AI_BASE_URL` | (빈 값), `http://localhost:11434` | Ollama 연동용 |
 
-예: 근거가 위조된 AI 답변을 서버가 걸러 내는지 보려면 `DOCUMIND_AI_MOCK_SCENARIO=partial-forged ./gradlew bootRun`으로 실행한 뒤 질문한다. 결과는 "근거 불일치"로 표시되고 답변 본문은 보이지 않는다.
+예: 근거가 위조된 AI 답변을 서버가 걸러 내는지 보려면 아래처럼 실행한 뒤 질문한다. 결과는 "근거 불일치"로 표시되고 답변 본문은 보이지 않는다.
+```bash
+cd backend
+DOCUMIND_AI_MOCK_SCENARIO=partial-forged ./gradlew bootRun                 # Git Bash / macOS / Linux
+$env:DOCUMIND_AI_MOCK_SCENARIO="partial-forged"; ./gradlew bootRun         # PowerShell
+set DOCUMIND_AI_MOCK_SCENARIO=partial-forged && gradlew.bat bootRun        # Windows CMD
+```
+PowerShell의 `$env:` 설정은 그 창을 닫을 때까지 유지된다. 기본값으로 돌아가려면 `Remove-Item Env:DOCUMIND_AI_MOCK_SCENARIO`.
 
 #### Ollama(실제 모델)로 전환
 코드는 바꾸지 않고 환경변수만 바꾼다(`OllamaAdapter`가 `/api/generate`를 `format: json`, `temperature: 0`으로 호출).
@@ -96,17 +102,20 @@ DOCUMIND_AI_PROVIDER=ollama DOCUMIND_AI_MODEL=<모델명> ./gradlew bootRun
 - 실제 Ollama 연결 시험은 아직 하지 않았다(모델 확정 후 진행).
 
 ### 5. 빌드와 테스트
+저장소 최상위 폴더에서 한 터미널로 차례로 실행한다.
 ```bash
-cd backend && ./gradlew build      # 컴파일 + JUnit 테스트(H2, MySQL·Ollama 불필요)
-cd frontend && npm run build       # 프로덕션 번들 → frontend/dist
+cd backend && ./gradlew build && cd ..     # 컴파일 + JUnit 테스트(H2, MySQL·Ollama 불필요)
+cd frontend && npm run build && cd ..      # 프로덕션 번들 → frontend/dist
 ```
 테스트 결과 보고서는 `backend/build/reports/tests/test/index.html`에 생긴다.
 
 ### 6. 자주 나는 문제
-| 증상 | 원인과 해결 |
+| 증상(실제 문구) | 원인과 해결 |
 |---|---|
-| 백엔드 실행 시 `DB_USERNAME` 관련 오류 | `application-local.yml`이 없고 환경변수도 없다 → 2절 |
-| 화면에 "서버에 연결할 수 없습니다" | 백엔드가 꺼져 있거나 포트가 다르다 → 3절의 포트 설정 확인 |
-| TXT 업로드 시 "파일을 읽을 수 없습니다" | 파일이 UTF-8이 아니다(예: 메모장의 ANSI). UTF-8로 다시 저장 |
-| PDF 업로드 시 "내용이 없는 문서" | 글자 레이어가 없는 스캔 이미지 PDF다(OCR은 범위 밖) |
-| `bootRun`을 멈춘 뒤에도 8080이 사용 중 | Gradle만 종료되고 java 프로세스가 남은 경우다. 작업 관리자에서 해당 java를 종료 |
+| 백엔드가 시작되지 않고 로그에 `Access denied for user '${DB_USERNAME}'@'localhost'` | `application-local.yml`이 없고 환경변수 `DB_USERNAME`·`DB_PASSWORD`도 없다 → 2절 |
+| 백엔드 로그에 `Access denied for user 'documind'@'localhost'` | 계정은 읽었지만 비밀번호가 틀리거나 계정이 없다 → 2절의 SQL과 `application-local.yml` 값 확인 |
+| 화면에 `요청에 실패했습니다. (HTTP 502)` | 프론트(Vite)는 켜져 있지만 백엔드가 꺼져 있거나 포트가 다르다 → 터미널 1의 백엔드 실행, 3절 포트 설정 확인 |
+| 화면에 `서버에 연결할 수 없습니다. 백엔드가 실행 중인지 확인해 주세요.` | 프론트 서버(Vite) 자체에 연결되지 않았다 → 터미널 2의 `npm run dev`가 켜져 있는지 확인 |
+| TXT 업로드 시 `파일을 읽을 수 없습니다. 손상된 파일인지 확인하고, TXT는 UTF-8로 저장해 주세요. (UNREADABLE_FILE)` | 파일이 UTF-8이 아니다(예: 메모장의 ANSI). UTF-8로 다시 저장 |
+| PDF 업로드 시 `내용이 없는 문서입니다. (빈 파일이거나, 글자를 추출할 수 없는 스캔 이미지 PDF입니다.) (EMPTY_DOCUMENT)` | 글자 레이어가 없는 스캔 이미지 PDF다(OCR은 범위 밖) |
+| 백엔드 로그에 `Web server failed to start. Port 8080 was already in use.` | 이미 8080을 쓰는 프로그램이 있다. `bootRun`을 멈춘 뒤 Gradle만 종료되고 java 프로세스가 남은 경우가 많다 → 작업 관리자에서 해당 java를 종료하거나 3절처럼 포트를 바꿔 실행 |

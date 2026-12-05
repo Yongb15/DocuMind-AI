@@ -39,7 +39,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleInvalidBody(MethodArgumentNotValidException exception) {
         String message = exception.getBindingResult().getFieldErrors().stream()
                 .findFirst()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                // 요청 DTO의 검증 메시지는 한국어로 직접 적어 두므로 필드명을 앞에 붙이지 않는다
+                .map(error -> error.getDefaultMessage())
                 .orElse(ErrorCode.INVALID_REQUEST.getDefaultMessage());
         return toResponse(ErrorCode.INVALID_REQUEST, message);
     }

@@ -1,0 +1,20 @@
+PASS | TC-F01-E08 | 상대 경로(DEF-003 원래 재현): filename='../../[QA]evil.txt' | 201 id=22 제목='[QA]evil' 기대='[QA]evil'
+PASS | TC-F01-E08 | 절대 경로(슬래시): filename='/etc/qa/[QA]abs.txt' | 201 id=23 제목='[QA]abs' 기대='[QA]abs'
+PASS | TC-F01-E08 | 백슬래시 경로(raw 전송): filename='a\\b\\[QA]c.txt' | 201 id=24 제목='[QA]c' 기대='[QA]c'
+PASS | TC-F01-E08 | 백슬래시 경로(이스케이프 전송): filename='a\\\\b\\\\[QA]esc.txt' | 201 id=25 제목='[QA]esc' 기대='[QA]esc'
+PASS | TC-F01-E08 | 윈도우 절대 경로 + 대문자 확장자: filename='C:\\\\Users\\\\x\\\\[QA]win.TXT' | 201 id=26 제목='[QA]win' 기대='[QA]win'
+PASS | TC-F01-E08 | 연속 슬래시 + 끝 전각 공백(strip): filename='..//..//[QA]mix\u3000.txt' | 201 id=27 제목='[QA]mix' 기대='[QA]mix'
+PASS | TC-F01-E08 | 점 여러 개 → 마지막 확장자만 제거: filename='[QA]a.b.c.txt' | 201 id=28 제목='[QA]a.b.c' 기대='[QA]a.b.c'
+PASS | TC-F01-E08 | 확장자만: filename='.txt' | 201 id=29 제목='제목 없음' 기대='제목 없음'
+PASS | TC-F01-E08 | 공백만 + 확장자: filename='   .txt' | 201 id=30 제목='제목 없음' 기대='제목 없음'
+PASS | TC-F01-E08 | 경로 + 확장자만: filename='dir/.txt' | 201 id=31 제목='제목 없음' 기대='제목 없음'
+PASS | TC-F01-E08 | title 파라미터 우선(앞뒤 공백 제거): filename='../../[QA]ignored.txt' | 201 id=32 제목='[QA] 명시 제목' 기대='[QA] 명시 제목'
+PASS | TC-F01-E08 | title이 공백만이면 파일명 사용: filename='../../[QA]fallback.txt' | 201 id=33 제목='[QA]fallback' 기대='[QA]fallback'
+PASS | TC-F01-E01 | 확장자 없음 → 400 | 400 {'code': 'UNSUPPORTED_FILE_TYPE', 'message': 'PDF 또는 TXT 파일만 업로드할 수 있습니다.'}
+PASS | QA-007 nit | tagIds 누락 | 400 {'code': 'INVALID_REQUEST', 'message': '태그 목록(tagIds)을 보내 주세요. 태그를 모두 지우려면 빈 배열 []을 보내면 됩니다.'}
+PASS | QA-007 nit | tagIds: null | 400 {'code': 'INVALID_REQUEST', 'message': '태그 목록(tagIds)을 보내 주세요. 태그를 모두 지우려면 빈 배열 []을 보내면 됩니다.'}
+PASS | QA-007 nit | tagIds에 null 요소 | 400 {'code': 'INVALID_REQUEST', 'message': '태그 id에는 null을 넣을 수 없습니다.'}
+PASS | QA-007 nit | 빈 객체 {} | 400 {'code': 'INVALID_REQUEST', 'message': '태그 목록(tagIds)을 보내 주세요. 태그를 모두 지우려면 빈 배열 []을 보내면 됩니다.'}
+PASS | QA-007 nit | tagIds: [] (정상, 모두 제거) | 200 OK
+QA 생성 문서 id: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
+합계: PASS 18 / FAIL 0
