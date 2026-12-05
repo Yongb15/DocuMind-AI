@@ -23,7 +23,7 @@
 | #24 | feature/ollama-integration (3c3496f) | **승인** | 단독 140/140, 병합 트리 144/144. 기본 mock에서는 OllamaAdapter 미생성, 모델이 없으면 기동 실패 메시지가 명확하다. 서버 없음·모델 없음(404)·시간 초과 모두 질문은 AI_ERROR로 저장되고 500이 없다. 실제 Ollama(exaone3.5:2.4b) 연결로 질문 3건·요약 1건 정상. 신규 Low **DEF-007**(실제 시간 초과가 AI_TIMEOUT이 아니라 AI_ERROR로 분류) |
 | #35 | fix/pdf-linebreak-search (886ba8b) | **승인** | 단독 137/137, 병합 트리 149/149. 샘플 PDF "화학물질이 피부에…" → p.3 인용. 평가 문서 범위 상위5 22/22·1순위 19로 변화 없음. 평가셋 29문항 API 1순위가 재현 v3와 일치(29/29). DEF-006 Closed |
 | #37 | fix/client-unreachable-message (e6400cc) | **승인** | 단독 npm test 10/10·build 성공, 병합 트리 153/153. 백엔드 꺼짐 → SERVER_UNREACHABLE 안내, 백엔드 502 AI_ERROR·504 AI_TIMEOUT은 서버 메시지 그대로(QA-018) |
-| #40 | fix/ollama-timeout (8034171) | **승인** | 단독 148/148, 병합 트리 153/153. DEF-007 재현 조건에서 요약 504 AI_TIMEOUT, 연결 실패는 502 AI_ERROR 유지. DEF-007 Closed(QA-018) |
+| #40 | fix/ollama-timeout (8034174) | **승인** | 단독 148/148, 병합 트리 153/153. DEF-007 재현 조건에서 요약 504 AI_TIMEOUT, 연결 실패는 502 AI_ERROR 유지. DEF-007 Closed(QA-018) |
 
 ---
 
@@ -739,7 +739,8 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 
 ### 검증 대상과 방법
 
-- **판정 기준: PR #37 e6400cc, PR #40 8034171.** 각 단독 사본과 develop(7625673)+#40+#37 병합 트리(충돌 없음)를 빌드했다. 병합 트리를 8080·5173에서 띄워 API와 화면을 확인했다.
+- **판정 기준: PR #37 e6400cc, PR #40 8034174.** 각 단독 사본과 develop(7625673)+#40+#37 병합 트리(충돌 없음)를 빌드했다. 병합 트리를 8080·5173에서 띄워 API와 화면을 확인했다.
+- 정정(2026-12-05): 처음 기록한 "8034171"은 오타였다. 검증 사본은 `origin/fix/ollama-timeout`을 `git archive`로 받은 것이고, 그 커밋은 PR #40의 단일 커밋 `803417468c`(8034174)다.
 - DEF-007 재현 조건(QA-014 E_timeout: 응답하지 않는 `slow_server.py`, timeout 3s)을 그대로 다시 썼다. 사용자 Ollama(11434)는 쓰지 않았다.
 - 증거: `tests/qa/evidence/QA-018/`.
 

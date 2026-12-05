@@ -337,7 +337,7 @@
 - 수정 제안: catch 전체에서 원인 사슬에 `SocketTimeoutException`이 있으면 AI_TIMEOUT으로 분류한다. 실제 소켓(응답하지 않는 로컬 서버)으로 시간 초과를 재현하는 테스트를 하나 추가한다
 - 처리 내역:
   - 2026-12-05 Open (QA, QA-014)
-  - 2026-12-05 재검증 통과 → Closed (QA, QA-018). PR #40(8034171) 원인 사슬 전체에서 SocketTimeoutException 탐지. 같은 재현 조건(slow_server, 3s)에서 요약 504 AI_TIMEOUT, 연결 실패는 502 AI_ERROR 유지
+  - 2026-12-05 재검증 통과 → Closed (QA, QA-018). PR #40(8034174) 원인 사슬 전체에서 SocketTimeoutException 탐지. 같은 재현 조건(slow_server, 3s)에서 요약 504 AI_TIMEOUT, 연결 실패는 502 AI_ERROR 유지
 
 ---
 
