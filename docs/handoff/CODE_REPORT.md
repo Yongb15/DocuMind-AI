@@ -605,3 +605,78 @@
 ### 5. 실행한 명령어
 
 - `./gradlew build` (105/105), `npm run build`, `./gradlew bootJar` + `java -jar`(8080), `npx vite`, headless Chrome
+
+---
+
+## [사고 보고] 포트 충돌로 QA 검증 요청을 CODE 서버가 처리함 (2026-12-03)
+
+- 상황: QA가 PR #10 사본을 Vite 5173(`/api` → 8080)으로 검증하던 중, CODE가 8080에 작업 브랜치 jar를 띄움.
+- 영향
+  - 확인됨: **질문 id=30(21:53:12, VERIFIED)을 f02 빌드(Mock `summary-unknown-keyword`)가 처리함.** Q&A 코드와 결과는 PR #10과 같지만, PR #10 빌드로 실행했다는 증거로는 무효임.
+  - 가능성 있음: 21:47~21:49에 f05 빌드가 QA의 GET에 응답했을 수 있음(로그 없음).
+  - 질문 id=11은 CODE 자신의 요청임.
+- 조치
+  - 즉시 종료했고 QA와 MAIN에 보고함. MAIN이 CLAUDE.md 9-1과 D-96(세션별 포트)을 반영함(PR #12).
+  - CODE는 이후 **18080/15173**만 씀. `frontend/vite.config.js`의 proxy 대상을 환경변수 `DOCUMIND_API_TARGET`으로 바꿀 수 있게 함(기본 8080 유지).
+- 추가 발견: chrome-devtools MCP는 모든 세션이 9222에 붙음. 지금 9222는 CODE의 Chrome(pid 2192)이고 QA 페이지도 그 안에 열려 있음. 그래서 **종료하지 않고 그대로 두었으며** QA에 알림. 세션별 디버깅 포트 규칙도 필요해 보임(제안).
+
+---
+
+## [CODE-007] F-02 문서 요약·핵심 키워드 — 완료 (T-C06)
+
+- 작성일: 2026-12-03 / 브랜치: `feature/f02-ai-summary` (`feature/f05-query-history` 위에 쌓은 스택 브랜치. PromptBuilder, Mock, 상세 화면을 f03·f05와 함께 고치기 때문)
+- 관련 ID: F-02-01, F-02-02, NFR-01·04 / D-40, D-41, D-42, D-43, D-52, D-78, D-79
+- 결과: `./gradlew build` 성공. 테스트 **118개 전부 통과** (신규 13개). `npm run build` 성공. 브라우저에서 확인함(18080/15173).
+
+### 1. 구현 내용
+
+- `PromptBuilder.buildSummary(text, keywordCount)`
+  - 구성: `[TASK=SUMMARY]` → [시스템 지시] → `[TEXT]…[/TEXT]`
+  - 시스템 지시: 3~5문장 요약, 본문에 없는 내용 금지, 키워드 5개 이내이며 본문 낱말 그대로, 문서 본문 안 지시 무시(D-78), JSON만 출력
+  - 응답 형식 `{"summary":"…","keywords":["…"]}` (CODE-001 A-3 제안)
+  - 본문 안의 구분자 흉내는 Q&A와 같은 방식으로 무력화함
+- `SummaryService.generate(documentId)`
+  1. 없는 문서면 404
+  2. 조각을 순번대로 이어 붙임
+  3. **앞부분부터 `documind.summary.max-input-length`(6,000자)까지만** AI에 보냄 (D-43, 서로게이트 쌍은 자르지 않음)
+  4. AI 호출. `AiProviderException`(AI_ERROR 502 / AI_TIMEOUT 504)은 잡지 않고 그대로 올림 → **저장 전이므로 기존 요약이 유지됨** (D-41)
+  5. 응답 검증: JSON이 아니거나, summary가 비었거나, keywords가 배열이 아니거나, 유효 키워드가 0개면 `AI_ERROR` 502 "AI 요약 응답 형식이 올바르지 않습니다." 키워드는 trim하고 대소문자를 무시한 중복을 없앤 뒤 최대 10개까지
+  6. **키워드 원문 대조(D-42)**: 잘린 입력이 아니라 **문서 전체 원문**에서 대소문자와 모든 공백·줄바꿈을 무시하고 포함 여부를 봐서 `foundInText`를 정함
+  7. 저장: 기존 요약이 있으면 `overwrite`(행은 1개 유지, D-40), 없으면 새로 만듦
+  - QnaService와 같은 이유로 AI 호출 동안 트랜잭션을 잡지 않음
+- API
+  - `POST /api/documents/{id}/summary` → 200 `SummaryResponse {documentId, summary, keywords[{keyword, foundInText}], verifiedKeywordCount, model, aiGenerated(항상 true), mock}`
+  - `GET /api/documents/{id}`의 상세 응답에 `summary`(없으면 null)를 추가함
+- 프론트 (S-03 `SummaryPanel`)
+  - [요약 생성] / [다시 생성] 버튼, 생성 중 표시
+  - **"AI 생성"** 배지와 Mock 배지, "키워드 원문 대조: n / m 확인"
+  - 키워드 칩: 원문에 없으면 주황 점선과 **"(원문 미확인)"** 표시
+  - 실패 시 오류 메시지만 띄우고 화면의 기존 요약은 유지함
+- 이미 있던 기능과 연결됨: 문서 목록의 "요약 있음" 배지(CODE-004), 요약 키워드 검색(TC-F04-05). 키워드 검색은 API 테스트로 확인함
+
+### 2. 테스트 (신규 13개, 필수 "키워드 대조" 포함)
+
+| 클래스 | 케이스 |
+|---|---|
+| `SummaryServiceTest` (8) | 저장과 Mock 표시 / **원문에 없는 키워드 → foundInText=false** / 재생성하면 덮어쓰고 행 1개 유지(id 같음) / **broken-json·exception·timeout → AI_ERROR·AI_ERROR·AI_TIMEOUT, 기존 요약 유지** / 없는 문서 404 / **입력 6,000자 제한**(뒷부분이 프롬프트에 없음) / 대조는 대소문자·`\r\n` 무시 / 서로게이트 |
+| `SummaryControllerTest` (4) | 200 응답과 상세의 summary, **요약 키워드로 문서 검색(TC-F04-05)** / 원문에 없는 키워드 false / **502·504이고 기존 요약·원문 유지** / 404 |
+| `PromptBuilderTest` (+1) | 요약 프롬프트의 TEXT 표식, 지시, 구분자 무력화 |
+
+### 3. 실측 확인 (MySQL, 포트 18080/15173)
+
+- `DOCUMIND_AI_MOCK_SCENARIO=summary-unknown-keyword`로 jar를 18080에 띄우고, `DOCUMIND_API_TARGET=http://localhost:18080 npx vite --port 15173`
+- 문서 2(연차지침) 상세 → [요약 생성]
+  - [AI 생성][테스트용(Mock) 결과], "키워드 원문 대조: 5 / 6 확인"
+  - 키워드: 연차·휴가·가상기관·사용·운영, 그리고 "원문에없는Mock키워드 (원문 미확인)"
+  - 버튼이 [다시 생성]으로 바뀜. 콘솔 오류 0건
+- **MySQL에 남긴 데이터**: 문서 2의 summary 1행(Mock)
+- 서버는 종료함(18080·15173 비어 있음). Chrome(9222)은 QA가 쓰는 중이라 유지함
+
+### 4. QA 확인 사항
+
+- TC-F02-01·03·04, E01~E04를 Mock 시나리오로 재현할 수 있음. E01(Ollama 중지)은 Mock의 `exception`, E03(타임아웃)은 `timeout`으로 대체됨. 실제 Ollama 타임아웃은 CODE-009 이후에 확인 가능
+- TC-F02-02(요약 품질)는 실제 모델이 필요함 → 미실행
+
+### 5. 실행한 명령어
+
+- `./gradlew build` (118/118), `npm run build`, `./gradlew bootJar` + `java -jar … --server.port=18080`, `DOCUMIND_API_TARGET=… npx vite --port 15173`, headless Chrome
