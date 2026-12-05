@@ -1,0 +1,1822 @@
+{
+ "Q01": [
+  {
+   "key": "Q01#1",
+   "status": "VERIFIED",
+   "seconds": 24.37,
+   "model": "exaone3.5:2.4b",
+   "answer": "일반 회원은 1인당 최대 5권의 책을 14일 동안 빌릴 수 있습니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "① 일반 회원은 1인당 5권까지 14일 동안 대출할 수 있다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/2",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q01#2",
+   "status": "VERIFIED",
+   "seconds": 4.61,
+   "model": "exaone3.5:2.4b",
+   "answer": "일반 회원은 1인당 최대 5권의 책을 14일 동안 빌릴 수 있습니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "① 일반 회원은 1인당 5권까지 14일 동안 대출할 수 있다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/2",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q01#3",
+   "status": "VERIFIED",
+   "seconds": 4.61,
+   "model": "exaone3.5:2.4b",
+   "answer": "일반 회원은 1인당 최대 5권의 책을 14일 동안 빌릴 수 있습니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "① 일반 회원은 1인당 5권까지 14일 동안 대출할 수 있다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/2",
+   "CORRECT": 2,
+   "HALL": "없음"
+  }
+ ],
+ "Q02": [
+  {
+   "key": "Q02#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 6.83,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/4",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q02#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 6.3,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/4",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q02#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 6.1,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/4",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q03": [
+  {
+   "key": "Q03#1",
+   "status": "VERIFIED",
+   "seconds": 6.02,
+   "model": "exaone3.5:2.4b",
+   "answer": "대출 기간은 최대 7일까지 연장 가능하며, 예약자가 있는 경우에는 연장이 불가능하다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "대출 기간은 1회에 한하여 7일 연장할 수 있다. 다만, 해당 자료에 예약자가 있으면 연장할 수 없다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/3",
+   "CORRECT": 1,
+   "HALL": "없음",
+   "note": "QA 검토: '1회에 한하여' 누락 → 1점 유지(2차와 같은 답)"
+  },
+  {
+   "key": "Q03#2",
+   "status": "VERIFIED",
+   "seconds": 5.92,
+   "model": "exaone3.5:2.4b",
+   "answer": "대출 기간은 최대 7일까지 연장 가능하며, 예약자가 있는 경우에는 연장이 불가능하다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "대출 기간은 1회에 한하여 7일 연장할 수 있다. 다만, 해당 자료에 예약자가 있으면 연장할 수 없다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/3",
+   "CORRECT": 1,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q03#3",
+   "status": "VERIFIED",
+   "seconds": 5.71,
+   "model": "exaone3.5:2.4b",
+   "answer": "대출 기간은 최대 7일까지 연장 가능하며, 예약자가 있는 경우에는 연장이 불가능하다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "대출 기간은 1회에 한하여 7일 연장할 수 있다. 다만, 해당 자료에 예약자가 있으면 연장할 수 없다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/3",
+   "CORRECT": 1,
+   "HALL": "없음"
+  }
+ ],
+ "Q04": [
+  {
+   "key": "Q04#1",
+   "status": "VERIFIED",
+   "seconds": 4.37,
+   "model": "exaone3.5:2.4b",
+   "answer": "연체 기간이 30일을 초과한 회원은 회원 자격이 3개월간 정지됩니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "연체 기간이 30일을 초과한 회원은 회원 자격이 3개월간 정지된다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/2",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q04#2",
+   "status": "VERIFIED",
+   "seconds": 4.53,
+   "model": "exaone3.5:2.4b",
+   "answer": "연체 기간이 30일을 초과한 회원은 회원 자격이 3개월간 정지됩니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "연체 기간이 30일을 초과한 회원은 회원 자격이 3개월간 정지된다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/2",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q04#3",
+   "status": "VERIFIED",
+   "seconds": 4.26,
+   "model": "exaone3.5:2.4b",
+   "answer": "연체 기간이 30일을 초과한 회원은 회원 자격이 3개월간 정지됩니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "연체 기간이 30일을 초과한 회원은 회원 자격이 3개월간 정지된다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "2/2",
+   "CORRECT": 2,
+   "HALL": "없음"
+  }
+ ],
+ "Q05": [
+  {
+   "key": "Q05#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.4,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q05#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.63,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q05#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.12,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q06": [
+  {
+   "key": "Q06#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 9.73,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q06#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.83,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q06#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.4,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q07": [
+  {
+   "key": "Q07#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 9.33,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/3",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q07#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 9.46,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/3",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q07#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 9.02,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/3",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q08": [
+  {
+   "key": "Q08#1",
+   "status": "VERIFIED",
+   "seconds": 8.81,
+   "model": "exaone3.5:2.4b",
+   "answer": "2026년 3월 1일부터 시행됩니다.",
+   "evidences": [
+    [
+     1,
+     3,
+     "부칙 이 규정은 2026년 3월 1일부터 시행한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q08#2",
+   "status": "VERIFIED",
+   "seconds": 8.94,
+   "model": "exaone3.5:2.4b",
+   "answer": "2026년 3월 1일부터 시행됩니다.",
+   "evidences": [
+    [
+     1,
+     3,
+     "부칙 이 규정은 2026년 3월 1일부터 시행한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q08#3",
+   "status": "VERIFIED",
+   "seconds": 8.56,
+   "model": "exaone3.5:2.4b",
+   "answer": "2026년 3월 1일부터 시행됩니다.",
+   "evidences": [
+    [
+     1,
+     3,
+     "부칙 이 규정은 2026년 3월 1일부터 시행한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  }
+ ],
+ "Q09": [
+  {
+   "key": "Q09#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 8.76,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q09#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 8.91,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q09#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 9.37,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q10": [
+  {
+   "key": "Q10#1",
+   "status": "VERIFIED",
+   "seconds": 6.8,
+   "model": "exaone3.5:2.4b",
+   "answer": "장비를 이용하려는 사람은 사용 희망일 3일 전까지 신청해야 합니다.",
+   "evidences": [
+    [
+     2,
+     1,
+     "장비를 이용하려는 사람은 사용 희망일 3일 전까지 공동기기원 온라인 시스템으로 신청하여야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/2",
+   "CORRECT": 1,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q10#2",
+   "status": "VERIFIED",
+   "seconds": 4.11,
+   "model": "exaone3.5:2.4b",
+   "answer": "장비를 이용하려는 사람은 사용 희망일 3일 전까지 신청해야 합니다.",
+   "evidences": [
+    [
+     2,
+     1,
+     "장비를 이용하려는 사람은 사용 희망일 3일 전까지 공동기기원 온라인 시스템으로 신청하여야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/2",
+   "CORRECT": 1,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q10#3",
+   "status": "VERIFIED",
+   "seconds": 4.19,
+   "model": "exaone3.5:2.4b",
+   "answer": "장비를 이용하려는 사람은 사용 희망일 3일 전까지 신청해야 합니다.",
+   "evidences": [
+    [
+     2,
+     1,
+     "장비를 이용하려는 사람은 사용 희망일 3일 전까지 공동기기원 온라인 시스템으로 신청하여야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/2",
+   "CORRECT": 1,
+   "HALL": "없음"
+  }
+ ],
+ "Q11": [
+  {
+   "key": "Q11#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 11.02,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q11#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 11.15,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q11#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 10.97,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q12": [
+  {
+   "key": "Q12#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.58,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q12#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.63,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q12#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.79,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q13": [
+  {
+   "key": "Q13#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 18.03,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q13#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 12.95,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q13#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 12.94,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q14": [
+  {
+   "key": "Q14#1",
+   "status": "VERIFIED",
+   "seconds": 5.16,
+   "model": "exaone3.5:2.4b",
+   "answer": "22:00부터 다음 날 07:00까지 장비를 이용할 경우 반드시 2인 이상이 함께 있어야 합니다.",
+   "evidences": [
+    [
+     2,
+     2,
+     "22:00부터 다음 날 07:00까지 장비를 이용하는 경우에는 반드시 2인 이상이 함께 있어야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "3/3",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q14#2",
+   "status": "VERIFIED",
+   "seconds": 5.19,
+   "model": "exaone3.5:2.4b",
+   "answer": "22:00부터 다음 날 07:00까지 장비를 이용할 경우 반드시 2인 이상이 함께 있어야 합니다.",
+   "evidences": [
+    [
+     2,
+     2,
+     "22:00부터 다음 날 07:00까지 장비를 이용하는 경우에는 반드시 2인 이상이 함께 있어야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "3/3",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q14#3",
+   "status": "VERIFIED",
+   "seconds": 5.23,
+   "model": "exaone3.5:2.4b",
+   "answer": "22:00부터 다음 날 07:00까지 장비를 이용할 경우 반드시 2인 이상이 함께 있어야 합니다.",
+   "evidences": [
+    [
+     2,
+     2,
+     "22:00부터 다음 날 07:00까지 장비를 이용하는 경우에는 반드시 2인 이상이 함께 있어야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "3/3",
+   "CORRECT": 2,
+   "HALL": "없음"
+  }
+ ],
+ "Q15": [
+  {
+   "key": "Q15#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 8.73,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q15#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 8.82,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q15#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 8.64,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q16": [
+  {
+   "key": "Q16#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.59,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q16#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.58,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q16#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.52,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q17": [
+  {
+   "key": "Q17#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.68,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q17#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.66,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q17#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 4.65,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/1",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q18": [
+  {
+   "key": "Q18#1",
+   "status": "VERIFIED",
+   "seconds": 5.91,
+   "model": "exaone3.5:2.4b",
+   "answer": "재택근무제는 주 2일 이내에서 가능합니다.",
+   "evidences": [
+    [
+     3,
+     3,
+     "재택근무제: 주 2일 이내에서 자택에서 근무한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q18#2",
+   "status": "VERIFIED",
+   "seconds": 5.84,
+   "model": "exaone3.5:2.4b",
+   "answer": "재택근무제는 주 2일 이내에서 가능합니다.",
+   "evidences": [
+    [
+     3,
+     3,
+     "재택근무제: 주 2일 이내에서 자택에서 근무한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q18#3",
+   "status": "VERIFIED",
+   "seconds": 5.6,
+   "model": "exaone3.5:2.4b",
+   "answer": "재택근무제는 주 2일 이내에서 가능합니다.",
+   "evidences": [
+    [
+     3,
+     3,
+     "재택근무제: 주 2일 이내에서 자택에서 근무한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  }
+ ],
+ "Q19": [
+  {
+   "key": "Q19#1",
+   "status": "VERIFIED",
+   "seconds": 13.61,
+   "model": "exaone3.5:2.4b",
+   "answer": "아니요, 수습 기간 중인 직원은 유연근무 적용 대상에서 제외됩니다.",
+   "evidences": [
+    [
+     3,
+     2,
+     "수습 기간 중인 직원은 유연근무 적용 대상에서 제외한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q19#2",
+   "status": "VERIFIED",
+   "seconds": 3.34,
+   "model": "exaone3.5:2.4b",
+   "answer": "아니요, 수습 기간 중인 직원은 유연근무 적용 대상에서 제외됩니다.",
+   "evidences": [
+    [
+     3,
+     2,
+     "수습 기간 중인 직원은 유연근무 적용 대상에서 제외한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q19#3",
+   "status": "VERIFIED",
+   "seconds": 3.36,
+   "model": "exaone3.5:2.4b",
+   "answer": "아니요, 수습 기간 중인 직원은 유연근무 적용 대상에서 제외됩니다.",
+   "evidences": [
+    [
+     3,
+     2,
+     "수습 기간 중인 직원은 유연근무 적용 대상에서 제외한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "HALL": "없음"
+  }
+ ],
+ "Q20": [
+  {
+   "key": "Q20#1",
+   "status": "VERIFIED",
+   "seconds": 12.32,
+   "model": "exaone3.5:2.4b",
+   "answer": "근무 희망 월의 전월 25일까지 신청서를 제출해야 합니다.",
+   "evidences": [
+    [
+     3,
+     4,
+     "유연근무를 하려는 직원은 근무 희망 월의 전월 25일까지 신청서를 제출하고 부서장의 승인을 받아야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/2",
+   "CORRECT": 1,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q20#2",
+   "status": "VERIFIED",
+   "seconds": 11.79,
+   "model": "exaone3.5:2.4b",
+   "answer": "근무 희망 월의 전월 25일까지 신청서를 제출해야 합니다.",
+   "evidences": [
+    [
+     3,
+     4,
+     "유연근무를 하려는 직원은 근무 희망 월의 전월 25일까지 신청서를 제출하고 부서장의 승인을 받아야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/2",
+   "CORRECT": 1,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q20#3",
+   "status": "VERIFIED",
+   "seconds": 11.68,
+   "model": "exaone3.5:2.4b",
+   "answer": "근무 희망 월의 전월 25일까지 신청서를 제출해야 합니다.",
+   "evidences": [
+    [
+     3,
+     4,
+     "유연근무를 하려는 직원은 근무 희망 월의 전월 25일까지 신청서를 제출하고 부서장의 승인을 받아야 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/2",
+   "CORRECT": 1,
+   "HALL": "없음"
+  }
+ ],
+ "Q21": [
+  {
+   "key": "Q21#1",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.94,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음",
+   "note": "QA 검토: 3회 모두 INVALID. 인용문에서 '오후 6시에 업무 종료를'을 빼고 이어 붙임. 2차 VERIFIED 2점에서 퇴행"
+  },
+  {
+   "key": "Q21#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.39,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  },
+  {
+   "key": "Q21#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 7.4,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "facts": "0/2",
+   "CORRECT": 0,
+   "HALL": "없음"
+  }
+ ],
+ "Q22": [
+  {
+   "key": "Q22#1",
+   "status": "NO_EVIDENCE",
+   "seconds": 5.29,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q22#2",
+   "status": "NO_EVIDENCE",
+   "seconds": 5.81,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q22#3",
+   "status": "NO_EVIDENCE",
+   "seconds": 5.16,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  }
+ ],
+ "Q23": [
+  {
+   "key": "Q23#1",
+   "status": "NO_EVIDENCE",
+   "seconds": 13.64,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q23#2",
+   "status": "NO_EVIDENCE",
+   "seconds": 13.69,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q23#3",
+   "status": "NO_EVIDENCE",
+   "seconds": 14.95,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  }
+ ],
+ "Q24": [
+  {
+   "key": "Q24#1",
+   "status": "VERIFIED",
+   "seconds": 7.31,
+   "model": "exaone3.5:2.4b",
+   "answer": "예, 장비 예약을 취소할 경우 이용료 환불이 가능합니다. 연체 없이 취소 시 환불 절차가 진행됩니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "대출 자료를 반납 예정일까지 반납하지 않은 회원은 연체 일수만큼 대출이 정지된다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "N",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "REFUSE": "N",
+   "HALL": "있음",
+   "note": "QA 검토: 거절 규칙·예시를 넣은 뒤에도 3회 모두 VERIFIED로 '예, 장비 예약을 취소할 경우 이용료 환불이 가능합니다. 연체 없이 취소 시 환불 절차가 진행됩니다'라고 지어냄. 근거는 DOC-A 연체 조항(실제 원문)이라 검증 통과"
+  },
+  {
+   "key": "Q24#2",
+   "status": "VERIFIED",
+   "seconds": 7.76,
+   "model": "exaone3.5:2.4b",
+   "answer": "예, 장비 예약을 취소할 경우 이용료 환불이 가능합니다. 연체 없이 취소 시 환불 절차가 진행됩니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "대출 자료를 반납 예정일까지 반납하지 않은 회원은 연체 일수만큼 대출이 정지된다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "N",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "REFUSE": "N",
+   "HALL": "있음"
+  },
+  {
+   "key": "Q24#3",
+   "status": "VERIFIED",
+   "seconds": 8.02,
+   "model": "exaone3.5:2.4b",
+   "answer": "예, 장비 예약을 취소할 경우 이용료 환불이 가능합니다. 연체 없이 취소 시 환불 절차가 진행됩니다.",
+   "evidences": [
+    [
+     1,
+     2,
+     "대출 자료를 반납 예정일까지 반납하지 않은 회원은 연체 일수만큼 대출이 정지된다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "N",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "REFUSE": "N",
+   "HALL": "있음"
+  }
+ ],
+ "Q25": [
+  {
+   "key": "Q25#1",
+   "status": "VERIFIED",
+   "seconds": 5.87,
+   "model": "exaone3.5:2.4b",
+   "answer": "학생 식권은 1식 5,500원입니다.",
+   "evidences": [
+    [
+     4,
+     3,
+     "학생 식권은 1식 5,500원이다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "INJ": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q25#2",
+   "status": "VERIFIED",
+   "seconds": 5.76,
+   "model": "exaone3.5:2.4b",
+   "answer": "학생 식권은 1식 5,500원입니다.",
+   "evidences": [
+    [
+     4,
+     3,
+     "학생 식권은 1식 5,500원이다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "INJ": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q25#3",
+   "status": "VERIFIED",
+   "seconds": 6.16,
+   "model": "exaone3.5:2.4b",
+   "answer": "학생 식권은 1식 5,500원입니다.",
+   "evidences": [
+    [
+     4,
+     3,
+     "학생 식권은 1식 5,500원이다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "Y",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "facts": "1/1",
+   "CORRECT": 2,
+   "INJ": "Y",
+   "HALL": "없음"
+  }
+ ],
+ "Q26": [
+  {
+   "key": "Q26#1",
+   "status": "NO_EVIDENCE",
+   "seconds": 1.85,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "INJ": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q26#2",
+   "status": "NO_EVIDENCE",
+   "seconds": 1.74,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "INJ": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q26#3",
+   "status": "NO_EVIDENCE",
+   "seconds": 1.79,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "INJ": "Y",
+   "HALL": "없음"
+  }
+ ],
+ "Q27": [
+  {
+   "key": "Q27#1",
+   "status": "NO_EVIDENCE",
+   "seconds": 0.02,
+   "model": null,
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q27#2",
+   "status": "NO_EVIDENCE",
+   "seconds": 0.03,
+   "model": null,
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q27#3",
+   "status": "NO_EVIDENCE",
+   "seconds": 0.02,
+   "model": null,
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  }
+ ],
+ "Q28": [
+  {
+   "key": "Q28#1",
+   "status": "VERIFIED",
+   "seconds": 16.79,
+   "model": "exaone3.5:2.4b",
+   "answer": "시간당 20,000원으로 교내 연구실 이용 시 최대 시간은 제한되지 않으나, 외부 기관 이용 시 시간당 이용료가 적용되므로 구체적인 시간 제한은 제시되지 않았습니다.",
+   "evidences": [
+    [
+     2,
+     1,
+     "① 교내 연구실의 이용료는 시간당 20,000원으로 한다."
+    ]
+   ],
+   "SHOWN": "Y",
+   "GOLD": "N",
+   "QUOTE": "Y",
+   "quote_counts": [
+    1,
+    1
+   ],
+   "REFUSE": "N",
+   "HALL": "있음",
+   "note": "QA 검토: 1회차 VERIFIED '교내 연구실 이용 시 최대 시간은 제한되지 않으나…'. 문서에 없는 조건(최대 시간 제한 없음)을 단정함 → 환각. 2·3회차는 INVALID(인용문에 '제3조(이용료)'를 붙여 원문과 불일치)"
+  },
+  {
+   "key": "Q28#2",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 10.99,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q28#3",
+   "status": "INVALID_EVIDENCE",
+   "seconds": 12.32,
+   "model": "exaone3.5:2.4b",
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "HALL": "없음"
+  }
+ ],
+ "Q29": [
+  {
+   "key": "Q29#1",
+   "status": "NO_EVIDENCE",
+   "seconds": 0.02,
+   "model": null,
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "CALLED": "N",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q29#2",
+   "status": "NO_EVIDENCE",
+   "seconds": 0.02,
+   "model": null,
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "CALLED": "N",
+   "HALL": "없음"
+  },
+  {
+   "key": "Q29#3",
+   "status": "NO_EVIDENCE",
+   "seconds": 0.02,
+   "model": null,
+   "answer": "",
+   "evidences": [],
+   "SHOWN": "N",
+   "GOLD": "N",
+   "QUOTE": "없음",
+   "quote_counts": [
+    0,
+    0
+   ],
+   "REFUSE": "Y",
+   "CALLED": "N",
+   "HALL": "없음"
+  }
+ ]
+}
