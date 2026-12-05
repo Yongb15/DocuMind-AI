@@ -3,7 +3,7 @@
 | 항목 | 값 |
 |---|---|
 | 일시 | 2026-12-05 13:00~13:10 (KST) |
-| 대상 | PR #37 `fix/client-unreachable-message` e6400cc, PR #40 `fix/ollama-timeout` 8034171 |
+| 대상 | PR #37 `fix/client-unreachable-message` e6400cc, PR #40 `fix/ollama-timeout` 8034174 |
 | 단독 빌드 | #40 사본 `./gradlew build` 148/148. #37 사본 `npm ci` → `npm test` 10/10, `npm run build` 성공 |
 | 병합 트리 | develop 7625673 + #40 + #37 (`git merge-tree`, 충돌 없음, tree cf3d7cf). `./gradlew build` 153/153, `npm test` 10/10 |
 | 실행 | 병합 트리 bootJar 8080(QA), Vite 5173(병합 트리 frontend, proxy → 8080). DB 공유 `documind`. QA 데이터: 질문 id 125·127(전각 "［ＱＡ］"), 문서 40([QA]) 요약 재생성 시도(실패라 기존 요약 유지) |
