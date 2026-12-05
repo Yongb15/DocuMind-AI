@@ -22,6 +22,8 @@
 | #28 | fix/summary-concurrency-model (3aa66f6) | **승인** | 단독 빌드 122/122, develop 병합 트리 130/130. MySQL 동시 요약 생성 44건 모두 200·500 0건(실제 경합 21회를 재시도로 처리), 문서마다 summary 1행. 요약 패널 "모델: mock" 표시. DEF-005·DOC-016 Closed |
 | #24 | feature/ollama-integration (3c3496f) | **승인** | 단독 140/140, 병합 트리 144/144. 기본 mock에서는 OllamaAdapter 미생성, 모델이 없으면 기동 실패 메시지가 명확하다. 서버 없음·모델 없음(404)·시간 초과 모두 질문은 AI_ERROR로 저장되고 500이 없다. 실제 Ollama(exaone3.5:2.4b) 연결로 질문 3건·요약 1건 정상. 신규 Low **DEF-007**(실제 시간 초과가 AI_TIMEOUT이 아니라 AI_ERROR로 분류) |
 | #35 | fix/pdf-linebreak-search (886ba8b) | **승인** | 단독 137/137, 병합 트리 149/149. 샘플 PDF "화학물질이 피부에…" → p.3 인용. 평가 문서 범위 상위5 22/22·1순위 19로 변화 없음. 평가셋 29문항 API 1순위가 재현 v3와 일치(29/29). DEF-006 Closed |
+| #37 | fix/client-unreachable-message (e6400cc) | **승인** | 단독 npm test 10/10·build 성공, 병합 트리 153/153. 백엔드 꺼짐 → SERVER_UNREACHABLE 안내, 백엔드 502 AI_ERROR·504 AI_TIMEOUT은 서버 메시지 그대로(QA-018) |
+| #40 | fix/ollama-timeout (8034171) | **승인** | 단독 148/148, 병합 트리 153/153. DEF-007 재현 조건에서 요약 504 AI_TIMEOUT, 연결 실패는 502 AI_ERROR 유지. DEF-007 Closed(QA-018) |
 
 ---
 
@@ -733,6 +735,37 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 
 ---
 
+## [QA-018] FIX-004 연결 불가 안내(PR #37)·DEF-007 시간 초과 분류(PR #40) 검증 — 2026-12-05
+
+### 검증 대상과 방법
+
+- **판정 기준: PR #37 e6400cc, PR #40 8034171.** 각 단독 사본과 develop(7625673)+#40+#37 병합 트리(충돌 없음)를 빌드했다. 병합 트리를 8080·5173에서 띄워 API와 화면을 확인했다.
+- DEF-007 재현 조건(QA-014 E_timeout: 응답하지 않는 `slow_server.py`, timeout 3s)을 그대로 다시 썼다. 사용자 Ollama(11434)는 쓰지 않았다.
+- 증거: `tests/qa/evidence/QA-018/`.
+
+### 결과
+
+| # | 점검 항목 | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 빌드·테스트 | **PASS** | #40 단독 148/148(OllamaTimeoutTest 4개 포함), #37 단독 `npm test` 10/10·`npm run build` 성공, 병합 트리 153/153·10/10 |
+| 2 | DEF-007 재현(응답 없는 서버, 3s) | **PASS** | 요약 **504 `AI_TIMEOUT` "Ollama 응답 시간이 초과되었습니다."**(수정 전 502 AI_ERROR). 예외 사슬은 수정 전과 같다(`RestClientException: Error while extracting response` → `SocketTimeoutException`). 질문은 201 AI_ERROR로 이력 저장, 기존 요약 유지(D-41) |
+| 3 | 회귀: 연결 실패(리슨 없는 포트) | **PASS** | 요약 502 `AI_ERROR` "Ollama 서버에 연결할 수 없습니다." — 시간 초과로 잘못 분류하지 않음. 질문 AI_ERROR 저장, 기존 요약 유지 |
+| 4 | 화면: 백엔드 꺼짐 | **PASS** | Vite proxy가 본문 0바이트 502를 준다. 문서 목록에 "서버에 연결할 수 없습니다. 백엔드 실행 상태를 확인해 주세요. (SERVER_UNREACHABLE)" |
+| 5 | 화면: 백엔드의 AI 오류는 서버 메시지 그대로 | **PASS** | 504 AI_TIMEOUT → "Ollama 응답 시간이 초과되었습니다. (AI_TIMEOUT)", 502 AI_ERROR → "Ollama 서버에 연결할 수 없습니다. (AI_ERROR)". 둘 다 연결 불가 문구로 바뀌지 않음 |
+| 6 | 코드 리뷰 | **PASS** | #40: catch를 `RestClientResponseException` → `RestClientException` 순서로 정리하고 원인 사슬 전체에서 `SocketTimeoutException`을 찾는다. #37: `{code}` 본문이 있으면 서버 메시지, 없을 때만 502·503·504·빈 본문을 연결 불가로 본다. 새 의존성 없음(`node:test`) |
+
+### 관찰 (결함 등록 안 함)
+
+1. #37: "빈 본문 오류는 상태 코드와 관계없이 연결 불가"로 처리한다. 백엔드가 본문 없이 4xx를 주는 경우가 있다면 "서버에 연결할 수 없습니다"로 잘못 안내된다. 현재 백엔드 오류는 모두 `{code, message}`나 Spring 기본 JSON이라 실제로 일어나는 경로는 찾지 못했다(nit).
+2. #40: `causedByTimeout`은 자기 자신을 가리키는 원인만 막는다. 더 긴 순환 사슬은 막지 않지만 JDK 예외에서는 생기지 않는다(nit).
+3. 연결 단계 시간 초과(connect timeout)도 `SocketTimeoutException`이라 AI_TIMEOUT이 된다. 의도와 맞다고 본다.
+
+### QA-018 결론
+
+**PR #37 승인, PR #40 승인.** DEF-007은 Closed로 바꾼다. 신규 결함은 없다.
+
+---
+
 ## 미확정 사항 (QA 판정에 필요)
 
 | 항목 | 결정 주체 | 관련 |
@@ -744,8 +777,8 @@ QA-009 관찰 3의 "한글 깨짐"은 QA 쪽 표시 문제였으므로 정정했
 
 ## 다음 작업
 
-1. ~~DEF-003·DEF-004·DEF-005·DEF-006·DOC-016·DOC-017~~ 해소. 남은 결함: DEF-007(Low).
+1. ~~DEF-003·DEF-004·DEF-005·DEF-006·DEF-007·DOC-016·DOC-017~~ 해소. 남은 결함 없음.
 2. ~~PR #11(F-05, QA-009)~~ 완료(승인).
-3. ~~PR #13·#16·#17·#20·#24·#28·#35~~ 완료(승인). ~~documind_eval 정확도 평가~~ 실행 완료(NFR-01, 엄격 25.0% 목표 미달). 다음: PR #37(FIX-004)·#40(DEF-007) 검증.
+3. ~~PR #13·#16·#17·#20·#24·#28·#35·#37·#40~~ 완료(승인). ~~documind_eval 정확도 평가~~ 실행 완료(NFR-01, 엄격 25.0% 목표 미달). 다음: FIX-005 PR 검증과 같은 조건 2차 평가(QA-017, D-103).
 4. ~~documind_eval 평가(T-Q05)~~ 2026-12-05 실행(NFR-01 절). TC-F03-E11 실행 완료. TC-F03-E07(Ollama 중지)은 미실행. 재평가 여부는 MAIN의 설계 검토 제안 판단에 따른다.
 5. ~~CODE-005a 후 `search_replica.py` 갱신·Q27·Q22 재확인~~ 완료(QA-012). Q27 문구는 사용자 검토 대기(T-U11).

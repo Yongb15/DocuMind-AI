@@ -289,7 +289,7 @@
 - 관련 요구 / 관련 TC: F-03-02(관련 Chunk 검색), F-01-02(PDF 추출) / TC-F03-01
 - 심각도: Medium (PDF는 두 입력 형식 중 하나다. 긴 줄이 있는 쪽마다 생긴다. 근거가 상위 5개 밖으로 밀리면 실제 모델은 답을 못 하거나 다른 쪽을 근거로 든다. 오류 메시지 없이 조용히 품질이 떨어진다)
 - 위치: `KeywordSearchStrategy`의 등장 횟수 계산(원문을 그대로 소문자로 바꿔 부분 문자열을 센다). 원인 데이터는 `PdfTextExtractor`가 쪽의 시각적 줄바꿈(`
-| DEF-007 | F-02-01, F-03-04, D-79 | Low | `OllamaAdapter.generate` 예외 분류 | 실제 읽기 시간 초과가 `RestClientException`(원인 `SocketTimeoutException`)으로 와서 AI_TIMEOUT이 아니라 AI_ERROR "Ollama 응답을 읽지 못했습니다"로 분류됨. 요약은 504 대신 502 | Open | 2026-12-05 |
+| DEF-007 | F-02-01, F-03-04, D-79 | Low | `OllamaAdapter.generate` 예외 분류 | 실제 읽기 시간 초과가 `RestClientException`(원인 `SocketTimeoutException`)으로 와서 AI_TIMEOUT이 아니라 AI_ERROR "Ollama 응답을 읽지 못했습니다"로 분류됨. 요약은 504 대신 502 | Closed (PR #40, QA-018) | 2026-12-05 |
 `)을 그대로 남기는 것
 - 환경: PR #16 feature/samples-readme (fbdfe27) GitHub 새 clone, bootJar 8080, Mock normal, MySQL documind
 - 재현 절차:
@@ -337,6 +337,7 @@
 - 수정 제안: catch 전체에서 원인 사슬에 `SocketTimeoutException`이 있으면 AI_TIMEOUT으로 분류한다. 실제 소켓(응답하지 않는 로컬 서버)으로 시간 초과를 재현하는 테스트를 하나 추가한다
 - 처리 내역:
   - 2026-12-05 Open (QA, QA-014)
+  - 2026-12-05 재검증 통과 → Closed (QA, QA-018). PR #40(8034171) 원인 사슬 전체에서 SocketTimeoutException 탐지. 같은 재현 조건(slow_server, 3s)에서 요약 504 AI_TIMEOUT, 연결 실패는 502 AI_ERROR 유지
 
 ---
 
