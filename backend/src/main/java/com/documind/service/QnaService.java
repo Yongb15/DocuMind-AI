@@ -81,7 +81,7 @@ public class QnaService {
         if (candidates.isEmpty()) {
             // 근거가 될 조각이 없으면 AI를 부르지 않는다 (D-30). 모델이 없으므로 model은 null
             question.attachAnswer(QuestionAnswerResponse.NO_EVIDENCE_MESSAGE, AnswerStatus.NO_EVIDENCE, null);
-            return save(question, "검색 결과 없음");
+            return save(question, "검색 결과 없음", null);
         }
 
         String prompt = promptBuilder.buildQna(questionText, candidates);
@@ -91,13 +91,13 @@ public class QnaService {
         } catch (AiProviderException exception) {
             log.warn("AI 호출 실패: {}", exception.getMessage());
             question.attachAnswer(QuestionAnswerResponse.AI_ERROR_MESSAGE, AnswerStatus.AI_ERROR, aiProvider.modelName());
-            return save(question, exception.getErrorCode().name());
+            return save(question, exception.getErrorCode().name(), null);
         }
 
         VerificationResult result = evidenceVerifier.verify(aiJson, candidates);
         Answer answer = question.attachAnswer(answerTextOf(result), result.status(), aiProvider.modelName());
         result.evidences().forEach(evidence -> answer.addEvidence(evidence.chunk(), evidence.quote()));
-        return save(question, result.reason());
+        return save(question, result.reason(), result.detail());
     }
 
     /** F-05-02: 질의 이력 목록. 최신순, size 최대 100 (D-79b). 없는 documentId로 거르면 빈 목록이다. */
@@ -125,10 +125,14 @@ public class QnaService {
         };
     }
 
-    private QuestionAnswerResponse save(Question question, String reason) {
+    /** 사유와 chunkId는 INFO로, 인용문·응답 원문 미리보기는 DEBUG로 남긴다 (D-104: 로그에 원문이 쌓이지 않게). */
+    private QuestionAnswerResponse save(Question question, String reason, String detail) {
         Question saved = questionRepository.save(question);
         log.info("질의 처리 id={} status={} model={} 사유={}", saved.getId(), saved.getAnswer().getStatus(),
                 saved.getAnswer().getModel(), reason);
+        if (detail != null) {
+            log.debug("질의 처리 id={} 거부 원문 {}", saved.getId(), detail);
+        }
         return QuestionAnswerResponse.from(saved);
     }
 

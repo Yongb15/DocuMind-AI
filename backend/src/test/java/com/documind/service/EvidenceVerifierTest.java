@@ -95,15 +95,25 @@ class EvidenceVerifierTest {
     }
 
     @Test
-    void 거부사유에_chunkId와_인용문앞100자를_남긴다_D103() {
+    void 거부사유는_chunkId만_원문미리보기는_detail에_나눠담는다_D103_D104() {
         String longQuote = "가".repeat(150);
         VerificationResult notInSource = verify(answer(11, longQuote));
         VerificationResult outside = verify(answer(999, "연차 휴가는\n1년"));
         VerificationResult broken = verify("이것은 JSON이 아니다");
+        VerificationResult badItem = verify("{\"answerable\":true,\"answer\":\"답\",\"evidence\":[{\"chunkId\":37992}]}");
 
-        assertThat(notInSource.reason()).contains("chunkId 11", "가".repeat(100) + "…").doesNotContain("가".repeat(101));
-        assertThat(outside.reason()).contains("chunkId 999", "\"연차 휴가는 1년\"");
-        assertThat(broken.reason()).contains("JSON 파싱 실패", "이것은 JSON이 아니다");
+        // reason(INFO 로그): 사유와 chunkId만, 원문은 담지 않는다
+        assertThat(notInSource.reason()).contains("원문에 없는 인용문", "chunkId 11").doesNotContain("가가");
+        assertThat(outside.reason()).contains("chunkId 999").doesNotContain("연차 휴가는");
+        assertThat(broken.reason()).isEqualTo("JSON 파싱 실패");
+        assertThat(badItem.reason()).contains("근거 항목 형식 오류", "chunkId 37992");
+        // detail(DEBUG 로그): 원문 앞 100자
+        assertThat(notInSource.detail()).contains("가".repeat(100) + "…").doesNotContain("가".repeat(101));
+        assertThat(outside.detail()).contains("\"연차 휴가는 1년\"");
+        assertThat(broken.detail()).contains("이것은 JSON이 아니다");
+        assertThat(badItem.detail()).contains("37992");
+        // 통과·답변 불가는 원문 미리보기가 필요 없다
+        assertThat(verify(answer(11, "연차 휴가는")).detail()).isNull();
     }
 
     @Test

@@ -35,15 +35,15 @@ public class EvidenceVerifier {
     public VerificationResult verify(String aiJson, List<Chunk> candidates) {
         JsonNode root = parse(aiJson);
         if (root == null || !root.isObject()) {
-            return VerificationResult.of(AnswerStatus.AI_ERROR, null, "JSON 파싱 실패, 응답=" + preview(aiJson));
+            return VerificationResult.of(AnswerStatus.AI_ERROR, null, "JSON 파싱 실패", "응답=" + preview(aiJson));
         }
         JsonNode answerable = root.get("answerable");
         JsonNode answer = root.get("answer");
         JsonNode evidence = root.get("evidence");
         if (answerable == null || !answerable.isBoolean() || answer == null || !answer.isTextual()
                 || evidence == null || !evidence.isArray()) {
-            return VerificationResult.of(AnswerStatus.AI_ERROR, null,
-                    "필수 필드 누락 또는 형식 오류, 응답=" + preview(aiJson));
+            return VerificationResult.of(AnswerStatus.AI_ERROR, null, "필수 필드 누락 또는 형식 오류",
+                    "응답=" + preview(aiJson));
         }
 
         String aiAnswer = answer.asText();
@@ -65,21 +65,22 @@ public class EvidenceVerifier {
             if (chunkId == null || quoteNode == null || !quoteNode.isTextual() || quoteNode.asText().isBlank()) {
                 // 거부 사유 분석용(D-103): 어떤 항목이 왜 거부됐는지 로그에 남긴다
                 return VerificationResult.of(AnswerStatus.INVALID_EVIDENCE, aiAnswer,
-                        "근거 항목 형식 오류, 항목=" + preview(item.toString()));
+                        "근거 항목 형식 오류 chunkId " + (chunkId == null ? "없음/형식 오류" : chunkId),
+                        "항목=" + preview(item.toString()));
             }
             String quote = quoteNode.asText();
             Chunk chunk = candidateById.get(chunkId);
             if (chunk == null) {
                 return VerificationResult.of(AnswerStatus.INVALID_EVIDENCE, aiAnswer,
-                        "검색 결과에 없는 chunkId " + chunkId + ", quote=" + preview(quote));
+                        "검색 결과에 없는 chunkId " + chunkId, "quote=" + preview(quote));
             }
             if (!containsIgnoringWhitespace(chunk.getText(), quote)) {
                 return VerificationResult.of(AnswerStatus.INVALID_EVIDENCE, aiAnswer,
-                        "원문에 없는 인용문 chunkId " + chunkId + ", quote=" + preview(quote));
+                        "원문에 없는 인용문 chunkId " + chunkId, "quote=" + preview(quote));
             }
             verified.add(new EvidenceDraft(chunk, quote));
         }
-        return new VerificationResult(AnswerStatus.VERIFIED, aiAnswer, verified, "검증 통과");
+        return new VerificationResult(AnswerStatus.VERIFIED, aiAnswer, verified, "검증 통과", null);
     }
 
     /**

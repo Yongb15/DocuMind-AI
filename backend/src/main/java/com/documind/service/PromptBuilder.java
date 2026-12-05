@@ -17,6 +17,8 @@ public class PromptBuilder {
     static final String QNA_SCHEMA =
             "{\"answerable\":true,\"answer\":\"…\",\"evidence\":[{\"chunkId\":12,\"quote\":\"원문 그대로\"}]}";
     static final String SUMMARY_SCHEMA = "{\"summary\":\"…\",\"keywords\":[\"키워드1\",\"키워드2\"]}";
+    static final String REFUSAL_JSON = "{\"answerable\":false,\"answer\":\"\",\"evidence\":[]}";
+
     /**
      * FIX-005(D-103): 실제 모델 1차 평가에서 거부의 대부분이 "원문에 없는 인용"이었다(답 내용은 대체로 맞음).
      * 검증 기준은 그대로 두고, 인용 규칙을 구체적으로 지시한다.
@@ -26,7 +28,14 @@ public class PromptBuilder {
     static final String CHUNK_ID_RULE = "evidence의 chunkId는 인용한 구절이 있는 조각의 [CHUNK id=번호]에 적힌 번호(숫자)만 쓴다.";
 
     /**
-     * 올바른 응답 예시 1개. 평가 문서와 관계없는 가상 문장만 쓴다(평가셋 누설·과적합 방지).
+     * D-104: 2차 평가에서 답할 수 있는 예시만 있자 문서에 없는 질문에도 원문 일부를 인용해 답을 지어내는 경향이 생겼다.
+     * 답이 조각에 직접 없으면 반드시 거절하도록 명시하고, 거절 예시를 함께 준다.
+     */
+    static final String NO_ANSWER_RULE = "문서 조각에 질문의 답이 직접 쓰여 있지 않으면 반드시 answerable을 false, answer를 빈 문자열, "
+            + "evidence를 빈 배열로 한다. 추측하거나 일반 지식으로 답하지 않고, 관련 없는 구절을 인용해 답을 만들지 않는다.";
+
+    /**
+     * 응답 예시 2개(답할 수 있는 경우 1개, 거절하는 경우 1개). 평가 문서·샘플과 관계없는 가상 문장만 쓴다(누설·과적합 방지).
      * 예시 조각에는 실제 구분자([CHUNK …])를 쓰지 않는다: MockAiProvider와 검증 대상 조각에 섞이지 않게 하기 위함이다.
      */
     static final String QNA_EXAMPLE = String.join("\n",
@@ -35,6 +44,9 @@ public class PromptBuilder {
             "예시 질문: 텃밭 분양 기간은?",
             "예시 응답: {\"answerable\":true,\"answer\":\"3월부터 11월까지입니다.\","
                     + "\"evidence\":[{\"chunkId\":901,\"quote\":\"분양 기간은 3월부터 11월까지다\"}]}",
+            "예시 조각 번호 902: 가상 해양 관측선은 매년 4월에 정기 점검을 받는다.",
+            "예시 질문: 관측선의 최대 승선 인원은?",
+            "예시 응답(조각에 승선 인원이 없으므로 거절): " + REFUSAL_JSON,
             "[예시 끝]");
 
     static final String CHUNKS_START = "[문서 조각 시작]";
@@ -47,7 +59,7 @@ public class PromptBuilder {
         prompt.append(PromptMarkers.TASK_QNA).append('\n');
         prompt.append("[시스템 지시]\n");
         prompt.append("너는 기관 문서 질의응답 도우미다. 아래 문서 조각에 있는 내용만 근거로 질문에 한국어로 답한다.\n");
-        prompt.append("1. 문서 조각에 답의 근거가 없으면 answerable을 false, answer를 빈 문자열, evidence를 빈 배열로 한다.\n");
+        prompt.append("1. ").append(NO_ANSWER_RULE).append('\n');
         prompt.append("2. ").append(INJECTION_GUARD).append('\n');
         prompt.append("3. ").append(QUOTE_RULE).append('\n');
         prompt.append("4. ").append(CHUNK_ID_RULE).append('\n');

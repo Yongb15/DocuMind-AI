@@ -41,6 +41,20 @@ class PromptBuilderTest {
     }
 
     @Test
+    void buildQna_답이직접없으면_반드시거절하라는규칙과_거절예시를_포함한다_D104() {
+        String prompt = promptBuilder.buildQna("연차는 며칠?", List.of(chunk(5L, "연차는 15일이다.")));
+
+        assertThat(prompt).contains(PromptBuilder.NO_ANSWER_RULE);
+        assertThat(PromptBuilder.NO_ANSWER_RULE).contains("직접 쓰여 있지 않으면", "반드시", "answerable을 false");
+        // 답하는 예시 1개 + 거절 예시 1개
+        assertThat(PromptBuilder.QNA_EXAMPLE).contains("\"answerable\":true", PromptBuilder.REFUSAL_JSON);
+        assertThat(PromptBuilder.REFUSAL_JSON).isEqualTo("{\"answerable\":false,\"answer\":\"\",\"evidence\":[]}");
+        // 거절 예시의 질문(승선 인원)은 예시 조각 902에 정말 없어야 한다
+        String refusalChunk = PromptBuilder.QNA_EXAMPLE.split("예시 조각 번호 902: ")[1].split("\n")[0];
+        assertThat(refusalChunk).doesNotContain("승선", "인원");
+    }
+
+    @Test
     void buildQna_예시는_실제구분자를쓰지않아_Mock과검증대상에_섞이지않는다() {
         String prompt = promptBuilder.buildQna("질문", List.of(chunk(5L, "첫 조각")));
 
