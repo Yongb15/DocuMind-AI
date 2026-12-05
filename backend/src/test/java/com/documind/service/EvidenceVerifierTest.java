@@ -70,6 +70,43 @@ class EvidenceVerifierTest {
     }
 
     @Test
+    void verify_chunkId가_숫자문자열이어도_읽고_판정규칙은_그대로_FIX005() {
+        // 파싱만 관대화: "11"은 11로 읽는다. 후보 포함·원문 포함 검사는 그대로다
+        String stringId = "{\"answerable\":true,\"answer\":\"15일\",\"evidence\":[{\"chunkId\":\"11\",\"quote\":\"연차 휴가는\"}]}";
+        String spacedId = "{\"answerable\":true,\"answer\":\"15일\",\"evidence\":[{\"chunkId\":\" 12 \",\"quote\":\"주 12시간\"}]}";
+        String outsideId = "{\"answerable\":true,\"answer\":\"답\",\"evidence\":[{\"chunkId\":\"999\",\"quote\":\"연차 휴가는\"}]}";
+
+        assertThat(verify(stringId).status()).isEqualTo(AnswerStatus.VERIFIED);
+        assertThat(verify(spacedId).status()).isEqualTo(AnswerStatus.VERIFIED);
+        assertThat(verify(outsideId).status()).isEqualTo(AnswerStatus.INVALID_EVIDENCE);
+    }
+
+    @Test
+    void parseChunkId_정수와_숫자문자열만_받는다() {
+        com.fasterxml.jackson.databind.node.JsonNodeFactory nodes =
+                com.fasterxml.jackson.databind.node.JsonNodeFactory.instance;
+        assertThat(EvidenceVerifier.parseChunkId(nodes.numberNode(7L))).isEqualTo(7L);
+        assertThat(EvidenceVerifier.parseChunkId(nodes.textNode("7"))).isEqualTo(7L);
+        assertThat(EvidenceVerifier.parseChunkId(nodes.textNode("7a"))).isNull();
+        assertThat(EvidenceVerifier.parseChunkId(nodes.textNode("-7"))).isNull();
+        assertThat(EvidenceVerifier.parseChunkId(nodes.numberNode(7.5))).isNull();
+        assertThat(EvidenceVerifier.parseChunkId(nodes.booleanNode(true))).isNull();
+        assertThat(EvidenceVerifier.parseChunkId(null)).isNull();
+    }
+
+    @Test
+    void 거부사유에_chunkId와_인용문앞100자를_남긴다_D103() {
+        String longQuote = "가".repeat(150);
+        VerificationResult notInSource = verify(answer(11, longQuote));
+        VerificationResult outside = verify(answer(999, "연차 휴가는\n1년"));
+        VerificationResult broken = verify("이것은 JSON이 아니다");
+
+        assertThat(notInSource.reason()).contains("chunkId 11", "가".repeat(100) + "…").doesNotContain("가".repeat(101));
+        assertThat(outside.reason()).contains("chunkId 999", "\"연차 휴가는 1년\"");
+        assertThat(broken.reason()).contains("JSON 파싱 실패", "이것은 JSON이 아니다");
+    }
+
+    @Test
     void verify_후보에없는chunkId면_INVALID_EVIDENCE() {
         assertThat(verify(answer(999, "연차 휴가는")).status()).isEqualTo(AnswerStatus.INVALID_EVIDENCE);
     }
