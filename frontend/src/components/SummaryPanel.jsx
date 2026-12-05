@@ -37,8 +37,10 @@ function SummaryPanel({ documentId, summary, onGenerated }) {
           <div className="answer-badges">
             <span className="badge badge-ai">AI 생성</span>
             {summary.mock && <span className="badge badge-mock">테스트용(Mock) 결과</span>}
+            {/* D-97: 어떤 모델이 만든 요약인지 알 수 있게 모델명을 보여 준다(생성 시각은 범위 밖) */}
+            <span className="field-help">모델: {summary.model}</span>
             <span className="field-help">
-              키워드 원문 대조: {summary.verifiedKeywordCount} / {summary.keywords.length} 확인
+              · 키워드 원문 대조: {summary.verifiedKeywordCount} / {summary.keywords.length} 확인
             </span>
           </div>
           <p className="answer-text">{summary.summary}</p>
