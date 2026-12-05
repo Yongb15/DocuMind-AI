@@ -32,8 +32,8 @@
 | DOC-015 | F-01-03 | Low | DECISIONS D-22, 03 docx 6절 | 800자 분할 시 자르는 위치 규칙(문장 끝→공백→강제)과 경계 공백 제거가 문서에 없음. 구현은 CODE 자체 결정 | Closed | 2026-12-02 |
 | DEF-003 | F-01-01, NFR-03 | Low | `DocumentService` 제목 결정(파일명 사용) | 업로드 파일명에 경로가 들어 있으면 경로 그대로 제목이 됨(`../../evil.txt` → 제목 `../../evil`) | Closed (PR #20, QA-013) | 2026-12-02 |
 | DEF-004 | F-03-03, D-35 | Low | `EvidenceVerifier.containsIgnoringWhitespace` (`\s+`) | Java `\s`는 ASCII 공백만 지움. 원문·인용문에 NBSP(U+00A0)·전각 공백(U+3000)이 있으면 맞는 인용도 INVALID_EVIDENCE | Closed (PR #17, QA-012) | 2026-12-03 |
-| DEF-005 | F-02-01, D-40 | Low | `SummaryService.generate` 저장(요약이 없는 문서의 첫 INSERT) | 같은 문서에 요약 생성 요청 2건이 동시에 오면 한 건은 summary.document_id UNIQUE 위반으로 500 `INTERNAL_ERROR`(데이터는 1행으로 정상) | Open | 2026-12-03 |
-| DOC-016 | F-02-01, D-52 | Low | QA_TASK [QA-010] 5번 vs 설계(class-diagram `Summary`, 화면 S-03) | 요약에 "모델명·생성 시각 표시"를 요구하지만 Summary에 생성·수정 시각 필드가 없고, 화면은 Mock 배지만 보여 주며 모델명은 표시하지 않음 | Open | 2026-12-03 |
+| DEF-005 | F-02-01, D-40 | Low | `SummaryService.generate` 저장(요약이 없는 문서의 첫 INSERT) | 같은 문서에 요약 생성 요청 2건이 동시에 오면 한 건은 summary.document_id UNIQUE 위반으로 500 `INTERNAL_ERROR`(데이터는 1행으로 정상) | Closed (PR #28, QA-015) | 2026-12-03 |
+| DOC-016 | F-02-01, D-52 | Low | QA_TASK [QA-010] 5번 vs 설계(class-diagram `Summary`, 화면 S-03) | 요약에 "모델명·생성 시각 표시"를 요구하지만 Summary에 생성·수정 시각 필드가 없고, 화면은 Mock 배지만 보여 주며 모델명은 표시하지 않음 | Closed (D-97, PR #28, QA-015) | 2026-12-03 |
 | DEF-006 | F-03-02, F-03-01 | Medium | `KeywordSearchStrategy` 점수 계산(Chunk 원문에 토큰 등장 횟수) | PDF 추출 텍스트에는 줄 끝마다 줄바꿈이 남고, 한글 낱말 중간에서도 줄이 바뀐다(`화학물
 질이`). 이 낱말은 검색 토큰과 일치하지 않아 맞는 쪽이 순위에서 밀린다 | Open | 2026-12-05 |
 | DOC-017 | F-03, 시연 | Low | PR #16 `samples/README.md` 시연 질문 예시 | 샘플을 올린 상태에서 "우주정거장 발사 일정은?"이 "일정"(학사일정) 때문에 검색되어, 기본 Mock 설정에서는 NO_EVIDENCE가 아니라 VERIFIED(가짜 답변)가 나온다. "남은 연차는 언제까지 이월해서…"는 근거 제6조가 5위다 | Open | 2026-12-05 |
@@ -269,6 +269,7 @@
 - 처리 내역:
   - 2026-12-03 Open (QA)
 
+  - 2026-12-05 재검증 통과 → Closed (QA, QA-015). PR #28(3aa66f6) `saveOrOverwrite`: UNIQUE 위반이면 기존 행을 다시 읽어 덮어쓰고, 재시도도 실패하면 409 `SUMMARY_IN_PROGRESS`. MySQL에서 동시 2건 x 10라운드·8건 x 3라운드 → 44건 모두 200, 500 0건. 서버 로그상 실제 경합 21회가 모두 재시도로 처리됐고, 문서 40~52 summary 각 1행. 409 경로는 단위 테스트(SummaryServiceConcurrencyTest)로 확인
 ---
 
 ### DOC-016 요약의 모델명·생성 시각 표시가 설계에 없음
@@ -281,6 +282,7 @@
 - 처리 내역:
   - 2026-12-03 Open (QA)
 
+  - 2026-12-05 Closed (QA, QA-015). D-97로 범위 확정(모델명 표시, 생성 시각은 범위 밖). PR #28 요약 패널에 "모델: mock" 표시 확인(`tests/qa/evidence/QA-015/S-03_summary_model.png`)
 ---
 
 ### DEF-006 PDF의 줄바꿈으로 끊긴 낱말이 키워드 검색에 걸리지 않음
