@@ -88,6 +88,19 @@ set DOCUMIND_AI_MOCK_SCENARIO=partial-forged && gradlew.bat bootRun        # Win
 ```
 PowerShell의 `$env:` 설정은 그 창을 닫을 때까지 유지된다. 기본값으로 돌아가려면 `Remove-Item Env:DOCUMIND_AI_MOCK_SCENARIO`.
 
+#### Ollama(실제 모델)로 전환
+코드는 바꾸지 않고 환경변수만 바꾼다(`OllamaAdapter`가 `/api/generate`를 `format: json`, `temperature: 0`으로 호출).
+```bash
+ollama pull <모델명>                       # 모델명은 사용자 확정 후 기입 (D-50 미확정)
+ollama serve                               # 기본 http://localhost:11434
+DOCUMIND_AI_PROVIDER=ollama DOCUMIND_AI_MODEL=<모델명> ./gradlew bootRun
+# PowerShell: $env:DOCUMIND_AI_PROVIDER="ollama"; $env:DOCUMIND_AI_MODEL="<모델명>"; ./gradlew bootRun
+```
+- `DOCUMIND_AI_MODEL`을 비워 두면 앱이 시작되지 않고 이유를 알려 준다.
+- Ollama가 꺼져 있거나 응답이 `documind.ai.timeout`(기본 60초)을 넘으면 질문은 "AI 오류" 상태로 저장되고, 요약은 오류 응답(기존 요약 유지)이 된다.
+- 화면의 "테스트용(Mock) 결과" 배지는 Ollama로 실행하면 사라지고, "AI 생성" 표시만 남는다.
+- 실제 Ollama 연결 시험은 아직 하지 않았다(모델 확정 후 진행).
+
 ### 5. 빌드와 테스트
 저장소 최상위 폴더에서 한 터미널로 차례로 실행한다.
 ```bash
