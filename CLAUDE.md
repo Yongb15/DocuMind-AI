@@ -71,6 +71,8 @@
 - 각 세션은 AI 활용 내역을 `docs/ai-log/{MAIN,CODE,QA}_LOG.md`에 기록한다. 항목: 일시 / 작업 단계 / 사용 도구 / 프롬프트 요지 / AI 응답 요지 / 채택·수정·폐기와 이유 / 검증 방법과 결과.
 - 실제 개인정보·기관 자료·저작권 문서를 샘플로 쓰지 않는다. 샘플 문서는 직접 작성한 가상 문서만 사용한다.
 
+- 제출용 보고서 산출물(⑦⑧⑨ 최종본, docx/pdf, ZIP)은 Git에 커밋하지 않는다(D-101). 보관 위치는 저장소 밖 `새 폴더/DocuMind-제출물/`이다.
+
 ## 8-1. Git 규칙 (상세: `docs/management/GIT_CONVENTION.md` — 모든 세션 필수 준수)
 - 원격: https://github.com/Yongb15/DocuMind-AI (**Public**).
 - 브랜치 전략은 간소화한 Git Flow다.
