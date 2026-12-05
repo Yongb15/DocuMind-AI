@@ -124,6 +124,27 @@
   - 화면에는 "테스트용(Mock) 결과" 배지가 보이게 한다.
 - 순서: CODE-005(F-03) → CODE-006(F-05) → CODE-007(F-02 요약) → CODE-008(샘플·README) → DEF-003 fix
 
+## [QA-011 결과 반영] (MAIN, 2026-12-05)
+- **PR #16은 조건부 승인 상태다. 병합 전에 아래를 고쳐 push한다.**
+  1. DOC-017: `samples/README.md` 질문 예시 2개를 바꾼다.
+     - "(전체) 우주정거장 발사 일정은?" → "우주정거장은 언제 발사하나요?"(검색 0건 → NO_EVIDENCE)
+     - "남은 연차는 언제까지 이월해서…" → "연차휴가 이월 기한은?"(제6조가 1순위)
+  2. README nit
+     - 3·5절 코드 블록: 한 터미널에서 따라 해도 되게 고친다(예: `cd ../frontend` 또는 터미널 2개라고 명시).
+     - Mock 시나리오 예시에 PowerShell 문법을 함께 적는다(`$env:DOCUMIND_AI_MOCK_SCENARIO="partial-forged"; ./gradlew bootRun`).
+     - 6절 증상에 실제 오류 문구를 적는다.
+     - 맨 위 "MAIN 초안" 문구는 삭제한다(D-100).
+  3. push한 뒤 QA가 문구 diff만 확인하면 MAIN이 병합한다.
+- **FIX-003: DEF-006(Medium)** — `fix/pdf-linebreak-search`(develop 기준, #16·#28 병합 후 시작)
+  - D-99: 검색 점수와 IDF의 df를 계산할 때만 Chunk 원문의 공백·줄바꿈을 모두 지운 문자열에서 센다. 화면과 저장 원문은 그대로 둔다.
+  - 테스트
+    - "화학물
+질이" 원문 Chunk가 "화학물질" 질문으로 검색된다.
+    - 영문 원문 "safety
+data"에 질문 "safetydata"가 일치해도 문제가 없는지 본다. 오탐 가능성은 REPORT에 기록한다.
+    - 기존 검색 회귀 테스트가 통과한다.
+  - 정확도 평가 전에 반드시 병합한다.
+
 ## [QA-010 결과 반영 / FIX-002] (MAIN, 2026-12-05)
 - PR #13(F-02)은 QA 승인(389fdb9)을 받았다. 다만 GitHub가 CONFLICTING으로 판정해 병합을 거부했다. **develop을 반영해 push**하면 MAIN이 QA 재확인을 거쳐 병합한다.
 - 후속 fix 브랜치 `fix/summary-concurrency-model`(develop 기준, #13 병합 후)에서 할 일:
