@@ -1,5 +1,5 @@
 @startuml class-diagram
-title DocuMind AI - 클래스 다이어그램 (v0.3, 2026-12-03: F-01·F-04 구현 반영, <<예정>> = 미구현)
+title DocuMind AI - 클래스 다이어그램 (v1.0, 2026-12-05: 구현 코드와 대조 완료)
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide empty members
@@ -9,7 +9,7 @@ left to right direction
 
 package controller {
   class DocumentController
-  class QuestionController <<예정>>
+  class QuestionController
   class CatalogController
 }
 
@@ -19,23 +19,24 @@ package service {
     +search(condition, page) : PageResponse<DocumentListItemResponse>
     +updateMetadata(id, categoryId, tagIds)
   }
-  class SummaryService <<예정>> {
+  class SummaryService {
     +generate(documentId) : SummaryResponse
   }
-  class QnaService <<예정>> {
+  class QnaService {
     -searchStrategy : SearchStrategy
     -aiProvider : AiProvider
-    +ask(question, documentId) : AnswerResponse
-    +history(documentId, page) : Page<QuestionHistoryResponse>
+    +ask(question, documentId) : QuestionAnswerResponse
+    +history(documentId, page) : PageResponse<QuestionHistoryItemResponse>
+    +getDetail(questionId) : QuestionAnswerResponse
   }
-  class PromptBuilder <<예정>> {
+  class PromptBuilder {
     +buildQna(question, chunks) : String
     +buildSummary(text) : String
   }
-  class EvidenceVerifier <<예정>> {
+  class EvidenceVerifier {
     +verify(aiJson, candidates) : VerificationResult
   }
-  class VerificationResult <<예정>> {
+  class VerificationResult {
     status : AnswerStatus
     answerText : String
     evidences : List<EvidenceDraft>
@@ -81,11 +82,11 @@ package extraction {
 }
 
 package search {
-  interface SearchStrategy <<예정>> {
+  interface SearchStrategy {
     +search(query, documentId, topK) : List<ScoredChunk>
   }
-  class KeywordSearchStrategy <<예정>>
-  class ScoredChunk <<예정>> {
+  class KeywordSearchStrategy
+  class ScoredChunk {
     chunk : Chunk
     score : int
   }
@@ -96,7 +97,7 @@ package ai {
     +generate(prompt : String) : String
     +modelName() : String
   }
-  class OllamaAdapter <<예정>> {
+  class OllamaAdapter {
     -restClient : RestClient
   }
   class MockAiProvider {

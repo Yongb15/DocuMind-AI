@@ -25,7 +25,7 @@
 - Backend: Java 21, Spring Boot 3.x, Gradle(Wrapper), Spring Data JPA
 - DB: MySQL 8.0
 - PDF: Apache PDFBox
-- AI 실행: Ollama(로컬 HTTP) — 모델은 LG EXAONE 후보, **세부 모델 미확정**
+- AI 실행: Ollama 0.40.21(로컬 HTTP) — 모델 **`exaone3.5:2.4b`**(D-50 확정, 2026-12-05)
 - 검색: 키워드 기반
 - 테스트: JUnit 5 (+ Spring Boot Test)
 - 다이어그램: PlantUML (`docs/design/diagrams/*.puml`)
