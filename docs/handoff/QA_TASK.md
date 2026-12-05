@@ -119,6 +119,12 @@
   7. Q22(인젝션 문서 검색 여부)를 다시 확인한다.
 - 병합 순서: #13 → #17. #16은 독립이다.
 
+## [QA-015] FIX-002 검증 — PR #28 (`fix/summary-concurrency-model`, develop 기준)
+- DEF-005 재검증(D-98): 요약이 없는 문서에 동시 생성 요청(QA-010 재현 방법)을 보내 500이 0건이고 summary 행이 1개인지 확인한다. 409 `SUMMARY_IN_PROGRESS`가 나오면 메시지를 확인한다.
+- D-97: 요약 패널에 "모델: mock"이 표시되는지 확인한다(스크린샷). 생성 시각은 범위 밖이다.
+- 단독 빌드를 돌린다. 통과하면 DEF-005와 DOC-016을 Closed로 바꾼다.
+- 참고: README 안내 문구는 #16에 들어갔다. QA-011에서 함께 확인한다.
+
 ## [QA-014] OllamaAdapter 선구현 검증 — PR #24 (`feature/ollama-integration`, CODE-009a)
 - 점검 항목
   1. 단독 빌드를 돌리고, `MockRestServiceServer` 기반 테스트 목록을 리뷰한다(정상, 요청 형식, 500, 시간 초과, response 누락, Mock과 같은 계약).
