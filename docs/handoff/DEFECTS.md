@@ -290,6 +290,7 @@
 - 관련 요구 / 관련 TC: F-03-02(관련 Chunk 검색), F-01-02(PDF 추출) / TC-F03-01
 - 심각도: Medium (PDF는 두 입력 형식 중 하나다. 긴 줄이 있는 쪽마다 생긴다. 근거가 상위 5개 밖으로 밀리면 실제 모델은 답을 못 하거나 다른 쪽을 근거로 든다. 오류 메시지 없이 조용히 품질이 떨어진다)
 - 위치: `KeywordSearchStrategy`의 등장 횟수 계산(원문을 그대로 소문자로 바꿔 부분 문자열을 센다). 원인 데이터는 `PdfTextExtractor`가 쪽의 시각적 줄바꿈(`
+| DEF-007 | F-02-01, F-03-04, D-79 | Low | `OllamaAdapter.generate` 예외 분류 | 실제 읽기 시간 초과가 `RestClientException`(원인 `SocketTimeoutException`)으로 와서 AI_TIMEOUT이 아니라 AI_ERROR "Ollama 응답을 읽지 못했습니다"로 분류됨. 요약은 504 대신 502 | Open | 2026-12-05 |
 `)을 그대로 남기는 것
 - 환경: PR #16 feature/samples-readme (fbdfe27) GitHub 새 clone, bootJar 8080, Mock normal, MySQL documind
 - 재현 절차:
@@ -323,6 +324,22 @@
 - 처리 내역:
   - 2026-12-05 Open (QA, QA-011)
   - 2026-12-05 Closed (QA). PR #16 b2e838b에서 제안 문구 2개로 교체 확인
+
+---
+
+### DEF-007 실제 Ollama 시간 초과가 AI_TIMEOUT이 아니라 AI_ERROR로 분류됨
+
+- 관련 요구 / 관련 TC: F-02-01(요약 실패 응답), F-03-04, D-79(timeout 시나리오와 같은 계약) / TC-F02-E02
+- 심각도: Low (질문 이력은 어느 쪽이든 AI_ERROR 상태로 저장되고 500은 없다. 다만 요약 API는 504 AI_TIMEOUT 대신 502 AI_ERROR를 주고, 메시지가 "응답을 읽지 못했습니다"라서 사용자와 운영자가 원인을 잘못 안다. 실제 모델은 응답이 끝날 때까지 아무것도 보내지 않으므로(stream=false) 실제 시간 초과는 모두 이 경로로 온다)
+- 위치: PR #24 `OllamaAdapter.generate`의 catch 순서. `ResourceAccessException`일 때만 원인이 `SocketTimeoutException`인지 본다
+- 환경: PR #24 (3c3496f) 병합 트리 bootJar 8080, provider=ollama, base-url=http://localhost:11998(연결만 받고 응답하지 않는 `slow_server.py`), `DOCUMIND_AI_TIMEOUT=3s`
+- 재현 절차: `tests/qa/evidence/QA-014/RUN_INFO.md`의 E_timeout. `POST /api/documents/40/summary`
+- 기대 결과: 504 `AI_TIMEOUT` "Ollama 응답 시간이 초과되었습니다."
+- 실제 결과: 3초 뒤 502 `AI_ERROR` "Ollama 응답을 읽지 못했습니다." 예외 사슬: `RestClientException: Error while extracting response … [application/octet-stream]` → `SocketTimeoutException: Read timed out` (`timeout_exception_chain.txt`)
+- 원인: 확인함. `SimpleClientHttpRequestFactory`(HttpURLConnection)는 응답을 기다리다 시간이 초과되면 본문 추출 단계에서 예외를 낸다. Spring은 이것을 `ResourceAccessException`이 아니라 `RestClientException`으로 감싼다. 단위 테스트는 `MockRestServiceServer.withException(SocketTimeoutException)`이 `ResourceAccessException`을 만드는 경로만 확인해서 통과한다
+- 수정 제안: catch 전체에서 원인 사슬에 `SocketTimeoutException`이 있으면 AI_TIMEOUT으로 분류한다. 실제 소켓(응답하지 않는 로컬 서버)으로 시간 초과를 재현하는 테스트를 하나 추가한다
+- 처리 내역:
+  - 2026-12-05 Open (QA, QA-014)
 
 ---
 
