@@ -124,10 +124,43 @@
   - 화면에는 "테스트용(Mock) 결과" 배지가 보이게 한다.
 - 순서: CODE-005(F-03) → CODE-006(F-05) → CODE-007(F-02 요약) → CODE-008(샘플·README) → DEF-003 fix
 
+## [QA-010 결과 반영 / FIX-002] (MAIN, 2026-12-05)
+- PR #13(F-02)은 QA 승인(389fdb9)을 받았다. 다만 GitHub가 CONFLICTING으로 판정해 병합을 거부했다. **develop을 반영해 push**하면 MAIN이 QA 재확인을 거쳐 병합한다.
+- 후속 fix 브랜치 `fix/summary-concurrency-model`(develop 기준, #13 병합 후)에서 할 일:
+  1. DEF-005: 동시 요약 생성 시 500이 나지 않게 한다(D-98). 동시 요청 테스트를 1건 추가한다.
+  2. D-97: 요약 패널에 모델명을 표시한다. Mock이면 "mock".
+  3. README 사용자 안내에 문장을 추가한다: "요약 키워드 중 '원문 미확인'으로 표시된 단어도 문서 검색에 사용된다"
+  4. DEF-004와 같은 `\s` 패턴이 `SummaryService.appearsInText`에도 있다. PR #17에서 이미 고쳤는지 확인한다. QA는 #17에 같이 수정됐다고 확인했다.
+
+## [CODE-009a] OllamaAdapter 선구현 — 모델 없이 진행 (MAIN, 2026-12-03)
+- 목적: 사용자가 Ollama를 설치하고 모델을 정하면 **설정 변경만으로** 실제 AI로 전환할 수 있게 한다(D-50은 미확정 그대로).
+- 브랜치: `feature/ollama-integration`(develop 기준)
+- 구현
+  1. `OllamaAdapter implements AiProvider`
+     - `@ConditionalOnProperty(documind.ai.provider=ollama)`를 붙인다.
+     - Spring `RestClient`로 `POST {base-url}/api/generate`를 호출한다. 요청 본문은 `{model, prompt, stream:false, format:"json", options:{temperature:0}}`다.
+     - 응답의 `response` 필드를 그대로 반환한다.
+  2. 실패 처리
+     - 연결 실패, 5xx, 시간 초과(`documind.ai.timeout`), 응답에 `response`가 없는 경우는 모두 `AiProviderException`으로 감싼다. 서비스에서는 AI_ERROR가 된다.
+     - `model`이 비어 있으면 기동 시점에 명확한 오류를 낸다.
+  3. `modelName()`은 설정된 모델명을 반환한다.
+- 테스트: `MockRestServiceServer`(또는 `@RestClientTest`)로 실제 서버 없이 진행한다.
+  - 정상 응답
+  - 요청 본문 형식(model, stream=false, format=json)
+  - 500 → 예외
+  - 시간 초과 → 예외
+  - response 필드 누락 → 예외
+  - **Mock과 같은 계약**: 같은 JSON을 받으면 EvidenceVerifier 판정이 같다(LSP, 04 점검표)
+- README 4절에 Ollama 전환 방법을 추가한다.
+  - 예: `DOCUMIND_AI_PROVIDER=ollama DOCUMIND_AI_MODEL=<모델명>`
+  - 모델명은 `<사용자 확정 후>`로 둔다.
+- 실제 Ollama 연결 테스트는 **미실행**으로 기록한다. 사용자가 연결한 뒤 별도로 진행한다.
+- 한글 깨짐(질문 40·41)은 QA의 HEX 조회 결과를 보고 결정한다. 서버 결함이면 fix 브랜치로 처리한다.
+
 ## [QA-008 결과 반영] (MAIN, 2026-12-03)
 - PR #10(F-03)은 QA 승인(dbb768d) 후 develop에 병합됐다. 작업 브랜치에 `git merge origin/develop`을 반영한다.
 - **DEF-004 (Low)**: EvidenceVerifier의 `\s`가 NBSP(U+00A0)·전각 공백(U+3000)을 지우지 않아 맞는 인용도 INVALID_EVIDENCE가 된다.
-  - 수정: `Pattern.UNICODE_CHARACTER_CLASS`를 쓰거나 `[\s 　]`로 처리한다.
+  - 수정: `Pattern.UNICODE_CHARACTER_CLASS`를 쓰거나 정규식 `[\s\u00A0\u3000]`로 처리한다(NBSP·전각 공백 포함).
   - 단위 테스트에 NBSP·전각 공백 케이스를 추가한다.
   - **CODE-005a(feature/f03-search-quality)에 포함**한다. 실제 모델 평가 전에 반드시 병합한다.
 
